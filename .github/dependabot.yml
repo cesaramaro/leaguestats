@@ -1,3 +1,5 @@
+# Weekly dependency update PRs (security fixes still arrive as soon as they're published).
+# Titles follow Conventional Commits: `chore(deps): …` / `chore(deps-dev): …` / `ci(deps): …`.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -5,20 +7,28 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Wait a week before proposing a new release, so a compromised or broken
+    # version is usually caught and pulled before it reaches us.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
-      prefix: deps
+      prefix: chore(deps)
+      prefix-development: chore(deps-dev)
     groups:
-      # Next, React and their types move together.
-      next-react:
-        patterns: [next, eslint-config-next, react, react-dom, "@types/react", "@types/react-dom"]
-      # One PR for everything that isn't a major version bump.
+      # One PR for all minor and patch updates; majors get their own PR each.
       minor-and-patch:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     commit-message:
-      prefix: chore
+      prefix: ci(deps)
+    groups:
+      actions:
+        patterns: ["*"]
