@@ -27,3 +27,7 @@ Requires Node 26 (see `.nvmrc`).
 1. `nvm use` (or install Node 26 another way).
 2. `cp .env.example .env.local` and add your Riot API key.
 3. `npm install`, then `npm run dev`.
+
+## Deploys
+
+Vercel deploys `main` to production. Pull requests get preview deployments, but only the top PR of a stack: `scripts/vercel-ignore-build.mjs` (the project's Ignored Build Step) skips a branch when an open PR is based on it, so pushing a stack costs one build instead of one per PR. It asks GitHub through a read-only token in the `GITHUB_PR_TOKEN` environment variable; without the token, every PR gets a preview.
