@@ -81,15 +81,25 @@ const Button = ({
   );
 
   if (href) {
+    // A link that can't be followed has no href, so it goes nowhere even before JavaScript loads; it
+    // stays in the tab order so its title can say why.
+    if (inert || disabled || loading) {
+      return (
+        <a role="link" tabIndex={0} title={title} aria-label={ariaLabel} aria-disabled className={classes}>
+          {content}
+        </a>
+      );
+    }
     return (
-      <Link href={href} title={title} aria-label={ariaLabel} aria-disabled={inert || undefined} className={classes}>
+      <Link href={href} title={title} aria-label={ariaLabel} className={classes}>
         {content}
       </Link>
     );
   }
   return (
     <button
-      type={type}
+      // An inert submit button is a plain button, so pressing it doesn't submit the form.
+      type={inert ? "button" : type}
       title={title}
       aria-label={ariaLabel}
       aria-disabled={inert || undefined}

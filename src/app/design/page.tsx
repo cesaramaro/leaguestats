@@ -5,6 +5,9 @@ import TokensSection from "./tokens-section";
 import AtomsSection from "./atoms-section";
 import UtilitiesSection from "./utilities-section";
 
+/** When this request rendered, so the time samples read the same on every visit. */
+const renderedAt = () => Date.now();
+
 export const metadata: Metadata = { title: "Design system", robots: { index: false, follow: false } };
 
 /**
@@ -28,7 +31,7 @@ const DesignPage = async () => {
         <UtilitiesSection />
       </div>
       <div id="atoms" className="flex flex-col gap-12">
-        <AtomsSection />
+        <AtomsSection now={renderedAt()} />
       </div>
     </main>
   );

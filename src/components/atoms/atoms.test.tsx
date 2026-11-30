@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { SyntheticEvent } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Avatar from "./avatar";
@@ -77,6 +78,34 @@ describe("Button", () => {
     expect(button).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("doesn't submit its form when inert", async () => {
+    const onSubmit = vi.fn((event: SyntheticEvent) => {
+      event.preventDefault();
+    });
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" inert>
+          Save
+        </Button>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("is a link that goes nowhere while inert, disabled or loading, but stays focusable", async () => {
+    render(
+      <Button href="/refresh" inert title="You can refresh again in 1:42">
+        Refresh
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Refresh" });
+    expect(link).not.toHaveAttribute("href");
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    await userEvent.tab();
+    expect(link).toHaveFocus();
   });
 
   it("is a link with href, and small with size sm", () => {
@@ -229,7 +258,7 @@ describe("Tooltip", () => {
     expect(tooltip).toHaveClass("hidden");
   });
 
-  it("opens on hover and toggles on tap", async () => {
+  it("opens on hover and stays open on tap", async () => {
     render(
       <Tooltip label="Creep score" side="top" align="end" plain>
         CS
@@ -241,9 +270,15 @@ describe("Tooltip", () => {
     expect(tooltip).not.toHaveClass("hidden");
     await userEvent.unhover(trigger);
     expect(tooltip).toHaveClass("hidden");
-    // A tap focuses (opens) and clicks (toggles): pointer events are skipped to act like touch.
+    // A tap focuses and clicks at once (pointer events are skipped to act like touch): it stays open.
     trigger.focus();
     await userEvent.click(trigger, { skipHover: true });
+    expect(tooltip).not.toHaveClass("hidden");
+    // So does a click after hovering.
+    await userEvent.hover(trigger);
+    await userEvent.click(trigger);
+    expect(tooltip).not.toHaveClass("hidden");
+    await userEvent.keyboard("{Escape}");
     expect(tooltip).toHaveClass("hidden");
     expect(tooltip).toHaveClass("bottom-[calc(100%+8px)]", "right-0");
   });
@@ -262,12 +297,13 @@ describe("RelativeTime", () => {
     expect(html).toContain('dateTime="2026-11-30T10:00:00.000Z"');
   });
 
-  it("follows the browser's clock once it's running, minute by minute", () => {
-    vi.useFakeTimers({ now: ended + 2 * 60_000 });
+  it("follows the browser's clock once it's running, within seconds of each new minute", () => {
+    vi.useFakeTimers({ now: ended + 2 * 60_000 + 50_000 });
     render(<RelativeTime time={ended} now={ended} />);
+    // The real time, not the minute it started in (which would read a minute behind for 2:59).
     expect(screen.getByText("2 mins ago")).toHaveAttribute("title", "2026-11-30 10:00");
     act(() => {
-      vi.advanceTimersByTime(60_000);
+      vi.advanceTimersByTime(15_000);
     });
     expect(screen.getByText("3 mins ago")).toBeInTheDocument();
   });
