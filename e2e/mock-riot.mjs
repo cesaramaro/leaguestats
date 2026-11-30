@@ -1,0 +1,92 @@
+// A stand-in for Riot's API and Data Dragon's data files, for the end-to-end tests.
+// The app reaches it through RIOT_API_ORIGIN and DDRAGON_ORIGIN (see playwright.config.ts).
+// Responses are shaped like Riot's, trimmed to the fields the app reads.
+import { createServer } from "node:http";
+import process from "node:process";
+
+const PUUID = "puuid-capt-tenmo";
+const now = Date.now();
+
+const participant = (puuid, gameName, win) => ({
+  puuid,
+  riotIdGameName: gameName,
+  riotIdTagline: "7777",
+  championId: 103,
+  championName: "Ahri",
+  champLevel: 18,
+  kills: 12,
+  deaths: 3,
+  assists: 9,
+  win,
+  item0: 3165,
+  item1: 3020,
+  item2: 4645,
+  item3: 3089,
+  item4: 3135,
+  item5: 0,
+  item6: 3340,
+  summoner1Id: 4,
+  summoner2Id: 14,
+  perks: {
+    styles: [
+      { style: 8100, selections: [{ perk: 8112 }] },
+      { style: 8200, selections: [{ perk: 8226 }] },
+    ],
+  },
+  totalMinionsKilled: 212,
+  goldEarned: 14820,
+  totalDamageDealt: 186400,
+});
+
+const match = (id, minutesAgo) => ({
+  metadata: { matchId: id, participants: [PUUID, "puuid-other"] },
+  info: {
+    gameMode: "CLASSIC",
+    gameDuration: 1864,
+    gameEndTimestamp: now - minutesAgo * 60_000,
+    participants: [participant(PUUID, "Capt Tenmo", true), participant("puuid-other", "Other", false)],
+  },
+});
+
+const routes = [
+  [/^\/api\/versions\.json$/, () => ["16.23.1"]],
+  [/^\/cdn\/[^/]+\/data\/en_US\/champion\.json$/, () => ({ data: { Ahri: { id: "Ahri", key: "103" } } })],
+  [
+    /^\/americas\/riot\/account\/v1\/accounts\/by-riot-id\/([^/]+)\/([^/]+)$/,
+    ([, name, tag]) =>
+      decodeURIComponent(name) === "Capt Tenmo" && tag === "7777"
+        ? { puuid: PUUID, gameName: "Capt Tenmo", tagLine: "7777" }
+        : null,
+  ],
+  [
+    /^\/na1\/lol\/summoner\/v4\/summoners\/by-puuid\//,
+    () => ({ puuid: PUUID, profileIconId: 4568, summonerLevel: 412 }),
+  ],
+  [/^\/na1\/lol\/champion-mastery\/v4\//, () => [{ championId: 103, championLevel: 7, championPoints: 412000 }]],
+  [
+    /^\/na1\/lol\/league\/v4\/entries\/by-puuid\//,
+    () => [{ queueType: "RANKED_SOLO_5x5", tier: "PLATINUM", rank: "II", leaguePoints: 21, wins: 58, losses: 47 }],
+  ],
+  [/^\/americas\/lol\/match\/v5\/matches\/by-puuid\/[^/]+\/ids$/, () => ["NA1_1", "NA1_2"]],
+  [/^\/americas\/lol\/match\/v5\/matches\/(NA1_\d)$/, ([, id]) => match(id, id === "NA1_1" ? 30 : 300)],
+];
+
+const server = createServer((req, res) => {
+  const path = new URL(req.url ?? "/", "http://localhost").pathname;
+  for (const [pattern, handler] of routes) {
+    const m = pattern.exec(path);
+    if (m) {
+      const body = handler(m);
+      res.writeHead(body === null ? 404 : 200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(body ?? { status: { status_code: 404, message: "Data not found" } }));
+      return;
+    }
+  }
+  res.writeHead(404, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ status: { status_code: 404, message: `No mock for ${path}` } }));
+});
+
+const port = Number(process.env.MOCK_PORT ?? 4010);
+server.listen(port, "127.0.0.1", () => {
+  process.stdout.write(`mock Riot API on http://127.0.0.1:${port}\n`);
+});
