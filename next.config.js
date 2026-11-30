@@ -1,29 +1,16 @@
-module.exports = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   images: {
-    domains: ['ddragon.leagueoflegends.com', 'raw.communitydragon.org'],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'ddragon.leagueoflegends.com', pathname: '/cdn/**' },
+    ],
   },
-  webpack(config) {
-    config.module.rules.push({
-      test: /\.svg$/i,
-      issuer: /\.[jt]sx?$/,
-      use: ['@svgr/webpack'],
-    })
-
-    return config
+  // SVG files imported from JS become React components (Turbopack is the default bundler in Next 16).
+  turbopack: {
+    rules: {
+      '*.svg': { loaders: ['@svgr/webpack'], as: '*.js' },
+    },
   },
 }
 
-/**
- * Remove undefined values so Next.js doesn't complain during serialization. Verified as of v11.1.2.
- */
-const removeUndefined = (obj) => {
-  let newObj = {};
-  Object.keys(obj).forEach((key) => {
-    if (obj[key] === Object(obj[key])) newObj[key] = removeUndefined(obj[key]);
-    else if (obj[key] !== undefined) newObj[key] = obj[key];
-  });
-  return newObj;
-};
-const next = require('next/dist/lib/is-serializable-props');
-const isSerializableProps = next.isSerializableProps;
-next.isSerializableProps = (page, method, input) => isSerializableProps(page, method, removeUndefined(input));
+module.exports = nextConfig
