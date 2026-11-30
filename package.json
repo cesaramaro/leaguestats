@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "test": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "^16.4.6",
