@@ -48,6 +48,7 @@ describe("profile route", () => {
     unmount();
     render(<SummonerNotFound />);
     expect(screen.getByText(/couldn't find that summoner/)).toBeInTheDocument();
+    expect(screen.getByText("EUW (Europe West)")).toBeInTheDocument();
     render(<ProfileError />);
     expect(screen.getAllByText(/couldn't find that summoner/)).toHaveLength(2);
   });
