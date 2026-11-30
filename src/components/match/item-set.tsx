@@ -20,7 +20,7 @@ const ItemSet = ({ player, version }: { player?: PlayerSummary; version?: string
   }
 
   // one background for all six slots: the page tint, darker (set by ProfileTint)
-  const style = { backgroundColor: "var(--champ-dark, #000000)" };
+  const style = { backgroundColor: "var(--tint-dark, #000000)" };
 
   return (
     <div>

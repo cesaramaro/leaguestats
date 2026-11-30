@@ -7,7 +7,7 @@ const NotFound = () => {
     <BackgroundHome imageSrc="/images/morgana.jpg">
       <div className="flex flex-col h-screen w-screen">
         <NavBar />
-        <div className="flex flex-col flex-1 justify-center items-center gap-6 font-Inter text-white">
+        <div className="flex flex-col flex-1 justify-center items-center gap-6 text-white">
           <p className="text-8xl font-black">404</p>
           <p className="text-2xl font-semibold">This page doesn&apos;t exist.</p>
           <Link href="/" className="text-xl underline underline-offset-4">

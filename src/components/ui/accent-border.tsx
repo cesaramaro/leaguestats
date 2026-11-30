@@ -18,9 +18,9 @@ interface AccentBorderProps {
 const AccentBorder = ({ children, borderRadius = "0px", borderWidth = "2px", className, name }: AccentBorderProps) => {
   // Fallbacks are the accent colors of #808080.
   const style = {
-    borderColor: "var(--champ-accent, #999999)",
-    backgroundColor: "var(--champ-accent-bg, #b2b2b2)",
-    color: "var(--champ-text, #4d4d4d)",
+    borderColor: "var(--tint-accent, #999999)",
+    backgroundColor: "var(--tint-accent-bg, #b2b2b2)",
+    color: "var(--tint-text, #4d4d4d)",
     borderRadius,
     borderWidth,
   };

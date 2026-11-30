@@ -17,7 +17,7 @@ const ProfileError = ({ reset }: { reset: () => void }) => {
   };
   return (
     <BackgroundSummoner imageSrc="/images/vex.jpg">
-      <div className="flex flex-col w-1072 h-screen m-auto">
+      <div className="flex flex-col w-[67rem] h-screen m-auto">
         <NavBarWSearch />
         <div className="flex flex-col h-full place-content-center gap-6 px-6 font-bold text-gray-300">
           <p className="text-4xl">We couldn&apos;t load this profile right now.</p>

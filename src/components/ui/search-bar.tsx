@@ -24,8 +24,8 @@ const SearchBar = () => {
   }, [state]);
 
   return (
-    <form action={action} className="relative flex font-Inter text-2xl justify-center">
-      <Card className="flex flex-row place-items-center w-full h-80 gap-6 focus-within:ring-2 focus-within:ring-white/80">
+    <form action={action} className="relative flex text-2xl justify-center">
+      <Card className="flex flex-row place-items-center w-full h-[5rem] gap-6 focus-within:ring-2 focus-within:ring-white/80">
         <input
           ref={input}
           className="focus-visible:outline-hidden w-5/6 bg-transparent font-semibold placeholder:font-normal placeholder:text-white placeholder:opacity-50"

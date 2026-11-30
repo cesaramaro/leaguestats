@@ -24,7 +24,7 @@ const SummonerView = ({ profile, matches, version, splash }: Props) => {
   return (
     <ProfileTint splash={splash}>
       <BackgroundSummoner imageSrc={splash}>
-        <div className="w-1072 m-auto overflow-hidden">
+        <div className="w-[67rem] m-auto overflow-hidden">
           <div className="fixed">
             <NavBarWSearch />
             <div className="pl-6">
@@ -33,7 +33,7 @@ const SummonerView = ({ profile, matches, version, splash }: Props) => {
           </div>
         </div>
 
-        <div className="flex justify-end w-1080 h-screen m-auto pt-32">
+        <div className="flex justify-end w-[67.5rem] h-screen m-auto pt-32">
           <div className="overflow-y-auto">
             <div className="mr-5">
               <Matches matches={matches} version={version} />

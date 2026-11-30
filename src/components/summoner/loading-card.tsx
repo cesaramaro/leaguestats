@@ -5,12 +5,17 @@ const LoadingCard = () => {
   return (
     <div className="font-semibold">
       {/* Profile icon, level icon, username, rank icon, rank+division, LP, winrate */}
-      <Card className="flex flex-col justify-between center p-12 w-300 animate-pulse">
+      <Card className="flex flex-col justify-between center p-12 w-[18.75rem] animate-pulse">
         <div data-name="icon-lvl" className="flex relative h-fill w-fill mb-2 justify-center">
-          <AccentBorder name="player-icon" className="flex w-150 h-150" borderRadius="99999px" borderWidth="4px" />
+          <AccentBorder
+            name="player-icon"
+            className="flex w-[9.375rem] h-[9.375rem]"
+            borderRadius="99999px"
+            borderWidth="4px"
+          />
           <AccentBorder
             name="player-level"
-            className="absolute h-45 w-45 left-1 bottom-1"
+            className="absolute h-[2.813rem] w-[2.813rem] left-1 bottom-1"
             borderRadius="99999px"
             borderWidth="4px"
           >

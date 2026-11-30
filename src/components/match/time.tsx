@@ -11,7 +11,7 @@ const Time = ({ match }: { match?: MatchSummary }) => {
 
   return (
     <div className="flex flex-col place-items-center text-sm w-1/6 gap-1">
-      <div className="w-30">
+      <div className="w-[1.875rem]">
         <ClockIcon height="100%" />
       </div>
       <p className="flex">{duration}</p>
