@@ -1,22 +1,38 @@
+import { isRegion } from "@/lib/riot/regions";
+
+/** Pages whose URL never names a player; they're reported as they are. */
+const PAGES = new Set(["/", "/about"]);
 /** The profile route as Next names it; reported in place of a real profile URL. */
 const PROFILE_ROUTE = "/[region]/[summoner]";
+/** Any other path: a 404, which can still carry a Riot ID (`/Name-TAG`, `/xx/Name-TAG`). */
+const NOT_FOUND = "/[not-found]";
 
 /**
  * Removes the player from a URL before it goes to Vercel Web Analytics or Speed Insights.
- * Profile URLs are `/{region}/{Name-TAG}`, so any path two or more segments deep is reported as
- * the route pattern, with no query string or hash. This also covers 404s like `/xx/Name-TAG`,
- * which still carry a Riot ID. Other pages (home, about) pass through unchanged.
+ * Profile URLs are `/{region}/{Name-TAG}`, so they're reported as the route pattern, and every
+ * other unknown path as a 404, both with no query string or hash. Returns null for a URL that
+ * can't be parsed, so the event is dropped instead of sent as is.
  */
-export const redactUrl = (url: string): string => {
-  const parsed = new URL(url);
-  if (parsed.pathname.split("/").filter(Boolean).length < 2) {
+export const redactUrl = (url: string): string | null => {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (PAGES.has(parsed.pathname)) {
     return url;
   }
-  parsed.pathname = PROFILE_ROUTE;
+  const [region, summoner, ...rest] = parsed.pathname.split("/").filter(Boolean);
+  const isProfile = region !== undefined && summoner !== undefined && rest.length === 0 && isRegion(region);
+  parsed.pathname = isProfile ? PROFILE_ROUTE : NOT_FOUND;
   parsed.search = "";
   parsed.hash = "";
   return parsed.toString();
 };
 
-/** `beforeSend` for `<Analytics />` and `<SpeedInsights />`: same event, redacted URL. */
-export const redactEvent = <T extends { url: string }>(event: T): T => ({ ...event, url: redactUrl(event.url) });
+/** `beforeSend` for `<Analytics />` and `<SpeedInsights />`: the same event with a redacted URL, or null to drop it. */
+export const redactEvent = <T extends { url: string }>(event: T): T | null => {
+  const url = redactUrl(event.url);
+  return url === null ? null : { ...event, url };
+};
