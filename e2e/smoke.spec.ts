@@ -6,7 +6,7 @@ test("home searches a Riot ID and opens the profile", async ({ page }) => {
   await page.getByLabel("Riot ID").fill("Capt Tenmo#7777");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/na\/Capt%20Tenmo-7777$/);
-  await expect(page.getByText("Capt Tenmo #7777")).toBeVisible();
+  await expect(page.getByText("Capt Tenmo #7777", { exact: true })).toBeVisible();
 });
 
 test("a profile shows rank and recent games", async ({ page }) => {
@@ -37,5 +37,5 @@ test("an unknown region is a 404", async ({ page }) => {
 test("old /region/ links redirect to NA", async ({ page }) => {
   await page.goto("/region/Capt%20Tenmo-7777");
   await expect(page).toHaveURL(/\/na\/Capt%20Tenmo-7777$/);
-  await expect(page.getByText("Capt Tenmo #7777")).toBeVisible();
+  await expect(page.getByText("Capt Tenmo #7777", { exact: true })).toBeVisible();
 });
