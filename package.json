@@ -10,7 +10,9 @@
     "typecheck": "next typegen && node node_modules/typescript7/bin/tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "knip": "knip"
+    "knip": "knip",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -22,20 +24,28 @@
   "devDependencies": {
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/tinycolor2": "^1.4.6",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
     "eslint-config-prettier": "^10.1.9",
+    "jsdom": "^31.0.1",
     "knip": "^6.49.0",
     "postcss": "^8.4.12",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "^8.74.0",
-    "typescript7": "npm:typescript@7.0.2"
+    "typescript7": "npm:typescript@7.0.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=26"
