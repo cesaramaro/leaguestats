@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DDragonVersion } from "@/components/ui/DDragonVersion";
 import { FALLBACK_VERSION } from "@/lib/ddragon/urls";
 import { match, participant } from "@/test/fixtures";
 import ChampionIcon from "./ChampionIcon";
@@ -48,15 +49,18 @@ describe("Time", () => {
     expect(screen.getByText("5 mins ago")).toBeInTheDocument();
   });
 
-  it("rounds to hours and days", () => {
-    at(45 * 60_000 + 60 * 60_000).unmount();
-    expect(screen.queryByText("2 hours ago")).not.toBeInTheDocument();
+  it("rounds to the nearest hour", () => {
+    const first = at(60 * 60_000 + 45 * 60_000);
+    expect(screen.getByText("2 hours ago")).toBeInTheDocument();
+    first.unmount();
     at(60 * 60_000 + 10 * 60_000);
     expect(screen.getByText("1 hour ago")).toBeInTheDocument();
   });
 
   it("says days after 24 hours", () => {
-    at(26 * 3_600_000).unmount();
+    const first = at(26 * 3_600_000);
+    expect(screen.getByText("1 day ago")).toBeInTheDocument();
+    first.unmount();
     at(50 * 3_600_000);
     expect(screen.getByText("2 days ago")).toBeInTheDocument();
   });
@@ -134,6 +138,16 @@ describe("ChampionIcon", () => {
     const { container } = render(<ChampionIcon player={participant()} color="#c4304a" />);
     expect(screen.getByText("18")).toBeInTheDocument();
     expect(container.innerHTML).toContain(`/cdn/${FALLBACK_VERSION}/img/champion/Ahri.png`);
+  });
+
+  it("prefers the Data Dragon key for the champion ID over the match's championName", () => {
+    const player = participant({ championId: 9, championName: "FiddleSticks" });
+    const { container } = render(
+      <DDragonVersion version="16.1.1" championKeys={{ 9: "Fiddlesticks" }}>
+        <ChampionIcon player={player} />
+      </DDragonVersion>,
+    );
+    expect(container.innerHTML).toContain("/cdn/16.1.1/img/champion/Fiddlesticks.png");
   });
 });
 

@@ -15,6 +15,13 @@ describe("SummonerCard", () => {
     expect(screen.getByAltText("PLATINUM emblem")).toHaveAttribute("src", "/images/rank/platinum.png");
   });
 
+  it("copes with a ranked entry that has no games, or a tier without an emblem file", () => {
+    const entry = { queueType: "RANKED_SOLO_5x5", tier: "EMERALD", rank: "IV", leaguePoints: 0, wins: 0, losses: 0 };
+    render(<SummonerCard profile={profile({ ranked: [entry] })} />);
+    expect(screen.getByText("No games yet")).toBeInTheDocument();
+    expect(screen.queryByAltText("EMERALD emblem")).not.toBeInTheDocument();
+  });
+
   it("says Unranked when there's no ranked entry", () => {
     const { container } = render(<SummonerCard profile={profile({ ranked: [] })} />);
     expect(screen.getByText("Unranked")).toBeInTheDocument();
