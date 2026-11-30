@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import VercelInsights from "@/components/ui/vercel-insights";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <VercelInsights />
+      </body>
     </html>
   );
 };
