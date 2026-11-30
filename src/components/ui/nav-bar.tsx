@@ -8,7 +8,7 @@ import Card from "./card";
  * Reusable component for navigation top bar
  * Contains Navigation Bar and Github Icon  
  * Stays fixed to the top and takes up screen widht
- * Contained withing a nav and with fixed h-[1.25rem] height
+ * Contained withing a nav and with fixed h-[5rem] height
  * Navigation bar takes up only space needed
  * for its content and keeps to the left
  * Navigation bar should follow .card

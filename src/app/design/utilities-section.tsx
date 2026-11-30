@@ -110,7 +110,7 @@ const UtilitiesSection = () => (
         </div>
         <div className="flex w-48 flex-col gap-2">
           <div className="relative h-0.5 overflow-hidden bg-champ/20">
-            <span className="animate-load absolute inset-y-0 -left-[40%] w-[40%] bg-champ" />
+            <span className="animate-load absolute inset-y-0 -left-[40%] w-[40%] bg-champ motion-reduce:left-0 motion-reduce:w-full" />
           </div>
           <Label>animate-load</Label>
         </div>
