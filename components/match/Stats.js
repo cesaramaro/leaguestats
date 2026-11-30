@@ -2,9 +2,10 @@ import MinionIcon from '../../public/icons/MinionIcon.svg'
 import GoldIcon from '../../public/icons/GoldIcon.svg'
 import DamageIcon from '../../public/icons/DamageIcon.svg'
 import KpIcon from '../../public/icons/KpIcon.svg'
-import { getMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
+import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 
 export default function Stats({user, matchID}) {
+    const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if(!user && !matchID) {
         return (
             <div className="flex flex-col justify-center text-xs w-1/6">
@@ -13,7 +14,6 @@ export default function Stats({user, matchID}) {
         )
     }
 
-    const { match, isLoading, isError } = getMatchDetails({user, matchID})
     if (isLoading) return <div></div>
     if (isError || match === null) return <div>Something went wrong</div>
 

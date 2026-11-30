@@ -1,6 +1,7 @@
-import { getMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
+import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 
 export default function Spells({user, matchID, color}) {
+    const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if (!user && !matchID && !color) {
         return(
             <div className='flex 1/6'>
@@ -18,7 +19,6 @@ export default function Spells({user, matchID, color}) {
         </div>
         )
     }
-    const { match, isLoading, isError } = getMatchDetails({user, matchID})
 
     if (isLoading) return <div></div>
     if (isError || match === null) return <div>No match :(</div>

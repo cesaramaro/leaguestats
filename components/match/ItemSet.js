@@ -1,8 +1,9 @@
-import { getMatchDetails, findSummonerParticipantID } from "../../hooks/helper"
+import { useMatchDetails, findSummonerParticipantID } from "../../hooks/helper"
 import { darken } from "../../lib/shiftColor"
 import Item from "./Item"
 
 export default function ItemSet({ user, matchID, color }) {
+    const { match, isLoading, isError } = useMatchDetails({ user, matchID })
     if (!user && !matchID) {
         return (
             <div className="animate-pulse">
@@ -19,7 +20,6 @@ export default function ItemSet({ user, matchID, color }) {
             </div>
         )
     }
-    const { match, isLoading, isError } = getMatchDetails({ user, matchID })
 
     if (isLoading) return <div></div>
     if (isError || match === null) return <div>Something went wrong</div>

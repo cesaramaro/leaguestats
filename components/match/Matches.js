@@ -1,11 +1,11 @@
-import { getMatches } from '../../hooks/helper'
+import { useMatches } from '../../hooks/helper'
 import Match from './Match'
 import Error from './Error'
 
 export default function Matches({ user, color }) {
+    const { matches, isLoading, isError } = useMatches({user})
     if (user === null || typeof user === 'undefined') return <div>User not found</div>
 
-    const { matches, isLoading, isError } = getMatches({user})
 
     if (isLoading) return <div></div>
     if (isError || matches === null || !matches || !matches.map) return <div><Error /></div>
