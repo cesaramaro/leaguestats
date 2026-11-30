@@ -7,7 +7,11 @@ describe("parseRiotId", () => {
   });
 
   it("reads the Name-TAG URL form, splitting at the last dash", () => {
-    expect(parseRiotId("wave-cleared-EUW", "euw")).toEqual({ gameName: "wave-cleared", tagLine: "EUW" });
+    expect(parseRiotId("wave-cleared-EUW", "euw", "url")).toEqual({ gameName: "wave-cleared", tagLine: "EUW" });
+  });
+
+  it("keeps dashes in a typed name and adds the default tag", () => {
+    expect(parseRiotId("wave-cleared", "euw")).toEqual({ gameName: "wave-cleared", tagLine: "EUW" });
   });
 
   it("uses the region's default tag when there is none", () => {

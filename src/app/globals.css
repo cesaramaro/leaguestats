@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap")
-layer(base);
+/* Unlayered on purpose: naming `base` here first would put it ahead of Tailwind's `theme` layer. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
 @import "tailwindcss";
 
@@ -43,6 +43,12 @@ layer(base);
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  /* v4's preflight resets buttons to the default cursor; v3 used a pointer. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @utility icon {
@@ -51,14 +57,6 @@ layer(base);
 
 @utility center {
   @apply bg-center snap-center self-center text-center items-center origin-center object-center justify-center content-center place-self-center place-items-center justify-self-center place-content-center justify-items-center;
-}
-
-@utility min-w-1072 {
-  @apply min-w-268;
-}
-
-@utility max-w-1072 {
-  @apply max-w-268;
 }
 
 ::-webkit-scrollbar {

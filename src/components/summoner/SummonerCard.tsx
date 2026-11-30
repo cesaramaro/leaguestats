@@ -8,6 +8,19 @@ import Card from "@/components/ui/Card";
 import { fitGameId } from "@/lib/fitGameId";
 import type { SummonerProfile } from "@/lib/riot/types";
 
+/** Tiers with an official emblem in public/images/rank. Emerald's file is still missing. */
+const EMBLEMS = new Set([
+  "iron",
+  "bronze",
+  "silver",
+  "gold",
+  "platinum",
+  "diamond",
+  "master",
+  "grandmaster",
+  "challenger",
+]);
+
 export default function SummonerCard({ profile, color }: { profile: SummonerProfile; color?: string }) {
   const version = useDDragonVersion();
   const summonerInfo = profile.summoner;
@@ -29,9 +42,10 @@ export default function SummonerCard({ profile, color }: { profile: SummonerProf
     lp = `${rankedInfo.leaguePoints} LP`;
     wins = `${rankedInfo.wins}W /`;
     losses = `${rankedInfo.losses}L`;
-    winrate = ((rankedInfo.wins / (rankedInfo.wins + rankedInfo.losses)) * 100).toFixed(2) + "% winrate";
+    const games = rankedInfo.wins + rankedInfo.losses;
+    winrate = games > 0 ? `${((rankedInfo.wins / games) * 100).toFixed(2)}% winrate` : "No games yet";
     // Riot's official ranked emblems, shipped in public/images/rank.
-    emblem = `/images/rank/${rank.toLowerCase()}.png`;
+    emblem = EMBLEMS.has(rank.toLowerCase()) ? `/images/rank/${rank.toLowerCase()}.png` : "";
   }
 
   // * creates correct string for fontSize style
@@ -106,7 +120,9 @@ export default function SummonerCard({ profile, color }: { profile: SummonerProf
             {rank} {division}
           </p>
           <p>{lp}</p>
-          <Image className="mx-auto mt-2 h-28 w-auto" src={emblem} alt={`${rank} emblem`} width={112} height={112} />
+          {emblem ? (
+            <Image className="mx-auto mt-2 h-28 w-auto" src={emblem} alt={`${rank} emblem`} width={112} height={112} />
+          ) : null}
         </div>
 
         {/* Rank Border, Icon, and Level */}
