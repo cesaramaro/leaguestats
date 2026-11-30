@@ -56,7 +56,11 @@ async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T) 
   return results;
 }
 
-const host = (shard: string) => `https://${shard}.api.riotgames.com`;
+/** RIOT_API_ORIGIN points every shard at one server; only the end-to-end tests set it. */
+const host = (shard: string) => {
+  const origin = process.env.RIOT_API_ORIGIN;
+  return origin ? `${origin}/${shard}` : `https://${shard}.api.riotgames.com`;
+};
 
 /** Everything the profile page needs, or null when the Riot ID doesn't exist. */
 export async function getProfile(
