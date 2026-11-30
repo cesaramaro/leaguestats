@@ -2,9 +2,11 @@ import ClockIcon from "@/assets/icons/ClockIcon.svg";
 import type { Match } from "@/lib/riot/types";
 
 export default function Time({ match }: { match?: Match }) {
-  if (!match) return <div className="flex flex-col place-items-center text-sm w-1/6 gap-1"></div>;
+  if (!match) {
+    return <div className="flex flex-col place-items-center text-sm w-1/6 gap-1" />;
+  }
   const { gameDuration } = match.info;
-  const duration = Math.floor(gameDuration / 60) + "m " + String(gameDuration % 60).padStart(2, "0") + "s";
+  const duration = `${Math.floor(gameDuration / 60)}m ${String(gameDuration % 60).padStart(2, "0")}s`;
   const timeAgo = getTimeAgo(match.info.gameEndTimestamp);
 
   return (
@@ -19,18 +21,18 @@ export default function Time({ match }: { match?: Match }) {
 }
 
 function getTimeAgo(gameEnd: number): string {
-  let timems = Date.now() - gameEnd;
+  const timems = Date.now() - gameEnd;
   const minutes = Math.floor((timems / 1000 / 60) % 60);
   const hours = Math.floor(timems / 1000 / 60 / 60);
 
   let readableTime = "";
   if (hours >= 24) {
     const tempHours = Math.floor(hours / 24);
-    readableTime = tempHours + (tempHours > 1 ? " days" : " day") + " ago";
+    readableTime = `${tempHours} ${tempHours > 1 ? "days" : "day"} ago`;
   } else if (hours === 0) {
-    readableTime = minutes + " mins ago";
+    readableTime = `${minutes} mins ago`;
   } else {
-    readableTime = (minutes > 30 ? hours + 1 : hours) + (hours > 1 || minutes > 30 ? " hours" : " hour") + " ago";
+    readableTime = `${minutes > 30 ? hours + 1 : hours} ${hours > 1 || minutes > 30 ? "hours" : "hour"} ago`;
   }
   return readableTime;
 }

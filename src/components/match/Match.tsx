@@ -11,12 +11,13 @@ import Error from "./Error";
 
 export default function Match({ match, user, color }: { match: MatchData; user: string; color?: string }) {
   const player = findParticipant(match, user);
-  if (!player)
+  if (!player) {
     return (
       <div>
         <Error color={color} />
       </div>
     );
+  }
   const outcome = player.win ? "victory" : "defeat";
 
   return (

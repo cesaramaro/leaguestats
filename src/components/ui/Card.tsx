@@ -18,18 +18,13 @@ interface CardProps {
   outcome?: Outcome;
 }
 
-export default function Card({ children, color, className, outcome }: CardProps) {
-  //~ if no color set to black
-  if (!color) {
-    color = "#000000";
-  }
-
-  // <div className="rounded-2xl" style={{ background: String(color) + "CC" }}>
-  //             <div className={String(className) + " text-white rounded-2xl p-6"} style={{ background: 'linear-gradient(90deg, #4dea73CC 0%, #ffffff00 25%)' }}></div>
+export default function Card({ children, color = "#000000", className, outcome }: CardProps) {
+  // <div className="rounded-2xl" style={{ background: `${color}CC` }}>
+  //             <div className={`${className ?? ""} text-white rounded-2xl p-6`} style={{ background: 'linear-gradient(90deg, #4dea73CC 0%, #ffffff00 25%)' }}></div>
 
   if (!outcome) {
     return (
-      <div className={String(className) + " text-white rounded-2xl p-6"} style={{ background: String(color) + "CC" }}>
+      <div className={`${className ?? ""} text-white rounded-2xl p-6`} style={{ background: `${color}CC` }}>
         {
           children
           // ^ html content
@@ -38,9 +33,9 @@ export default function Card({ children, color, className, outcome }: CardProps)
     );
   } else if (outcome === "victory") {
     return (
-      <div className="rounded-2xl" style={{ background: String(color) + "CC" }}>
+      <div className="rounded-2xl" style={{ background: `${color}CC` }}>
         <div
-          className={String(className) + " text-white rounded-2xl p-6"}
+          className={`${className ?? ""} text-white rounded-2xl p-6`}
           style={{ background: "linear-gradient(90deg, #4dea7366 0%, #ffffff00 25%)" }}
         >
           {
@@ -52,9 +47,9 @@ export default function Card({ children, color, className, outcome }: CardProps)
     );
   } else if (outcome === "defeat") {
     return (
-      <div className="rounded-2xl" style={{ background: String(color) + "CC" }}>
+      <div className="rounded-2xl" style={{ background: `${color}CC` }}>
         <div
-          className={String(className) + " text-white rounded-2xl p-6"}
+          className={`${className ?? ""} text-white rounded-2xl p-6`}
           style={{ background: "linear-gradient(90deg, #ea4c4c66 0%, #ffffff00 25%)" }}
         >
           {
@@ -66,9 +61,9 @@ export default function Card({ children, color, className, outcome }: CardProps)
     );
   } else {
     return (
-      <div className="rounded-2xl" style={{ background: String(color) + "CC" }}>
+      <div className="rounded-2xl" style={{ background: `${color}CC` }}>
         <div
-          className={String(className) + " text-white rounded-2xl p-6"}
+          className={`${className ?? ""} text-white rounded-2xl p-6`}
           style={{ background: "linear-gradient(90deg, #89867f66 0%, #ffffff00 25%)" }}
         >
           {

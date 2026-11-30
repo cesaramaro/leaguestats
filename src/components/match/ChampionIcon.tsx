@@ -6,13 +6,10 @@ export default function ChampionIcon({ player, color }: { player?: Participant; 
     return (
       <div data-name="left-side-icons" className="h-100 w-1/6 relative animate-pulse">
         <AccentBorder className="rounded-full w-100 h-100" borderRadius="16px" borderWidth="4px">
-          <div data-name="champion-icn" className="h-full w-full rounded-xl"></div>
+          <div data-name="champion-icn" className="h-full w-full rounded-xl" />
         </AccentBorder>
         <AccentBorder className="absolute left-[1.938rem] top-80 h-35 w-35" borderRadius={"9999px"} borderWidth="4px">
-          <p
-            data-name="player-level"
-            className="flex text-center place-items-center justify-center h-full font-bold"
-          ></p>
+          <p data-name="player-level" className="flex text-center place-items-center justify-center h-full font-bold" />
         </AccentBorder>
       </div>
     );
@@ -28,7 +25,7 @@ export default function ChampionIcon({ player, color }: { player?: Participant; 
   return (
     <div data-name="left-side-icons" className="h-100 w-1/6 relative">
       <AccentBorder className="rounded-full w-100 h-100" borderRadius="16px" borderWidth="4px" color={color}>
-        <div data-name="champion-icn" className="h-full w-full rounded-xl" style={croppedImage}></div>
+        <div data-name="champion-icn" className="h-full w-full rounded-xl" style={croppedImage} />
       </AccentBorder>
       <AccentBorder
         className="absolute left-[1.938rem] top-80 h-35 w-35"

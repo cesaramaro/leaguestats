@@ -15,10 +15,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SummonerPage({ params }: Props) {
   const { region, summoner } = await params;
-  if (!isRegion(region)) notFound();
+  if (!isRegion(region)) {
+    notFound();
+  }
 
   const data = await getProfile(region, decodeURIComponent(summoner));
-  if (!data) notFound();
+  if (!data) {
+    notFound();
+  }
 
   return <SummonerView profile={data.profile} matches={data.matches} />;
 }

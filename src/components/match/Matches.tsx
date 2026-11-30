@@ -3,12 +3,13 @@ import Match from "./Match";
 import Error from "./Error";
 
 export default function Matches({ matches, user, color }: { matches: MatchData[]; user: string; color?: string }) {
-  if (matches.length === 0)
+  if (matches.length === 0) {
     return (
       <div>
         <Error color={color} />
       </div>
     );
+  }
 
   return (
     <div className="flex flex-col gap-6">

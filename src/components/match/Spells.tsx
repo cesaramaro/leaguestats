@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Participant } from "@/lib/riot/types";
 
 export default function Spells({ player }: { player?: Participant }) {
@@ -6,14 +7,14 @@ export default function Spells({ player }: { player?: Participant }) {
       <div className="flex 1/6">
         {/* Summoner Spells */}
         <div className="flex flex-col justify-center gap-1 w-max">
-          <span className="flex h-30 rounded-lg overflow-hidden"></span>
-          <span className="flex h-30 rounded-lg overflow-hidden"></span>
+          <span className="flex h-30 rounded-lg overflow-hidden" />
+          <span className="flex h-30 rounded-lg overflow-hidden" />
         </div>
 
         {/* Runes */}
         <div className="flex flex-col justify-center pl-1 w-max">
-          <span className="flex h-20 rounded-lg overflow-hidden"></span>
-          <span className="flex h-20 rounded-lg overflow-hidden"></span>
+          <span className="flex h-20 rounded-lg overflow-hidden" />
+          <span className="flex h-20 rounded-lg overflow-hidden" />
         </div>
       </div>
     );
@@ -25,33 +26,33 @@ export default function Spells({ player }: { player?: Participant }) {
   const rune1 = getRuneURL(primaryStyle);
   const rune2 = getRuneURL(secondaryStyle);
 
-  const dSpell = getSummonerSpellURL(player.summoner1Id) || "x";
-  const fSpell = getSummonerSpellURL(player.summoner2Id) || "x";
+  const dSpell = getSummonerSpellURL(player.summoner1Id);
+  const fSpell = getSummonerSpellURL(player.summoner2Id);
 
   return (
-    <>
-      <div className="flex 1/6">
-        {/* Summoner Spells */}
-        <div className="flex flex-col justify-center gap-1 w-max">
-          <span className="flex h-30 rounded-lg overflow-hidden">
-            <img className="object-cover" src={dSpell} alt=""></img>
-          </span>
-          <span className="flex h-30 rounded-lg overflow-hidden">
-            <img className="object-cover" src={fSpell} alt=""></img>
-          </span>
-        </div>
-
-        {/* Runes */}
-        <div className="flex flex-col justify-center pl-1 w-max">
-          <span className="flex h-20 rounded-lg overflow-hidden">
-            <img className="object-cover" src={rune1} alt=""></img>
-          </span>
-          <span className="flex h-20 rounded-lg overflow-hidden">
-            <img className="object-cover" src={rune2} alt=""></img>
-          </span>
-        </div>
+    <div className="flex 1/6">
+      {/* Summoner Spells */}
+      <div className="flex flex-col justify-center gap-1 w-max">
+        <span className="flex h-30 rounded-lg overflow-hidden">
+          <Image className="object-cover" src={dSpell} alt="" width={30} height={30} />
+        </span>
+        <span className="flex h-30 rounded-lg overflow-hidden">
+          <Image className="object-cover" src={fSpell} alt="" width={30} height={30} />
+        </span>
       </div>
-    </>
+
+      {/* Runes */}
+      <div className="flex flex-col justify-center pl-1 w-max">
+        <span className="flex h-20 rounded-lg overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Community Dragon art, replaced by Data Dragon in NER-9 */}
+          <img className="object-cover" src={rune1} alt="" />
+        </span>
+        <span className="flex h-20 rounded-lg overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Community Dragon art, replaced by Data Dragon in NER-9 */}
+          <img className="object-cover" src={rune2} alt="" />
+        </span>
+      </div>
+    </div>
   );
 }
 

@@ -5,11 +5,11 @@ export default function Item({ item, color }: { item?: number; color?: CSSProper
   if (!item) {
     return (
       <div className="flex flex-col items-center">
-        <span className="h-40 w-40 rounded-lg overflow-hidden flex" style={color}></span>
+        <span className="h-40 w-40 rounded-lg overflow-hidden flex" style={color} />
       </div>
     );
   }
-  const itemURL = getIconURL(item) || "x";
+  const itemURL = getIconURL(item) ?? "x";
   return (
     <div className="flex flex-col items-center">
       {" "}
@@ -21,6 +21,8 @@ export default function Item({ item, color }: { item?: number; color?: CSSProper
 }
 
 function getIconURL(iconID: number): string | undefined {
-  if (iconID === 0) return;
+  if (iconID === 0) {
+    return;
+  }
   return `https://ddragon.leagueoflegends.com/cdn/12.6.1/img/item/${iconID}.png`;
 }

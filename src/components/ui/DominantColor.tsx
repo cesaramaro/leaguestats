@@ -14,10 +14,12 @@ export interface DominantColorState {
  * The image host must send CORS headers (Data Dragon does).
  */
 export function useDominantColor(src?: string): DominantColorState {
-  const [state, setState] = useState<DominantColorState>({ data: undefined, loading: !!src, error: undefined });
+  const [state, setState] = useState<DominantColorState>({ data: undefined, loading: Boolean(src), error: undefined });
 
   useEffect(() => {
-    if (!src) return;
+    if (!src) {
+      return;
+    }
     let cancelled = false;
     const img = new window.Image();
     img.crossOrigin = "anonymous";
@@ -28,7 +30,9 @@ export function useDominantColor(src?: string): DominantColorState {
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        if (!ctx) throw new Error("Canvas 2D is not available");
+        if (!ctx) {
+          throw new Error("Canvas 2D is not available");
+        }
         ctx.drawImage(img, 0, 0, size, size);
         const px = ctx.getImageData(0, 0, size, size).data;
         let r = 0,
@@ -36,7 +40,9 @@ export function useDominantColor(src?: string): DominantColorState {
           b = 0,
           n = 0;
         for (let i = 0; i < px.length; i += 4) {
-          if ((px[i + 3] ?? 0) < 128) continue;
+          if ((px[i + 3] ?? 0) < 128) {
+            continue;
+          }
           r += px[i] ?? 0;
           g += px[i + 1] ?? 0;
           b += px[i + 2] ?? 0;
@@ -51,13 +57,19 @@ export function useDominantColor(src?: string): DominantColorState {
                 .padStart(2, "0"),
             )
             .join("");
-        if (!cancelled) setState({ data: hex, loading: false, error: undefined });
+        if (!cancelled) {
+          setState({ data: hex, loading: false, error: undefined });
+        }
       } catch (error) {
-        if (!cancelled) setState({ data: undefined, loading: false, error });
+        if (!cancelled) {
+          setState({ data: undefined, loading: false, error });
+        }
       }
     };
     img.onerror = (error) => {
-      if (!cancelled) setState({ data: undefined, loading: false, error });
+      if (!cancelled) {
+        setState({ data: undefined, loading: false, error });
+      }
     };
     img.src = src;
     return () => {

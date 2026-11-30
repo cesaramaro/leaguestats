@@ -22,25 +22,12 @@ interface AccentBorderProps {
  */
 export default function AccentBorder({
   children,
-  color,
-  borderRadius,
-  borderWidth,
+  color = "#808080",
+  borderRadius = "0px",
+  borderWidth = "2px",
   className,
   name,
 }: AccentBorderProps) {
-  //~ if no color set to grey
-  if (!color) {
-    color = "#808080";
-  }
-  //~ if no border radius set to 0px
-  if (!borderRadius) {
-    borderRadius = "0px";
-  }
-  //~ if no border width set to 2px
-  if (!borderWidth) {
-    borderWidth = "2px";
-  }
-
   const accent = brighten(color, 10);
   const font = darken(color, 20);
   const background = brighten(accent, 10);
@@ -49,12 +36,12 @@ export default function AccentBorder({
     borderColor: accent,
     backgroundColor: background,
     color: font,
-    borderRadius: borderRadius,
-    borderWidth: borderWidth,
+    borderRadius,
+    borderWidth,
   };
 
   return (
-    <div data-name={name} className={String(className) + " items-center justify-center"} style={style}>
+    <div data-name={name} className={`${className ?? ""} items-center justify-center`} style={style}>
       {
         children
         // ^ html content
