@@ -221,9 +221,9 @@ describe("VercelInsights", () => {
     render(<VercelInsights />);
     for (const component of [insights.analytics, insights.speedInsights]) {
       const { beforeSend } = component.mock.lastCall?.[0] as {
-        beforeSend: (event: { type: string; url: string }) => { url: string };
+        beforeSend: (event: { type: string; url: string }) => { url: string } | null;
       };
-      expect(beforeSend({ type: "pageview", url: "https://x.gg/na/Midnights%20TS-7777" }).url).toBe(
+      expect(beforeSend({ type: "pageview", url: "https://x.gg/na/Midnights%20TS-7777" })?.url).toBe(
         "https://x.gg/[region]/[summoner]",
       );
     }
