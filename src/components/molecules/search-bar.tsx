@@ -238,7 +238,7 @@ const SearchBar = ({
           required
           autoComplete="off"
           spellCheck={false}
-          placeholder={placeholder ?? (small ? "name#tag" : "Search a Riot ID, name#tag")}
+          placeholder={placeholder ?? (small ? "name#tag…" : "Search a Riot ID, name#tag…")}
           aria-label="Riot ID"
           role="combobox"
           aria-autocomplete="list"

@@ -227,6 +227,19 @@ describe("HistoryFilters", () => {
     expect(screen.getByText("Games 1–20 of 105")).toHaveAttribute("aria-live", "polite");
   });
 
+  it("closes the menu when focus moves away", async () => {
+    render(
+      <>
+        <HistoryFilters filters={[filter()]} />
+        <button type="button">elsewhere</button>
+      </>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Champion" }));
+    expect(screen.getByRole("group")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "elsewhere" }));
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+  });
+
   it("shows active choices as removable pills, with Clear and Clear all", async () => {
     const champ = filter({ value: ["ahri", "gone"] });
     const onClear = vi.fn();

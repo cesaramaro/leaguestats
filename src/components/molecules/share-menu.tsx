@@ -36,6 +36,12 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
     <div
       ref={root}
       className="relative"
+      // Tabbing or clicking away closes the panel.
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           setOpen(false);

@@ -40,6 +40,12 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
           setOpen(false);
         }
       }}
+      // Tabbing or clicking away closes the menu.
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
     >
       <button
         type="button"
