@@ -54,7 +54,7 @@ const SummonerPage = async ({ params }: Props) => {
   const mainKey = mainChampion === undefined ? undefined : keys.get(mainChampion);
   const splash = mainKey ? championSplash(mainKey) : "/images/morgana.jpg";
   // The tint is decoration too: without it the page keeps the default violet.
-  const tint = mainKey ? await getChampionTint(mainKey, version).catch(() => null) : null;
+  const tint = mainKey ? await getChampionTint(mainKey).catch(() => null) : null;
 
   return <SummonerView profile={data.profile} matches={matches} version={version} splash={splash} tint={tint} />;
 };

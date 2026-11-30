@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ChampionTint } from "@/lib/ddragon/tint";
 import { brighten, darken, shiftColor } from "@/lib/color";
+import { DEFAULT_TINT } from "@/lib/tint";
 
 interface Props {
   /** The main champion's tint, computed on the server; null when no champion is known. */
@@ -16,10 +17,11 @@ interface Props {
  * - `--champ` and `--champ-accent`: the design tokens. Without a champion they're left alone, so the
  *   default violet shows.
  * - `--tint`, `--tint-dark`, `--tint-accent`, `--tint-accent-bg`, `--tint-text`: the current cards,
- *   backgrounds and accent borders, derived from the splash color as before.
+ *   backgrounds and accent borders, derived by the same steps as before from the sampled splash
+ *   color (now its most saturated large region, not the average), or from the default violet.
  */
 const ProfileTint = ({ tint, children }: Props) => {
-  const color = shiftColor(tint?.sampled);
+  const color = shiftColor(tint?.sampled ?? DEFAULT_TINT.champ);
   const accent = brighten(color, 10);
   const style = {
     ...(tint ? { "--champ": tint.champ, "--champ-accent": tint.accent } : {}),

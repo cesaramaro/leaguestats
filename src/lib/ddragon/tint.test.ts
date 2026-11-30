@@ -26,8 +26,12 @@ describe("getChampionTint", () => {
 
   it("samples the splash's most saturated region and turns it into the tint", async () => {
     fetchMock.mockResolvedValue(new Response(new Uint8Array(await splash())));
-    const tint = await getChampionTint("Ahri", "16.23.1");
+    const tint = await getChampionTint("Ahri");
     expect(fetchMock.mock.lastCall?.[0]).toBe("https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg");
+    expect(fetchMock.mock.lastCall?.[1]?.signal).toBeInstanceOf(AbortSignal); // gives up on a slow download
+    if (!tint) {
+      throw new Error("expected a tint");
+    }
     const sampled = Number.parseInt(tint.sampled.slice(1, 3), 16);
     expect(sampled).toBeGreaterThan(150); // red, not the grey average
     expect(tint.champ).toMatch(/^#[\da-f]{6}$/);
@@ -38,12 +42,17 @@ describe("getChampionTint", () => {
   it("reads the splash from the mock when the end-to-end tests set one", async () => {
     vi.stubEnv("DDRAGON_ORIGIN", "http://127.0.0.1:4010");
     fetchMock.mockResolvedValue(new Response(new Uint8Array(await splash())));
-    await getChampionTint("MonkeyKing", "16.23.1");
+    await getChampionTint("MonkeyKing");
     expect(fetchMock.mock.lastCall?.[0]).toBe("http://127.0.0.1:4010/cdn/img/champion/splash/MonkeyKing_0.jpg");
   });
 
-  it("throws when the splash can't be downloaded, so the failure isn't cached", async () => {
+  it("is null for a champion without a splash, so the answer can be cached", async () => {
     fetchMock.mockResolvedValue(new Response("", { status: 404 }));
-    await expect(getChampionTint("Nobody", "16.23.1")).rejects.toThrow("Data Dragon splash for Nobody: 404");
+    await expect(getChampionTint("Nobody")).resolves.toBeNull();
+  });
+
+  it("throws when the download fails, so the failure isn't cached", async () => {
+    fetchMock.mockResolvedValue(new Response("", { status: 503 }));
+    await expect(getChampionTint("Ahri")).rejects.toThrow("Data Dragon splash for Ahri: 503");
   });
 });
