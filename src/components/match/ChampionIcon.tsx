@@ -1,7 +1,12 @@
+"use client";
+
 import AccentBorder from "@/components/ui/AccentBorder";
+import { useDDragonVersion } from "@/components/ui/DDragonVersion";
+import { championIcon } from "@/lib/ddragon/urls";
 import type { Participant } from "@/lib/riot/types";
 
 export default function ChampionIcon({ player, color }: { player?: Participant; color?: string }) {
+  const version = useDDragonVersion();
   if (!player) {
     return (
       <div data-name="left-side-icons" className="h-100 w-1/6 relative animate-pulse">
@@ -15,10 +20,8 @@ export default function ChampionIcon({ player, color }: { player?: Participant; 
     );
   }
 
-  // TODO(NER-9): Community Dragon -> Data Dragon
-  const championIcon = `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/${player.championId}.png`;
   const croppedImage = {
-    backgroundImage: "url(" + championIcon + ")",
+    backgroundImage: `url(${championIcon(version, player.championName)})`,
     backgroundPosition: "center",
     backgroundSize: "6.50rem",
   };

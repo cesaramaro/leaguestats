@@ -1,9 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { darken } from "@/lib/color";
 
-// TODO(NER-9): Community Dragon -> Data Dragon
-const DEFAULT_BACKDROP =
-  "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/uikit/backdrop-magic/backdrop-magic.png";
+/** Shown until a page has its own art. */
+const DEFAULT_BACKDROP = "/images/morgana.jpg";
 
 interface BackgroundProps {
   children?: ReactNode;

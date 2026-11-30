@@ -1,28 +1,18 @@
+"use client";
+
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { useDDragonVersion } from "@/components/ui/DDragonVersion";
+import { itemIcon } from "@/lib/ddragon/urls";
 
+/** One item slot. Item 0 means an empty slot. */
 export default function Item({ item, color }: { item?: number; color?: CSSProperties }) {
-  if (!item) {
-    return (
-      <div className="flex flex-col items-center">
-        <span className="h-40 w-40 rounded-lg overflow-hidden flex" style={color} />
-      </div>
-    );
-  }
-  const itemURL = getIconURL(item) ?? "x";
+  const version = useDDragonVersion();
   return (
     <div className="flex flex-col items-center">
-      {" "}
       <span className="h-40 w-40 rounded-lg overflow-hidden flex" style={color}>
-        <Image src={itemURL} alt="summoner item" width={40} height={40} />
+        {item ? <Image src={itemIcon(version, item)} alt="" width={40} height={40} /> : null}
       </span>
     </div>
   );
-}
-
-function getIconURL(iconID: number): string | undefined {
-  if (iconID === 0) {
-    return;
-  }
-  return `https://ddragon.leagueoflegends.com/cdn/12.6.1/img/item/${iconID}.png`;
 }

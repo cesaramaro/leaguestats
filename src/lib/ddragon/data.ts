@@ -1,0 +1,28 @@
+import "server-only";
+
+const DAY = 60 * 60 * 24;
+
+/** The current patch, e.g. "16.23.1". Patches ship every two weeks; checking daily is plenty. */
+export async function getVersion(): Promise<string> {
+  const res = await fetch("https://ddragon.leagueoflegends.com/api/versions.json", { next: { revalidate: DAY } });
+  if (!res.ok) {
+    throw new Error(`Data Dragon versions: ${res.status}`);
+  }
+  const [latest] = (await res.json()) as string[];
+  if (!latest) {
+    throw new Error("Data Dragon returned no versions");
+  }
+  return latest;
+}
+
+/** Champion ID (as in mastery and match data) -> Data Dragon key used in image paths ("MonkeyKing"). */
+export async function getChampionKeys(version: string): Promise<Map<number, string>> {
+  const res = await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/champion.json`, {
+    next: { revalidate: false }, // a given patch's data never changes
+  });
+  if (!res.ok) {
+    throw new Error(`Data Dragon champions: ${res.status}`);
+  }
+  const { data } = (await res.json()) as { data: Record<string, { id: string; key: string }> };
+  return new Map(Object.values(data).map((c) => [Number(c.key), c.id]));
+}
