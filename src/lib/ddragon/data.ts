@@ -1,5 +1,5 @@
 import "server-only";
-import { testOrigin } from "@/lib/testOrigin";
+import { testOrigin } from "@/lib/test-origin";
 
 const DAY = 60 * 60 * 24;
 

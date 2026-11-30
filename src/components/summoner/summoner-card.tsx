@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import AccentBorder from "@/components/ui/AccentBorder";
-import { useDDragonVersion } from "@/components/ui/DDragonVersion";
+import AccentBorder from "@/components/ui/accent-border";
+import { useDDragonVersion } from "@/components/ui/ddragon-version";
 import { profileIcon } from "@/lib/ddragon/urls";
-import Card from "@/components/ui/Card";
-import { fitGameId } from "@/lib/fitGameId";
+import Card from "@/components/ui/card";
+import { fitGameId } from "@/lib/fit-game-id";
 import type { SummonerProfile } from "@/lib/riot/types";
 
 /** Tiers with an official emblem in public/images/rank. Emerald's file is still missing. */
@@ -21,7 +21,7 @@ const EMBLEMS = new Set([
   "challenger",
 ]);
 
-export default function SummonerCard({ profile, color }: { profile: SummonerProfile; color?: string }) {
+const SummonerCard = ({ profile, color }: { profile: SummonerProfile; color?: string }) => {
   const version = useDDragonVersion();
   const summonerInfo = profile.summoner;
   const rankedInfo = profile.ranked[0];
@@ -159,4 +159,6 @@ export default function SummonerCard({ profile, color }: { profile: SummonerProf
       </Card>
     </div>
   );
-}
+};
+
+export default SummonerCard;

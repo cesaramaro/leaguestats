@@ -1,11 +1,11 @@
 "use client";
 
-import AccentBorder from "@/components/ui/AccentBorder";
-import { useChampionKey, useDDragonVersion } from "@/components/ui/DDragonVersion";
+import AccentBorder from "@/components/ui/accent-border";
+import { useChampionKey, useDDragonVersion } from "@/components/ui/ddragon-version";
 import { championIcon } from "@/lib/ddragon/urls";
 import type { Participant } from "@/lib/riot/types";
 
-export default function ChampionIcon({ player, color }: { player?: Participant; color?: string }) {
+const ChampionIcon = ({ player, color }: { player?: Participant; color?: string }) => {
   const version = useDDragonVersion();
   const championKey = useChampionKey(player?.championId ?? -1, player?.championName ?? "");
   if (!player) {
@@ -43,4 +43,6 @@ export default function ChampionIcon({ player, color }: { player?: Participant; 
       </AccentBorder>
     </div>
   );
-}
+};
+
+export default ChampionIcon;

@@ -1,19 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DDragonVersion } from "@/components/ui/DDragonVersion";
+import { DDragonVersion } from "@/components/ui/ddragon-version";
 import { FALLBACK_VERSION } from "@/lib/ddragon/urls";
 import { match, participant } from "@/test/fixtures";
-import ChampionIcon from "./ChampionIcon";
-import Error from "./Error";
-import Item from "./Item";
-import ItemSet from "./ItemSet";
-import KDA from "./KDA";
-import LoadingMatch from "./LoadingMatch";
-import Match from "./Match";
-import Matches from "./Matches";
-import Spells from "./Spells";
-import Stats from "./Stats";
-import Time from "./Time";
+import ChampionIcon from "./champion-icon";
+import Error from "./error";
+import Item from "./item";
+import ItemSet from "./item-set";
+import KDA from "./kda";
+import LoadingMatch from "./loading-match";
+import Match from "./match";
+import Matches from "./matches";
+import Spells from "./spells";
+import Stats from "./stats";
+import Time from "./time";
 
 describe("KDA", () => {
   it("shows the line and (kills + assists) / deaths", () => {

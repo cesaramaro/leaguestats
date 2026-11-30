@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { useDDragonVersion } from "@/components/ui/DDragonVersion";
+import { useDDragonVersion } from "@/components/ui/ddragon-version";
 import { itemIcon } from "@/lib/ddragon/urls";
 
 /** One item slot. Item 0 means an empty slot. */
-export default function Item({ item, color }: { item?: number; color?: CSSProperties }) {
+const Item = ({ item, color }: { item?: number; color?: CSSProperties }) => {
   const version = useDDragonVersion();
   return (
     <div className="flex flex-col items-center">
@@ -15,4 +15,6 @@ export default function Item({ item, color }: { item?: number; color?: CSSProper
       </span>
     </div>
   );
-}
+};
+
+export default Item;

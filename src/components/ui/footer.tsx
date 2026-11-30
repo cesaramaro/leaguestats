@@ -1,4 +1,4 @@
-export default function Footer() {
+const Footer = () => {
   return (
     <footer>
       <p className="text-neutral-700 font-Inter text-center font-semibold">
@@ -8,4 +8,6 @@ export default function Footer() {
       </p>
     </footer>
   );
-}
+};
+
+export default Footer;

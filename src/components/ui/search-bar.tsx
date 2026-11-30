@@ -2,10 +2,10 @@
 
 import type { SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
-import SearchIcon from "@/assets/icons/SearchIcon.svg";
+import SearchIcon from "@/assets/icons/search-icon.svg";
 import { REGIONS, isRegion } from "@/lib/riot/regions";
-import { parseRiotId, riotIdSlug } from "@/lib/riot/riotId";
-import Card from "./Card";
+import { parseRiotId, riotIdSlug } from "@/lib/riot/riot-id";
+import Card from "./card";
 
 /**==============================================
  * *                   INFO
@@ -13,7 +13,7 @@ import Card from "./Card";
  * Contained within a form and of fixed w-640 width
  * Should Follow .card color can change
  *=============================================**/
-export default function SearchBar(props: { color?: string }) {
+const SearchBar = (props: { color?: string }) => {
   const router = useRouter();
 
   const redirectToSummoner = (event: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
@@ -60,4 +60,6 @@ export default function SearchBar(props: { color?: string }) {
       </Card>
     </form>
   );
-}
+};
+
+export default SearchBar;

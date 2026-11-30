@@ -1,8 +1,8 @@
 import type { Match as MatchData } from "@/lib/riot/types";
-import Match from "./Match";
-import Error from "./Error";
+import Match from "./match";
+import Error from "./error";
 
-export default function Matches({ matches, puuid, color }: { matches: MatchData[]; puuid: string; color?: string }) {
+const Matches = ({ matches, puuid, color }: { matches: MatchData[]; puuid: string; color?: string }) => {
   if (matches.length === 0) {
     return (
       <div>
@@ -18,4 +18,6 @@ export default function Matches({ matches, puuid, color }: { matches: MatchData[
       ))}
     </div>
   );
-}
+};
+
+export default Matches;

@@ -20,7 +20,7 @@ interface BackgroundProps {
  * @param children - html code between tags
  * @param imageSrc - string with image src as follows '/images/{image}'  
  */
-export function BackgroundHome({ children, imageSrc = DEFAULT_BACKDROP }: BackgroundProps) {
+export const BackgroundHome = ({ children, imageSrc = DEFAULT_BACKDROP }: BackgroundProps) => {
   // * creates styles for background and for dim layer
   const style = {
     bgImage: {
@@ -45,7 +45,7 @@ export function BackgroundHome({ children, imageSrc = DEFAULT_BACKDROP }: Backgr
       </div>
     </div>
   );
-}
+};
 
 // * INFO
 /**
@@ -56,7 +56,7 @@ export function BackgroundHome({ children, imageSrc = DEFAULT_BACKDROP }: Backgr
  * @param imageSrc - string with image src as follows '/images/{image}'  
  * @param color - Dominant color fetched from background image for gradient layer
  */
-export function BackgroundSummoner({ children, imageSrc = DEFAULT_BACKDROP, color = "#808080" }: BackgroundProps) {
+export const BackgroundSummoner = ({ children, imageSrc = DEFAULT_BACKDROP, color = "#808080" }: BackgroundProps) => {
   // * gets darker color from helper function
   const darker = darken(color, 10);
 
@@ -87,4 +87,4 @@ export function BackgroundSummoner({ children, imageSrc = DEFAULT_BACKDROP, colo
       </div>
     </div>
   );
-}
+};

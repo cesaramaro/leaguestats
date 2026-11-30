@@ -1,7 +1,7 @@
 import Link from "next/link";
-import LogoIcon from "@/assets/icons/LogoIcon.svg";
-import GitHub from "@/assets/icons/GithubIcon.svg";
-import Card from "./Card";
+import LogoIcon from "@/assets/icons/logo-icon.svg";
+import GitHub from "@/assets/icons/github-icon.svg";
+import Card from "./card";
 
 /**==============================================
  * *                   INFO
@@ -15,7 +15,7 @@ import Card from "./Card";
  * Github Icon keeps to the end separated..
  *=============================================**/
 
-export default function NavBar(props: { color?: string }) {
+const NavBar = (props: { color?: string }) => {
   return (
     <nav className="flex fixed w-full p-6 font-Inter font-semibold text-2xl">
       <Card className="flex items-center h-80 card" color={props.color}>
@@ -37,4 +37,6 @@ export default function NavBar(props: { color?: string }) {
       </div>
     </nav>
   );
-}
+};
+
+export default NavBar;

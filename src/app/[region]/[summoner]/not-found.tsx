@@ -1,9 +1,9 @@
-import NavBarWSearch from "@/components/ui/NavBarWSearch";
-import { BackgroundSummoner } from "@/components/ui/BackgroundLayer";
+import NavBarWSearch from "@/components/ui/nav-bar-with-search";
+import { BackgroundSummoner } from "@/components/ui/background-layer";
 import { REGIONS } from "@/lib/riot/regions";
 
 /** No player with that Riot ID on that server. */
-export default function SummonerNotFound() {
+const SummonerNotFound = () => {
   return (
     <BackgroundSummoner imageSrc={"/images/vex.jpg"}>
       <div className="flex flex-col w-1072 h-screen m-auto">
@@ -24,4 +24,6 @@ export default function SummonerNotFound() {
       </div>
     </BackgroundSummoner>
   );
-}
+};
+
+export default SummonerNotFound;

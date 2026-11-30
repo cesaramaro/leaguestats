@@ -1,9 +1,9 @@
-import NavBar from "@/components/ui/NavBar";
-import SearchBar from "@/components/ui/SearchBar";
-import Footer from "@/components/ui/Footer";
-import { BackgroundHome } from "@/components/ui/BackgroundLayer";
+import NavBar from "@/components/ui/nav-bar";
+import SearchBar from "@/components/ui/search-bar";
+import Footer from "@/components/ui/footer";
+import { BackgroundHome } from "@/components/ui/background-layer";
 
-export default function Home() {
+const Home = () => {
   return (
     <BackgroundHome imageSrc="/images/beemo.jpg">
       <div className="grid grid-cols-1 grid-rows-3 h-screen w-screen min-h-screen overflow-hidden" id="home">
@@ -23,4 +23,6 @@ export default function Home() {
       </div>
     </BackgroundHome>
   );
-}
+};
+
+export default Home;

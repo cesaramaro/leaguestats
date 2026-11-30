@@ -2,7 +2,7 @@ import Image from "next/image";
 import { runeStyleIcon } from "@/lib/ddragon/urls";
 import type { Participant } from "@/lib/riot/types";
 
-export default function Spells({ player }: { player?: Participant }) {
+const Spells = ({ player }: { player?: Participant }) => {
   if (!player) {
     return (
       <div className="flex 1/6">
@@ -53,7 +53,9 @@ export default function Spells({ player }: { player?: Participant }) {
       </div>
     </div>
   );
-}
+};
+
+export default Spells;
 
 function getSummonerSpellURL(summonerSpellID: number): string {
   return `/images/spell/summoner${summonerSpellID}.png`;

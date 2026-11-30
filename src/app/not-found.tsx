@@ -1,8 +1,8 @@
 import Link from "next/link";
-import NavBar from "@/components/ui/NavBar";
-import { BackgroundHome } from "@/components/ui/BackgroundLayer";
+import NavBar from "@/components/ui/nav-bar";
+import { BackgroundHome } from "@/components/ui/background-layer";
 
-export default function NotFound() {
+const NotFound = () => {
   return (
     <BackgroundHome imageSrc="/images/morgana.jpg">
       <div className="flex flex-col h-screen w-screen">
@@ -17,4 +17,6 @@ export default function NotFound() {
       </div>
     </BackgroundHome>
   );
-}
+};
+
+export default NotFound;
