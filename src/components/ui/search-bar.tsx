@@ -11,7 +11,7 @@ import Card from "./card";
  * *                   INFO
  * Reusable component for searchbar form.
  * Contained within a form and of fixed w-640 width
- * Should Follow .card color can change
+ * Takes the page tint from Card (the --champ CSS variable)
  *=============================================**/
 const SearchBar = () => {
   const router = useRouter();

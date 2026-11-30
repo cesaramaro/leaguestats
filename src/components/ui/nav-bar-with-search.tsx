@@ -10,7 +10,7 @@ import Link from "next/link";
  * Reusable component for navagation on narrower screen
  * Stays fixed to the top
  * Contained withing a Header as big as screen
- * Should Follow .card color can change
+ * Takes the page tint from Card (the --champ CSS variable)
  *=============================================**/
 
 const IconNavBar = () => {
