@@ -3,7 +3,8 @@
 import type { SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import SearchIcon from "@/assets/icons/SearchIcon.svg";
-import { REGIONS } from "@/lib/riot/regions";
+import { REGIONS, isRegion } from "@/lib/riot/regions";
+import { parseRiotId, riotIdSlug } from "@/lib/riot/riotId";
 import Card from "./Card";
 
 /**==============================================
@@ -18,10 +19,11 @@ export default function SearchBar(props: { color?: string }) {
   const redirectToSummoner = (event: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
     event.preventDefault();
     const form = event.currentTarget.elements;
-    const name = (form.namedItem("summoner") as HTMLInputElement).value.trim();
+    const typed = (form.namedItem("summoner") as HTMLInputElement).value;
     const region = (form.namedItem("region") as HTMLSelectElement).value;
-    if (name) {
-      router.push(`/${region}/${encodeURIComponent(name)}`);
+    const riotId = isRegion(region) ? parseRiotId(typed, region) : null;
+    if (riotId) {
+      router.push(`/${region}/${riotIdSlug(riotId)}`);
     }
   };
 
@@ -33,8 +35,8 @@ export default function SearchBar(props: { color?: string }) {
           id="summoner"
           name="summoner"
           type="text"
-          aria-label="Summoner name"
-          placeholder="Search for Summoner..."
+          aria-label="Riot ID"
+          placeholder="Riot ID, e.g. Name#NA1"
           required
         />
         <select

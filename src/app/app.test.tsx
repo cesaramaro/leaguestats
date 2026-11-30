@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { match, profile } from "@/test/fixtures";
 import SummonerView from "./[region]/[summoner]/SummonerView";
@@ -16,7 +17,7 @@ describe("pages", () => {
   it("home has the title and search", () => {
     render(<Home />);
     expect(screen.getByText("nerf this.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Summoner name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Riot ID")).toBeInTheDocument();
   });
 
   it("about renders", () => {
@@ -48,7 +49,13 @@ describe("profile route", () => {
     unmount();
     render(<SummonerNotFound />);
     expect(screen.getByText(/couldn't find that summoner/)).toBeInTheDocument();
-    render(<ProfileError />);
-    expect(screen.getAllByText(/couldn't find that summoner/)).toHaveLength(2);
+  });
+
+  it("offers a retry when Riot fails", async () => {
+    const reset = vi.fn();
+    render(<ProfileError reset={reset} />);
+    expect(screen.getByText(/couldn't load this profile/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(reset).toHaveBeenCalledOnce();
   });
 });

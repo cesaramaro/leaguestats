@@ -19,12 +19,20 @@ describe("SearchBar", () => {
     push.mockReset();
   });
 
-  it("goes to /region/name, encoded", async () => {
+  it("goes to /region/Name-TAG, encoded", async () => {
     render(<SearchBar />);
-    await userEvent.type(screen.getByLabelText("Summoner name"), "Midnights TS#7777");
+    await userEvent.type(screen.getByLabelText("Riot ID"), "Midnights TS#7777");
     await userEvent.selectOptions(screen.getByLabelText("Region"), "euw");
     await userEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(push).toHaveBeenCalledWith("/euw/Midnights%20TS%237777");
+    expect(push).toHaveBeenCalledWith("/euw/Midnights%20TS-7777");
+  });
+
+  it("adds the region's default tag when none is typed", async () => {
+    render(<SearchBar />);
+    await userEvent.type(screen.getByLabelText("Riot ID"), "Faker");
+    await userEvent.selectOptions(screen.getByLabelText("Region"), "kr");
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(push).toHaveBeenCalledWith("/kr/Faker-KR1");
   });
 
   it("offers every region and defaults to NA", () => {
@@ -35,7 +43,7 @@ describe("SearchBar", () => {
 
   it("ignores a name that is only spaces", () => {
     render(<SearchBar />);
-    const input = screen.getByLabelText<HTMLInputElement>("Summoner name");
+    const input = screen.getByLabelText<HTMLInputElement>("Riot ID");
     input.value = "   ";
     act(() => {
       input.form?.requestSubmit();
@@ -100,7 +108,7 @@ describe("navigation", () => {
 
   it("has a search bar in the compact nav", () => {
     render(<NavBarWSearch color="#c4304a" />);
-    expect(screen.getByLabelText("Summoner name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Riot ID")).toBeInTheDocument();
   });
 
   it("keeps Riot's legal line in the footer", () => {

@@ -6,7 +6,7 @@ import type { SummonerProfile } from "@/lib/riot/types";
 export default function SummonerCard({ profile, color }: { profile: SummonerProfile; color?: string }) {
   const summonerInfo = profile.summoner;
   const rankedInfo = profile.ranked[0];
-  const name = summonerInfo.name ?? "Summoner not found";
+  const name = `${profile.account.gameName} #${profile.account.tagLine}`;
   const level = summonerInfo.summonerLevel;
   const icon = `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${summonerInfo.profileIconId}.jpg`;
   let rank = "Unranked";
