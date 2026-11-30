@@ -65,11 +65,19 @@ const host = (shard: string) => {
   return origin ? `${origin}/${shard}` : `https://${shard}.api.riotgames.com`;
 };
 
-/** Everything the profile page needs, or null when the Riot ID doesn't exist. */
+/** How many recent games a profile loads. */
+const MATCH_COUNT = 10;
+
+/**
+ * Everything the profile page needs, or null when the Riot ID doesn't exist (a 404, never a busy
+ * server). Once the account and summoner are found, the rest is partial: ranks or champion mastery
+ * that fail to load are null, and games that fail are counted in `missingMatches`, so the page keeps
+ * what loaded and says what didn't.
+ */
 export async function getProfile(
   region: Region,
   riotId: RiotId,
-): Promise<{ profile: SummonerProfile; matches: Match[] } | null> {
+): Promise<{ profile: SummonerProfile; matches: Match[]; missingMatches: number } | null> {
   const { platform, cluster, accounts } = REGIONS[region];
   const name = encodeURIComponent(riotId.gameName);
   const tag = encodeURIComponent(riotId.tagLine);
@@ -100,26 +108,30 @@ export async function getProfile(
     riot<ChampionMastery[]>(
       `${host(platform)}/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/top?count=3`,
       PROFILE_TTL,
-    ),
-    riot<LeagueEntry[]>(`${host(platform)}/lol/league/v4/entries/by-puuid/${puuid}`, PROFILE_TTL),
-    riot<string[]>(`${host(cluster)}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=10`, PROFILE_TTL),
+    ).catch(() => null),
+    riot<LeagueEntry[]>(`${host(platform)}/lol/league/v4/entries/by-puuid/${puuid}`, PROFILE_TTL).catch(() => null),
+    riot<string[]>(
+      `${host(cluster)}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=${MATCH_COUNT}`,
+      PROFILE_TTL,
+    ).catch(() => null),
   ]);
   // Finished matches never change, so they are cached for good.
   // One match that fails to load is left out instead of failing the whole profile.
-  const loaded = await mapLimit(matchIds, MATCH_CONCURRENCY, (id) =>
+  const loaded = await mapLimit(matchIds ?? [], MATCH_CONCURRENCY, (id) =>
     riot<Match>(`${host(cluster)}/lol/match/v5/matches/${id}`, false).catch(() => null),
   );
   const matches = loaded.filter((m): m is Match => m !== null);
-  const solo = ranked.find((e) => e.queueType === "RANKED_SOLO_5x5");
+  const solo = ranked?.find((e) => e.queueType === "RANKED_SOLO_5x5");
 
   return {
     profile: {
       account,
       summoner,
       mastery,
-      ranked: solo ? [solo, ...ranked.filter((e) => e !== solo)] : ranked,
-      matches: matchIds,
+      ranked: ranked && solo ? [solo, ...ranked.filter((e) => e !== solo)] : ranked,
+      matches: matchIds ?? [],
     },
     matches,
+    missingMatches: matchIds ? matchIds.length - matches.length : MATCH_COUNT,
   };
 }

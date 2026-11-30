@@ -8,7 +8,7 @@ import Spinner from "@/components/atoms/spinner";
 import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
-import { parseRiotId, regionFromTag } from "@/lib/riot/riot-id";
+import { regionFromTag, riotIdFromPath } from "@/lib/riot/riot-id";
 import { searchSummoner, type SearchState } from "@/lib/search-action";
 import { tintStyle } from "@/lib/tint";
 
@@ -16,16 +16,8 @@ const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
 
 /** The Riot ID and region in a profile URL (`/euw/Name-TAG`), to keep the query on a not-found page. */
 function searchFromPath(path: string): SearchState | null {
-  const [, region, slug] = path.split("/");
-  if (!region || !slug || !isRegion(region)) {
-    return null;
-  }
-  try {
-    const id = parseRiotId(decodeURIComponent(slug), region, "url");
-    return id ? { summoner: `${id.gameName}#${id.tagLine}`, region } : null;
-  } catch {
-    return null;
-  }
+  const found = riotIdFromPath(path);
+  return found ? { summoner: `${found.riotId.gameName}#${found.riotId.tagLine}`, region: found.region } : null;
 }
 
 /** Whether a key press happened while typing somewhere, where "/" is just a slash. */

@@ -1,10 +1,10 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { matchSummary, profile } from "@/test/fixtures";
 import SummonerView from "./[region]/[summoner]/summoner-view";
 import ProfileError from "./[region]/[summoner]/error";
-import LoadingProfile from "./[region]/[summoner]/loading";
+import LoadingProfile from "@/components/ui/loading";
 import SummonerNotFound from "./[region]/[summoner]/not-found";
 import About from "./about/page";
 import NotFound from "./not-found";
@@ -45,6 +45,7 @@ describe("profile route", () => {
         main="Ahri"
         tint="#e38c9c"
         tints={new Map([["Ahri", "#6be0ff"]])}
+        missingMatches={0}
         now={NOW}
         {...overrides}
       />,
@@ -98,21 +99,82 @@ describe("profile route", () => {
     expect(within(screen.getByRole("region", { name: "Player" })).queryByText("0%")).not.toBeInTheDocument();
   });
 
-  it("has loading, not-found and error states", () => {
-    const { container, unmount } = render(<LoadingProfile />);
-    expect(container.querySelector(".animate-shimmer")).toBeInTheDocument();
-    unmount();
-    render(<SummonerNotFound />);
-    expect(screen.getByText(/couldn't find that summoner/)).toBeInTheDocument();
-    expect(screen.getByText("EUW (Europe West)")).toBeInTheDocument();
+  it("loads in the Summary's layout, says what it's loading, and reloads whole without JavaScript", () => {
+    const { container } = render(<LoadingProfile />);
+    expect(screen.getByRole("progressbar", { name: "Loading the profile" })).toBeInTheDocument();
+    expect(container.querySelectorAll(".animate-shimmer").length).toBeGreaterThan(10);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading the last 10 games…");
+    expect(container.querySelector("noscript")?.innerHTML).toContain('content="0;url=?nojs"');
   });
 
-  it("offers a retry when Riot fails", async () => {
+  it("says who wasn't found and where, and offers the other regions", () => {
+    render(<SummonerNotFound />);
+    expect(screen.getByRole("heading", { name: "We couldn't find that summoner" })).toBeInTheDocument();
+    expect(screen.getByText("who?")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back home" })).toHaveAttribute("href", "/");
+  });
+
+  it("keeps what loaded and says what didn't", () => {
+    view({ profile: profile({ ranked: null }), missingMatches: 3 });
+    expect(screen.getByText("Your rank didn't load")).toBeInTheDocument();
+    expect(screen.getByText("3 of your last 5 games didn't load")).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+  });
+
+  it("shows an empty queue as a compact empty state with a way back", () => {
+    view({ queue: "ranked-flex" });
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No Ranked Flex games yet" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Show all queues" })).toHaveAttribute("href", "/na/Midnights%20TS-7777");
+  });
+
+  it("says a player with no games has none yet", () => {
+    view({ matches: [] });
+    expect(screen.getByRole("heading", { name: "No games yet" })).toBeInTheDocument();
+  });
+
+  it("refreshes, then says how many new games arrived", async () => {
+    view();
+    const [button] = screen.getAllByRole("button", { name: "Refresh" });
+    if (!button) {
+      throw new Error("no Refresh button");
+    }
+    await userEvent.click(button);
+    expect(refresh).toHaveBeenCalled();
+    expect(await screen.findByText("Up to date")).toBeInTheDocument();
+  });
+
+  it("says it's offline instead of refreshing, with Retry", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    refresh.mockClear();
+    view();
+    const [button] = screen.getAllByRole("button", { name: "Refresh" });
+    if (!button) {
+      throw new Error("no Refresh button");
+    }
+    await userEvent.click(button);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(screen.getByText(/You're offline/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+  it("owns a failed load, retries by itself, and offers Try again", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    refresh.mockClear();
     const reset = vi.fn();
     render(<ProfileError reset={reset} />);
-    expect(screen.getByText(/couldn't load this profile/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "League's servers aren't answering" })).toBeInTheDocument();
+    expect(screen.getByText(/We'll try again in 30s/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(refresh).toHaveBeenCalledOnce();
     expect(reset).toHaveBeenCalledOnce();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    expect(refresh).toHaveBeenCalledTimes(2);
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByText("League's servers didn't answer.")).not.toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

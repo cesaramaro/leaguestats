@@ -69,7 +69,56 @@ test("about renders with Riot's legal line", async ({ page }) => {
 
 test("an unknown Riot ID gets the not-found screen", async ({ page }) => {
   await page.goto("/na/nobody-NA1");
-  await expect(page.getByText(/couldn't find that summoner/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "We couldn't find nobody#NA1 in North America" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Try in another region" }).getByRole("link", { name: "euw" }).click();
+  await expect(page).toHaveURL(/\/euw\/nobody-NA1$/);
+});
+
+test("Search again puts the cursor back in the search", async ({ page }) => {
+  await page.goto("/na/nobody-NA1");
+  await page.getByRole("button", { name: "Search again" }).click();
+  await expect(page.getByLabel("Riot ID")).toBeFocused();
+});
+
+test("an empty queue says so and leads back to every queue", async ({ page }) => {
+  await page.goto("/na/Midnights%20TS-7777?queue=arena");
+  await expect(page.getByRole("heading", { name: "No Arena games yet" })).toBeVisible();
+  await page.getByRole("link", { name: "Show all queues" }).click();
+  await expect(page.getByRole("article")).toHaveCount(5);
+});
+
+test("Refresh says it's working, then what it found", async ({ page }) => {
+  await page.goto("/na/Midnights%20TS-7777");
+  await page.getByRole("button", { name: "Refresh" }).first().click();
+  await expect(page.getByText("Up to date")).toBeVisible();
+});
+
+test("Riot being down gets the error screen, which owns it and retries", async ({ page }) => {
+  await page.goto("/na/Busy-7777");
+  await expect(page.getByRole("heading", { name: "League's servers aren't answering" })).toBeVisible();
+  await expect(page.getByText(/We'll try again in \d+s/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+test("a slow profile loads behind skeletons and says what it's loading", async ({ page }, testInfo) => {
+  const name = `Slow${testInfo.project.name}${Date.now()}`;
+  await page.goto(`/na/${name}-7777`, { waitUntil: "commit" });
+  await expect(page.getByRole("progressbar", { name: "Loading the profile" })).toBeVisible();
+  await expect(page.getByText("Loading the last 10 games…")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: `${name} #7777` })).toBeVisible({ timeout: 10_000 });
+});
+
+test("the profile hydrates without warnings", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") {
+      problems.push(message.text());
+    }
+  });
+  await page.goto("/na/Midnights%20TS-7777");
+  await expect(page.getByRole("heading", { level: 1, name: "Midnights TS #7777" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(problems.filter((p) => /hydrat|did not match/i.test(p))).toEqual([]);
 });
 
 test("the not-found page keeps the search to fix it", async ({ page }) => {
@@ -105,10 +154,12 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await page.getByLabel("Riot ID").fill("Midnights TS#7777");
     await page.getByRole("button", { name: "Search" }).click();
-    await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777$/);
-    // The profile streams in after the loading screen, and showing it in place of the skeleton takes
-    // React's inline script, so without JavaScript it's in the page but hidden. Check it arrived.
-    await expect(page.getByText("Midnights TS #7777", { exact: true })).toBeAttached();
+    await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777(\?nojs)?$/);
+    // The profile streams in behind the loading screen, which can't be swapped out without JavaScript,
+    // so the loading screen reloads the page whole (?nojs).
+    await expect(page.getByRole("heading", { level: 1, name: "Midnights TS #7777" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Loading the profile" })).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   });
 
   test("a search that can't go anywhere keeps the input and says why", async ({ page }) => {

@@ -83,7 +83,9 @@ export interface Match {
 export interface SummonerProfile {
   account: Account;
   summoner: Summoner;
-  mastery: ChampionMastery[];
-  ranked: LeagueEntry[];
+  /** Null when it couldn't be loaded (the page keeps the rest). */
+  mastery: ChampionMastery[] | null;
+  /** Null when it couldn't be loaded (the page keeps the rest). */
+  ranked: LeagueEntry[] | null;
   matches: string[];
 }

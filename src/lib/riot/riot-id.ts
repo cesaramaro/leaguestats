@@ -21,6 +21,20 @@ export function parseRiotId(input: string, region: Region, from: "search" | "url
   return { gameName, tagLine };
 }
 
+/** The region and Riot ID in a profile path (`/euw/Name-TAG`), or null for any other path. */
+export function riotIdFromPath(path: string): { region: Region; riotId: RiotId } | null {
+  const [, region, slug] = path.split("/");
+  if (!region || !slug || !isRegion(region)) {
+    return null;
+  }
+  try {
+    const riotId = parseRiotId(decodeURIComponent(slug), region, "url");
+    return riotId ? { region, riotId } : null;
+  } catch {
+    return null; // a stray "%" that isn't an escape
+  }
+}
+
 /** The URL segment for a Riot ID: "Name-TAG", each part encoded. */
 export function riotIdSlug({ gameName, tagLine }: RiotId): string {
   return `${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`;

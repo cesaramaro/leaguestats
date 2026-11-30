@@ -29,7 +29,7 @@ function riot(override: (url: string) => Response | undefined = () => undefined)
       return Promise.resolve(json(p.mastery));
     }
     if (url.includes("/entries/by-puuid/")) {
-      return Promise.resolve(json([FLEX, ...p.ranked]));
+      return Promise.resolve(json([FLEX, ...(p.ranked ?? [])]));
     }
     if (url.includes("/ids?")) {
       return Promise.resolve(json(["NA1_1", "NA1_2", "NA1_3", "NA1_4", "NA1_5"]));
@@ -70,7 +70,7 @@ describe("getProfile", () => {
     expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({ "X-Riot-Token": "test-key" });
     expect(urls().every((u) => !u.includes("api_key"))).toBe(true);
     expect(result?.matches.map((m) => m.metadata.matchId)).toEqual(["NA1_1", "NA1_2", "NA1_3", "NA1_4", "NA1_5"]);
-    expect(result?.profile.ranked[0]?.queueType).toBe("RANKED_SOLO_5x5");
+    expect(result?.profile.ranked?.[0]?.queueType).toBe("RANKED_SOLO_5x5");
   });
 
   it("uses the SEA cluster for OCE matches and Americas for its account", async () => {
@@ -142,6 +142,21 @@ describe("getProfile", () => {
     fetchMock.mockImplementation(riot((u) => (u.endsWith("/matches/NA1_3") ? json({}, 500) : undefined)));
     const data = await getProfile("na", ID);
     expect(data?.matches.map((m) => m.metadata.matchId)).toEqual(["NA1_1", "NA1_2", "NA1_4", "NA1_5"]);
+    expect(data?.missingMatches).toBe(1);
+  });
+
+  it("keeps the profile when ranks, mastery or the game list fail, and says which", async () => {
+    fetchMock.mockImplementation(
+      riot((u) =>
+        u.includes("/entries/") || u.includes("/champion-masteries/") || u.includes("/ids?")
+          ? json({}, 503)
+          : undefined,
+      ),
+    );
+    const data = await getProfile("na", ID);
+    expect(data?.profile).toMatchObject({ ranked: null, mastery: null, matches: [] });
+    expect(data?.matches).toEqual([]);
+    expect(data?.missingMatches).toBe(10);
   });
 
   it("passes other Riot errors on", async () => {

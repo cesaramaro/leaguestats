@@ -124,8 +124,25 @@ const SPLASHES = Object.fromEntries(
   ]),
 );
 
-const server = createServer((req, res) => {
+// Two more players for the states: "Busy#7777", whose lookup fails as if Riot were down, and
+// "Slow…#7777" (any name starting with Slow), who is Midnights TS answered four seconds late (the
+// loading screen). Lookups are cached, so each test asks for a new name.
+const ACCOUNT_LOOKUP = "/americas/riot/account/v1/accounts/by-riot-id/";
+
+const server = createServer(async (req, res) => {
   const path = new URL(req.url ?? "/", "http://localhost").pathname;
+  if (path === `${ACCOUNT_LOOKUP}Busy/7777`) {
+    res.writeHead(503, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ status: { status_code: 503, message: "Service unavailable" } }));
+    return;
+  }
+  const slow = new RegExp(`^${ACCOUNT_LOOKUP}(Slow[^/]*)/7777$`).exec(path);
+  if (slow) {
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ puuid: PUUID, gameName: decodeURIComponent(slow[1]), tagLine: "7777" }));
+    return;
+  }
   if (path.startsWith("/cdn/img/champion/splash/")) {
     const splash = SPLASHES[path];
     res.writeHead(splash ? 200 : 404, { "Content-Type": splash ? "image/jpeg" : "text/plain" });
