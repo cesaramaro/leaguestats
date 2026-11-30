@@ -39,3 +39,17 @@ test("old /region/ links redirect to NA", async ({ page }) => {
   await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777$/);
   await expect(page.getByText("Midnights TS #7777", { exact: true })).toBeVisible();
 });
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("search still opens the profile", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel("Riot ID").fill("Midnights TS#7777");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777$/);
+    // The profile streams in after the loading screen, and showing it in place of the skeleton takes
+    // React's inline script, so without JavaScript it's in the page but hidden. Check it arrived.
+    await expect(page.getByText("Midnights TS #7777", { exact: true })).toBeAttached();
+  });
+});
