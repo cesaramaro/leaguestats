@@ -1,8 +1,11 @@
+import type { NextApiRequest, NextApiResponse } from 'next'
+import type { ChampionMastery, LeagueEntry, Match, Summoner, SummonerProfile } from '../../../lib/riot/types'
+
 const apiKey = process.env.RIOT_API_KEY
 
-export default async function handler(req, res) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { summoner, matches, match } = req.query
-  const summonerName = {summoner}.summoner.toString();
+  const summonerName = String(summoner);
   
   if (summoner && !match && !matches) {
     try {
@@ -17,7 +20,7 @@ export default async function handler(req, res) {
   
   if (match && !matches) {
     try {
-      const response = await getMatchDetails(match);
+      const response = await getMatchDetails(String(match));
       res.status(200).json(response);
     }
 
@@ -40,17 +43,17 @@ export default async function handler(req, res) {
   }
 }
 
-async function getSummonerData(summoner) {
+async function getSummonerData(summoner: string): Promise<SummonerProfile | null> {
   try {
     const getSummoner = `https://na1.api.riotgames.com/lol/summoner/v4/summoners/by-name/${summoner}?api_key=${apiKey}` 
-    let response = await fetch(getSummoner);
-    let data = await response.json()
-    let matchesList = await getMatches(summoner)
-    let masteries = await getSummonerMastery(data.id)
-    let rankedList = await getSummonerRanked(data.id)
+    const response = await fetch(getSummoner);
+    const data: Summoner = await response.json()
+    const matchesList = await getMatches(summoner)
+    const masteries = await getSummonerMastery(String(data.id))
+    const rankedList = await getSummonerRanked(String(data.id))
 
 
-    let toReturn = {
+    const toReturn: SummonerProfile = {
       summoner: data,
       mastery: masteries,
       ranked: rankedList,
@@ -63,66 +66,43 @@ async function getSummonerData(summoner) {
   }
 }
 
-async function getSummonerMastery(summonerID) {
+async function getSummonerMastery(summonerID: string): Promise<ChampionMastery[]> {
   const getMastery = `https://na1.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-summoner/${summonerID}?api_key=${apiKey}`
-  let response = await fetch(getMastery);
-  let data = await response.json()
+  const response = await fetch(getMastery);
+  const data = await response.json()
 
   return data;
 }
 
-async function getSummonerRanked(summonerID) {
+async function getSummonerRanked(summonerID: string): Promise<LeagueEntry[]> {
   const getRanked = `https://na1.api.riotgames.com/lol/league/v4/entries/by-summoner/${summonerID}?api_key=${apiKey}`
-  let response = await fetch(getRanked);
-  let data = await response.json()
+  const response = await fetch(getRanked);
+  const data = await response.json()
 
   return data;
 }
 
-export function getIconURL(iconID) {
-  const getIconPath = `https://raw.communitydragon.org/pbe/plugins/rcp-be-lol-game-data/global/default/v1/items.json`
-  let response = fetch(getIconPath);
-
-  for (var item of response) {
-    if (item.id === iconID) {
-      let iconPath = item.iconPath;
-      var item = itemPath.split("/");
-      const itemsURL = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/items/icons2d/"
-      return (itemsURL + item[item.length])
-    }
-  }
-}
-
-function asyncGetMatchDetails(matches) {
-  let promises = [];
-
-  for (let i = 0; i < 10; i++) {
-    promises.push(getMatchDetails(matches[i]));
-  }
-  return Promise.all(promises);
-}
-
-async function getPUUID(summoner) {
+async function getPUUID(summoner: string): Promise<string> {
   const getPUUID = `https://na1.api.riotgames.com/lol/summoner/v4/summoners/by-name/${summoner}?api_key=${apiKey}`
-  let response = await fetch(getPUUID);
-  let data = await response.json()
+  const response = await fetch(getPUUID);
+  const data = await response.json()
 
   return (data.puuid).toString();
 }
 
-async function getMatches(summoner) {
-  let summonerPUUID = await getPUUID(summoner)
+async function getMatches(summoner: string): Promise<string[]> {
+  const summonerPUUID = await getPUUID(summoner)
   const getMatches = `https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/${summonerPUUID}/ids?start=0&count=10&api_key=${apiKey}`
-  let response = await fetch(getMatches);
-  let data = await response.json()
+  const response = await fetch(getMatches);
+  const data = await response.json()
 
   return data;
 }
 
-async function getMatchDetails(matchID) {
+async function getMatchDetails(matchID: string): Promise<Match> {
   const getMatch = `https://americas.api.riotgames.com/lol/match/v5/matches/${matchID}?api_key=${apiKey}`
-  let response = await fetch(getMatch);
-  let data = await response.json()
+  const response = await fetch(getMatch);
+  const data = await response.json()
 
   return data;
 }

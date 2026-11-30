@@ -7,7 +7,18 @@
     * @param color - Dominant Color fetched from background. Will give card color  
     * @param className - passes on css classnames or utility classes to wrapping div
 */
-export default function Card({ children, color, className, outcome }) {
+import type { ReactNode } from "react"
+
+export type Outcome = "victory" | "defeat" | "remake"
+
+interface CardProps {
+    children?: ReactNode
+    color?: string
+    className?: string
+    outcome?: Outcome
+}
+
+export default function Card({ children, color, className, outcome }: CardProps) {
 
     //~ if no color set to black
     if (!color) {
@@ -27,7 +38,7 @@ export default function Card({ children, color, className, outcome }) {
             </ div>
         )
 
-    } else if (outcome == 'victory') {
+    } else if (outcome === 'victory') {
 
         return (
             <div className="rounded-2xl" style={{ background: String(color) + "CC" }}>
@@ -41,7 +52,7 @@ export default function Card({ children, color, className, outcome }) {
             </ div >
         )
 
-    } else if (outcome == 'defeat') {
+    } else if (outcome === 'defeat') {
 
         return (
 
@@ -55,7 +66,7 @@ export default function Card({ children, color, className, outcome }) {
             </ div>
         )
 
-    } else if (outcome == 'remake') {
+    } else {
         return (
 
             <div className="rounded-2xl" style={{ background: String(color) + "CC" }}>

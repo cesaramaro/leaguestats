@@ -1,4 +1,4 @@
-import tinycolor from "tinycolor2"
+import tinycolor, { type ColorInput } from "tinycolor2"
 /* 
   ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
   │ //* simplyfies use to tiny color to just return the color without the extra steps
@@ -12,9 +12,9 @@ import tinycolor from "tinycolor2"
     * @param color - the color as one of the valid color input format.
     * @param amount - amount to darken 0 - 100; 100 is black 
 */
-export function darken(color, amount) {
+export function darken(color: ColorInput | undefined, amount: number): string {
 
-    var ogColor = new tinycolor(color)
+    const ogColor = tinycolor(color)
     const darkerColor = ogColor.darken(amount).toString('hex')
 
     return darkerColor
@@ -28,9 +28,9 @@ export function darken(color, amount) {
     * @param color - the color as one of the valid color input format.
     * @param amount - amount to darken 0 - 100; 100 is white 
 */
-export function brighten(color, amount) {
+export function brighten(color: ColorInput | undefined, amount: number): string {
 
-    var ogColor = new tinycolor(color)
+    const ogColor = tinycolor(color)
     const lighterColor = ogColor.brighten(amount).toString('hex')
 
     return lighterColor
@@ -43,10 +43,10 @@ export function brighten(color, amount) {
     *
     * @param color - the color as one of the valid color input format.
 */
-export function shiftColor(color) {
+export function shiftColor(color: ColorInput | undefined): string {
 
-    const ogColor = new tinycolor(color).toHsl()
-    var shifted = new tinycolor(color).toHsl()
+    const ogColor = tinycolor(color).toHsl()
+    const shifted = tinycolor(color).toHsl()
 
     if (ogColor.l > .75) {
 
@@ -68,6 +68,6 @@ export function shiftColor(color) {
 
     }
 
-    return new tinycolor(shifted).toHexString()
+    return tinycolor(shifted).toHexString()
 
 }

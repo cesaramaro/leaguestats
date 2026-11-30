@@ -1,10 +1,11 @@
+import type { MatchCellProps } from './types'
 import MinionIcon from '../../public/icons/MinionIcon.svg'
 import GoldIcon from '../../public/icons/GoldIcon.svg'
 import DamageIcon from '../../public/icons/DamageIcon.svg'
 import KpIcon from '../../public/icons/KpIcon.svg'
 import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 
-export default function Stats({user, matchID}) {
+export default function Stats({ user, matchID }: MatchCellProps) {
     const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if(!user && !matchID) {
         return (
@@ -15,10 +16,11 @@ export default function Stats({user, matchID}) {
     }
 
     if (isLoading) return <div></div>
-    if (isError || match === null) return <div>Something went wrong</div>
+    if (isError || !match || !user) return <div>Something went wrong</div>
 
     const participantID = findSummonerParticipantID(match.info.participants, user)
     const player = match.info.participants[participantID]
+    if (!player) return <div>Something went wrong</div>
     const cs = player.totalMinionsKilled || '0'
     const gold = getFormattedNumber(player.goldEarned) || '0'
     const damage = getFormattedNumber(player.totalDamageDealt) || '0'
@@ -46,15 +48,15 @@ export default function Stats({user, matchID}) {
     )
 }
 
-function getFormattedNumber(number) {
-    let formatted = "" 
+function getFormattedNumber(number: number): string {
+    let formatted = ""
 
     if (number >= 100000) {
-        formatted = parseInt(number / 1000) + 'k'
+        formatted = Math.floor(number / 1000) + 'k'
     } else if (number >= 1000) {
         formatted = (number / 1000).toFixed(1) + 'k'
     } else {
-        formatted = number
+        formatted = String(number)
     }
     return formatted;
 }

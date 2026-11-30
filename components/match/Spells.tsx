@@ -1,6 +1,7 @@
+import type { MatchCellProps } from './types'
 import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 
-export default function Spells({user, matchID, color}) {
+export default function Spells({ user, matchID, color }: MatchCellProps) {
     const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if (!user && !matchID && !color) {
         return(
@@ -21,17 +22,16 @@ export default function Spells({user, matchID, color}) {
     }
 
     if (isLoading) return <div></div>
-    if (isError || match === null) return <div>No match :(</div>
+    if (isError || !match || !user) return <div>No match :(</div>
 
     const participantID = findSummonerParticipantID(match.info.participants, user)
     const player = match.info.participants[participantID]
-    const primaryStyle = player.perks.styles[0].style || 'x' 
-    const secondaryStyle = player.perks.styles[1].style || 'x'
-    const primaryRune = player.perks.styles[0].selections[0].perk || 'x'
-    const secondaryRune = player.perks.styles[1].selections[0].perk || 'x'
+    if (!player) return <div>Something went wrong</div>
+    const primaryStyle = player.perks.styles[0]?.style ?? 0
+    const secondaryStyle = player.perks.styles[1]?.style ?? 0
 
-    const rune1 = getRuneURL(primaryStyle, primaryRune)
-    const rune2 = getRuneURL(secondaryStyle, secondaryRune)
+    const rune1 = getRuneURL(primaryStyle)
+    const rune2 = getRuneURL(secondaryStyle)
 
     const dSpell = getSummonerSpellURL(player.summoner1Id) || 'x'
     const fSpell = getSummonerSpellURL(player.summoner2Id) || 'x'
@@ -64,39 +64,31 @@ export default function Spells({user, matchID, color}) {
 }
 
 
-function getSummonerSpellURL(summonerSpellID) {
+function getSummonerSpellURL(summonerSpellID: number): string {
     return `../images/spell/summoner${summonerSpellID}.png`
 }
 
-function getRuneURL(style, rune) {
-    let styleName = ""
-    let runeName = ""
+function getRuneURL(style: number): string {
     let imageName = ""
 
     switch(style) {
         case 8100:
-            styleName = 'domination'
             imageName = '7200_domination'
             break;
         case 8300:
-            styleName = 'inspiration'
             imageName = '7203_whimsy'
             break;
         case 8000:
-            styleName = 'precision'
             imageName = '7201_precision'
             break;
         case 8400:
-            styleName = 'resolve'
             imageName = '7204_resolve'
             break;
         case 8200:
-            styleName = 'sorcery'
             imageName = '7202_sorcery'
             break;
         default:
             break;
     }
     return `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/styles/${imageName}.png`
-    //`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/styles/${styleName}/${runeName}/${runeName}.png` 
 }

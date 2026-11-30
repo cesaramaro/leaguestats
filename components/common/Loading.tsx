@@ -3,7 +3,7 @@ import LoadingMatch from '../match/LoadingMatch';
 import NavBarWSearch from '../../components/common/NavBarWSearch';
 import { BackgroundSummoner } from '../../components/common/BackgroundLayer';
 
-export default function Loading({ error }) {
+export default function Loading({ error }: { error?: boolean }) {
 	if (error) {
 		return (
 			<BackgroundSummoner imageSrc={'/images/vex.jpg'}>
