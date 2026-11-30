@@ -8,7 +8,7 @@ describe("darken / brighten", () => {
     expect(brighten("#808080", 10)).toBe("#999999");
   });
 
-  it("treats a missing colour as black", () => {
+  it("treats a missing color as black", () => {
     expect(darken(undefined, 10)).toBe("#000000");
   });
 });
@@ -23,7 +23,7 @@ describe("shiftColor", () => {
     expect(hsl(shiftColor("#7a7a85")).s).toBeCloseTo(0.25, 2);
   });
 
-  it("leaves a colour already in range alone", () => {
+  it("leaves a color already in range alone", () => {
     expect(shiftColor("#4d8f4d")).toBe("#4d8f4d");
   });
 });

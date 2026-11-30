@@ -20,7 +20,7 @@ const ItemSet = ({ player, color }: { player?: Participant; color?: string }) =>
     );
   }
 
-  // one background style for all six slots, from the page colour
+  // one background style for all six slots, from the page color
   const colorStyle = { backgroundColor: darken(color, 10) };
 
   return (

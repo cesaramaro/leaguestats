@@ -10,7 +10,7 @@ on:
 
 concurrency:
   # A pull request's runs share a group, so a new push cancels the old run. Pushes to main
-  # and the weekly run get a group per commit, so none of them is cancelled or dropped
+  # and the weekly run get a group per commit, so none of them is canceled or dropped
   # while waiting behind another.
   group: ci-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

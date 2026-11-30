@@ -20,7 +20,7 @@ interface Props {
   splash: string;
 }
 
-/** Client half of the profile page: tints everything with the splash art's dominant colour. */
+/** Client half of the profile page: tints everything with the splash art's dominant color. */
 const SummonerView = ({ profile, matches, version, championKeys, splash }: Props) => {
   const { data } = useDominantColor(splash);
   const color = shiftColor(data);
