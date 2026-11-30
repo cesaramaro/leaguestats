@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "node node_modules/typescript7/bin/tsc --noEmit"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -18,10 +19,16 @@
   "devDependencies": {
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/tinycolor2": "^1.4.6",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
     "postcss": "^8.4.12",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript7": "npm:typescript@7.0.2"
   },
   "engines": {
     "node": ">=26"
