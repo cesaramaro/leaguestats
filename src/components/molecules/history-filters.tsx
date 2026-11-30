@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import Avatar from "@/components/atoms/avatar";
 import Button from "@/components/atoms/button";
 import Icon from "@/components/atoms/icon";
 import { cx } from "@/lib/cx";
+import { useDismiss } from "./use-dismiss";
 
 interface FilterOption {
   value: string;
@@ -26,31 +27,35 @@ export interface Filter {
   searchable?: boolean;
 }
 
-/** One filter's button and menu of checkboxes. Escape closes it. */
+/** One filter's button and menu of checkboxes. Escape closes it and returns focus to the button. */
 const FilterMenu = ({ label, options, value, onChange, searchable = false }: Filter) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  // Tabbing or clicking away closes the menu.
+  const onBlur = useDismiss(root, open, () => {
+    setOpen(false);
+  });
   const shown = options.filter((o) => !query || o.label.toLowerCase().includes(query.toLowerCase()));
   return (
     <div
+      ref={root}
       className="relative"
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && open) {
           setOpen(false);
+          toggle.current?.focus();
         }
       }}
-      // Tabbing or clicking away closes the menu.
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setOpen(false);
-        }
-      }}
+      onBlur={onBlur}
     >
       <button
+        ref={toggle}
         type="button"
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={open ? id : undefined}
         onClick={() => {
           setOpen((was) => !was);
         }}

@@ -106,12 +106,11 @@ const Skeleton = ({
 }: SkeletonProps) => {
   if (variant === "bar") {
     return (
-      <div
-        role="progressbar"
-        aria-label={label}
-        className={cx("relative h-0.5 overflow-hidden bg-champ/20", className)}
-      >
-        <span className="absolute inset-y-0 -left-[40%] w-[40%] animate-load bg-champ shadow-[0_0_12px_var(--champ)] motion-reduce:left-0 motion-reduce:w-full motion-reduce:opacity-60" />
+      <div role="progressbar" aria-label={label} className={cx("h-0.5 overflow-hidden bg-champ/20", className)}>
+        {/* The track positions the moving part, so the bar itself can be fixed or absolute. */}
+        <div className="relative size-full">
+          <span className="absolute inset-y-0 -left-[40%] w-[40%] animate-load bg-champ shadow-[0_0_12px_var(--champ)] motion-reduce:left-0 motion-reduce:w-full motion-reduce:opacity-60" />
+        </div>
       </div>
     );
   }
@@ -137,7 +136,7 @@ const Skeleton = ({
           {Array.from({ length: lines }, (_, n) => (
             <div key={n} className="flex items-center gap-3">
               {rows ? <Block style={{ width: 36, height: 36 }} /> : null}
-              <Block style={{ width: `${88 - n * 13}%`, height: rows ? 14 : 10 }} />
+              <Block style={{ width: `${Math.max(88 - n * 13, 30)}%`, height: rows ? 14 : 10 }} />
             </div>
           ))}
         </GlassCard>

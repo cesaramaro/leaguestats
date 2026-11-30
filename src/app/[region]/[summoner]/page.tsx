@@ -7,6 +7,7 @@ import { getProfile } from "@/lib/riot/client";
 import { summarizeMatch } from "@/lib/riot/match-summary";
 import { isRegion } from "@/lib/riot/regions";
 import { parseRiotId, type RiotId } from "@/lib/riot/riot-id";
+import RememberSearch from "@/components/summoner/remember-search";
 import SummonerView from "./summoner-view";
 
 interface Props {
@@ -57,17 +58,21 @@ const SummonerPage = async ({ params }: Props) => {
   const mainKey = mainChampion === undefined ? undefined : keys.get(mainChampion);
   const splash = mainKey ? championSplash(mainKey) : "/images/morgana.jpg";
   // The tint is decoration too: without it the page keeps the default violet.
-  const tint = mainKey ? await getChampionTint(mainKey, version).catch(() => null) : null;
+  const tint = mainKey ? await getChampionTint(mainKey).catch(() => null) : null;
 
+  const { gameName, tagLine } = data.profile.account;
   return (
-    <SummonerView
-      profile={data.profile}
-      matches={matches}
-      version={version}
-      splash={splash}
-      tint={tint}
-      now={renderedAt()}
-    />
+    <>
+      <RememberSearch riotId={`${gameName}#${tagLine}`} region={region} />
+      <SummonerView
+        profile={data.profile}
+        matches={matches}
+        version={version}
+        splash={splash}
+        tint={tint}
+        now={renderedAt()}
+      />
+    </>
   );
 };
 

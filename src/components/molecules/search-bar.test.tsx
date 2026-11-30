@@ -76,6 +76,15 @@ describe("SearchBar", () => {
     expect(region().value).toBe("kr");
   });
 
+  it("goes back to the region picked before when the tag stops naming one", async () => {
+    render(<SearchBar defaultRegion="euw" />);
+    await userEvent.type(riotId(), "Caps#TR");
+    expect(region().value).toBe("tr");
+    await userEvent.type(riotId(), "ASH");
+    expect(region().value).toBe("euw");
+    expect(screen.queryByText(/from the tag/)).not.toBeInTheDocument();
+  });
+
   it("says which tag it will try when there's no #tag, and doesn't split on dashes", async () => {
     render(<SearchBar />);
     await userEvent.selectOptions(region(), "euw");
@@ -142,9 +151,8 @@ describe("SearchBar", () => {
     await waitFor(() => {
       expect(search.action).toHaveBeenCalledOnce();
     });
-    expect(JSON.parse(localStorage.getItem("nt-recent-searches") ?? "[]")).toEqual([
-      { riotId: "Midnights TS#7777", region: "na" },
-    ]);
+    // Not remembered yet: only a profile that loads is (RememberSearch).
+    expect(localStorage.getItem("nt-recent-searches")).toBeNull();
   });
 
   it("picks a suggestion with the mouse", async () => {

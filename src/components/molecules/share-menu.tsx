@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ReactNode } from "react";
 import Button from "@/components/atoms/button";
+import { useDismiss } from "./use-dismiss";
 
 interface ShareMenuProps {
   /** The link to share. */
@@ -20,6 +21,10 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
   const [copied, setCopied] = useState(false);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
+  // Tabbing or clicking away closes the panel.
+  const onBlur = useDismiss(root, open, () => {
+    setOpen(false);
+  });
 
   const copy = async () => {
     try {
@@ -36,12 +41,7 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
     <div
       ref={root}
       className="relative"
-      // Tabbing or clicking away closes the panel.
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setOpen(false);
-        }
-      }}
+      onBlur={onBlur}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           setOpen(false);
@@ -53,7 +53,7 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
         size="sm"
         icon="share"
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={open ? id : undefined}
         onClick={() => {
           setOpen((was) => !was);
           setCopied(false);

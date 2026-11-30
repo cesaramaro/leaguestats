@@ -13,15 +13,12 @@ import Section from "./section";
 
 const ICONS: IconName[] = ["search", "home", "info", "github", "clock", "minion", "gold", "damage", "kp", "logo"];
 
-/** A fixed moment for the server render; in the browser the label then follows the real clock. */
-const NOW = Date.UTC(2026, 10, 30, 12, 0, 0);
-
 const Caption = ({ children }: { children: string }) => (
   <span className="font-mono text-data-sm text-ink-faint">{children}</span>
 );
 
 /** Every atom, in its variants, on the page's backdrop. */
-const AtomsSection = () => (
+const AtomsSection = ({ now }: { now: number }) => (
   <>
     <Section title="Icon and Spinner" id="icon">
       <div className="flex flex-wrap items-center gap-5 text-ink-muted">
@@ -115,7 +112,7 @@ const AtomsSection = () => (
           CS
         </Tooltip>
         <span>
-          Ended <RelativeTime time={NOW - 2 * 24 * 3_600_000} now={NOW} />
+          Ended <RelativeTime time={now - 2 * 24 * 3_600_000} now={now} />
         </span>
       </div>
     </Section>
