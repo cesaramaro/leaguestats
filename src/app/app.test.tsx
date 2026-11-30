@@ -32,15 +32,14 @@ describe("pages", () => {
 });
 
 describe("profile route", () => {
-  it("renders the card and matches, tinted by the main champion", () => {
-    render(<SummonerView profile={profile()} matches={[match()]} />);
+  it("renders the card and matches on the given patch, over the splash", () => {
+    const { container } = render(
+      <SummonerView profile={profile()} matches={[match()]} version="16.1.1" splash="/splash.jpg" />,
+    );
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
-  });
-
-  it("copes with a player who has no mastery yet", () => {
-    render(<SummonerView profile={profile({ mastery: [] })} matches={[match()]} />);
-    expect(screen.getByText("12/3/9")).toBeInTheDocument();
+    expect(container.querySelector('img[src*="/cdn/16.1.1/img/item/"]')).toBeInTheDocument();
+    expect((container.firstElementChild as HTMLElement).style.backgroundImage).toContain("/splash.jpg");
   });
 
   it("has loading, not-found and error states", () => {

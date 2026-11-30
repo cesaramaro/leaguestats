@@ -93,7 +93,7 @@ describe("backgrounds", () => {
 
   it("falls back to a default backdrop and a grey gradient", () => {
     const { container } = render(<BackgroundSummoner>page</BackgroundSummoner>);
-    expect((container.firstElementChild as HTMLElement).style.backgroundImage).toContain("backdrop-magic");
+    expect((container.firstElementChild as HTMLElement).style.backgroundImage).toContain("/images/morgana.jpg");
     render(<BackgroundHome>home</BackgroundHome>);
     expect(screen.getByText("home")).toBeInTheDocument();
   });

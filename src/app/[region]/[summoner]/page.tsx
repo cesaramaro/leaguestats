@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getChampionKeys, getVersion } from "@/lib/ddragon/data";
+import { championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
 import { isRegion } from "@/lib/riot/regions";
 import { parseRiotId } from "@/lib/riot/riotId";
@@ -26,10 +28,14 @@ export default async function SummonerPage({ params }: Props) {
     notFound();
   }
 
-  const data = await getProfile(region, riotId);
+  const [data, version] = await Promise.all([getProfile(region, riotId), getVersion()]);
   if (!data) {
     notFound();
   }
 
-  return <SummonerView profile={data.profile} matches={data.matches} />;
+  const mainChampion = data.profile.mastery[0]?.championId;
+  const championKey = mainChampion === undefined ? undefined : (await getChampionKeys(version)).get(mainChampion);
+  const splash = championKey ? championSplash(championKey) : "/images/morgana.jpg";
+
+  return <SummonerView profile={data.profile} matches={data.matches} version={version} splash={splash} />;
 }

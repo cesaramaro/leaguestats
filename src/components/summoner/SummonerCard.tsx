@@ -1,21 +1,27 @@
+"use client";
+
+import Image from "next/image";
 import AccentBorder from "@/components/ui/AccentBorder";
+import { useDDragonVersion } from "@/components/ui/DDragonVersion";
+import { profileIcon } from "@/lib/ddragon/urls";
 import Card from "@/components/ui/Card";
 import { fitGameId } from "@/lib/fitGameId";
 import type { SummonerProfile } from "@/lib/riot/types";
 
 export default function SummonerCard({ profile, color }: { profile: SummonerProfile; color?: string }) {
+  const version = useDDragonVersion();
   const summonerInfo = profile.summoner;
   const rankedInfo = profile.ranked[0];
   const name = `${profile.account.gameName} #${profile.account.tagLine}`;
   const level = summonerInfo.summonerLevel;
-  const icon = `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${summonerInfo.profileIconId}.jpg`;
+  const icon = profileIcon(version, summonerInfo.profileIconId);
   let rank = "Unranked";
   let division = "",
     lp = "",
     wins = "",
     losses = "",
     winrate = "",
-    rankedIconBorder = "";
+    emblem = "";
 
   if (rankedInfo) {
     rank = rankedInfo.tier;
@@ -24,8 +30,8 @@ export default function SummonerCard({ profile, color }: { profile: SummonerProf
     wins = `${rankedInfo.wins}W /`;
     losses = `${rankedInfo.losses}L`;
     winrate = ((rankedInfo.wins / (rankedInfo.wins + rankedInfo.losses)) * 100).toFixed(2) + "% winrate";
-    const lowercaseRank = rank.toLowerCase();
-    rankedIconBorder = `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/wings/wings_${lowercaseRank}.png`;
+    // Riot's official ranked emblems, shipped in public/images/rank.
+    emblem = `/images/rank/${rank.toLowerCase()}.png`;
   }
 
   // * creates correct string for fontSize style
@@ -50,8 +56,7 @@ export default function SummonerCard({ profile, color }: { profile: SummonerProf
                 borderRadius="99999px"
                 borderWidth="4px"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- Community Dragon art, replaced by Data Dragon in NER-9 */}
-                <img className="object-cover rounded-full" src={icon} alt="" />
+                <Image className="object-cover rounded-full" src={icon} alt="" width={150} height={150} />
               </AccentBorder>
               <AccentBorder
                 name="player-level"
@@ -101,14 +106,11 @@ export default function SummonerCard({ profile, color }: { profile: SummonerProf
             {rank} {division}
           </p>
           <p>{lp}</p>
+          <Image className="mx-auto mt-2 h-28 w-auto" src={emblem} alt={`${rank} emblem`} width={112} height={112} />
         </div>
 
         {/* Rank Border, Icon, and Level */}
         <div data-name="icon-lvl" className="flex relative w-xs justify-center">
-          <div className="absolute z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element -- Community Dragon art, replaced by Data Dragon in NER-9 */}
-            <img className="justify-center object-cover mt-[-13.4rem] h-116" src={rankedIconBorder} alt="" />
-          </div>
           <div className="relative">
             <AccentBorder
               name="player-icon"
@@ -117,8 +119,7 @@ export default function SummonerCard({ profile, color }: { profile: SummonerProf
               borderRadius="99999px"
               borderWidth="4px"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- Community Dragon art, replaced by Data Dragon in NER-9 */}
-              <img className="object-cover rounded-full" src={icon} alt="" />
+              <Image className="object-cover rounded-full" src={icon} alt="" width={128} height={128} />
             </AccentBorder>
             <AccentBorder
               name="player-level"

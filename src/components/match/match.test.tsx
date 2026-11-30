@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FALLBACK_VERSION } from "@/lib/ddragon/urls";
 import { match, participant } from "@/test/fixtures";
 import ChampionIcon from "./ChampionIcon";
 import Error from "./Error";
@@ -92,15 +93,21 @@ describe("Spells", () => {
     expect(srcs).toEqual([
       "/images/spell/summoner4.png",
       "/images/spell/summoner14.png",
-      expect.stringContaining("7200_domination"),
-      expect.stringContaining("7202_sorcery"),
+      "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/7200_Domination.png",
+      "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/7202_Sorcery.png",
     ]);
   });
 
+  it("leaves an unknown rune tree blank", () => {
+    const p = participant({ perks: { styles: [{ style: 9999, selections: [] }] } });
+    const { container } = render(<Spells player={p} />);
+    expect(container.querySelectorAll("img")).toHaveLength(2);
+  });
+
   it.each([
-    [8000, "7201_precision"],
-    [8300, "7203_whimsy"],
-    [8400, "7204_resolve"],
+    [8000, "7201_Precision"],
+    [8300, "7203_Whimsy"],
+    [8400, "7204_Resolve"],
   ])("maps rune tree %i to %s", (style, image) => {
     const p = participant({ perks: { styles: [{ style, selections: [] }] } });
     const { container } = render(<Spells player={p} />);
@@ -113,7 +120,7 @@ describe("items", () => {
     const { container } = render(<ItemSet player={participant()} color="#c4304a" />);
     const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
     expect(srcs).toHaveLength(5);
-    expect(srcs[0]).toBe("https://ddragon.leagueoflegends.com/cdn/12.6.1/img/item/3165.png");
+    expect(srcs[0]).toBe(`https://ddragon.leagueoflegends.com/cdn/${FALLBACK_VERSION}/img/item/3165.png`);
   });
 
   it("treats item 0 as an empty slot", () => {
@@ -123,9 +130,10 @@ describe("items", () => {
 });
 
 describe("ChampionIcon", () => {
-  it("shows the champion level", () => {
-    render(<ChampionIcon player={participant()} color="#c4304a" />);
+  it("shows the champion's Data Dragon icon and level", () => {
+    const { container } = render(<ChampionIcon player={participant()} color="#c4304a" />);
     expect(screen.getByText("18")).toBeInTheDocument();
+    expect(container.innerHTML).toContain(`/cdn/${FALLBACK_VERSION}/img/champion/Ahri.png`);
   });
 });
 

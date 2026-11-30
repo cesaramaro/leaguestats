@@ -12,11 +12,13 @@ describe("SummonerCard", () => {
     expect(screen.getByText("21 LP")).toBeInTheDocument();
     expect(screen.getByText("55.24% winrate")).toBeInTheDocument();
     expect(screen.getByText("412")).toBeInTheDocument();
+    expect(screen.getByAltText("PLATINUM emblem")).toHaveAttribute("src", "/images/rank/platinum.png");
   });
 
   it("says Unranked when there's no ranked entry", () => {
-    render(<SummonerCard profile={profile({ ranked: [] })} />);
+    const { container } = render(<SummonerCard profile={profile({ ranked: [] })} />);
     expect(screen.getByText("Unranked")).toBeInTheDocument();
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/\/img\/profileicon\/4568\.png$/);
   });
 });
 
