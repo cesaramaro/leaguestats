@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { searchSummoner } from "./search-action";
+import { searchSummoner, type SearchState } from "./search-action";
 
 const redirect = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ redirect }));
+
+const INITIAL: SearchState = { summoner: "", region: "na" };
 
 const form = (fields: Record<string, string | Blob>) => {
   const data = new FormData();
@@ -18,29 +20,37 @@ describe("searchSummoner", () => {
   });
 
   it("goes to /region/Name-TAG, encoded", async () => {
-    await searchSummoner(form({ summoner: "Midnights TS#7777", region: "euw" }));
+    await searchSummoner(INITIAL, form({ summoner: "Midnights TS#7777", region: "euw" }));
     expect(redirect).toHaveBeenCalledWith("/euw/Midnights%20TS-7777");
   });
 
   it("adds the region's default tag when none is typed", async () => {
-    await searchSummoner(form({ summoner: "  Faker ", region: "kr" }));
+    await searchSummoner(INITIAL, form({ summoner: "  Faker ", region: "kr" }));
     expect(redirect).toHaveBeenCalledWith("/kr/Faker-KR1");
   });
 
   it("encodes characters that would leave the profile path", async () => {
-    await searchSummoner(form({ summoner: "../../evil?x=1#/a", region: "na" }));
+    await searchSummoner(INITIAL, form({ summoner: "../../evil?x=1#/a", region: "na" }));
     expect(redirect).toHaveBeenCalledWith("/na/..%2F..%2Fevil%3Fx%3D1-%2Fa");
   });
 
   it.each([
-    ["a name that is only spaces", { summoner: "   ", region: "na" }],
-    ["a missing tag after #", { summoner: "Faker#", region: "kr" }],
+    ["a name that is only spaces", { summoner: "   ", region: "na" }, { summoner: "   ", region: "na" }],
+    ["a missing tag after #", { summoner: "Faker#", region: "kr" }, { summoner: "Faker#", region: "kr" }],
+    ["a file instead of text", { summoner: new Blob(["Faker"]), region: "kr" }, { summoner: "", region: "kr" }],
+  ])("keeps the input and asks for a Riot ID for %s", async (_, fields, kept) => {
+    const state = await searchSummoner(INITIAL, form(fields));
+    expect(redirect).not.toHaveBeenCalled();
+    expect(state).toEqual({ ...kept, error: "Enter a Riot ID, like Name#NA1." });
+  });
+
+  it.each([
     ["an unknown region", { summoner: "Faker#KR1", region: "xx" }],
     ["an inherited property as a region", { summoner: "Faker#KR1", region: "toString" }],
-    ["a missing field", { summoner: "Faker#KR1" }],
-    ["a file instead of text", { summoner: new Blob(["Faker"]), region: "kr" }],
-  ])("does nothing for %s", async (_, fields) => {
-    await searchSummoner(form(fields));
+    ["a missing region", { summoner: "Faker#KR1" }],
+  ])("asks for a region for %s", async (_, fields) => {
+    const state = await searchSummoner(INITIAL, form(fields));
     expect(redirect).not.toHaveBeenCalled();
+    expect(state).toEqual({ summoner: "Faker#KR1", region: "na", error: "Pick a region from the list." });
   });
 });

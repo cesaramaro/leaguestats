@@ -11,8 +11,11 @@ import NavBar from "./nav-bar";
 import NavBarWSearch from "./nav-bar-with-search";
 import SearchBar from "./search-bar";
 import VercelInsights from "./vercel-insights";
+import type { SearchState } from "@/lib/search-action";
 
-const search = vi.hoisted(() => ({ action: vi.fn<(formData: FormData) => Promise<void>>() }));
+const search = vi.hoisted(() => ({
+  action: vi.fn<(previous: SearchState, formData: FormData) => Promise<SearchState>>(),
+}));
 vi.mock("@/lib/search-action", () => ({ searchSummoner: search.action }));
 
 const insights = vi.hoisted(() => ({ analytics: vi.fn(), speedInsights: vi.fn() }));
@@ -32,7 +35,7 @@ vi.mock("@vercel/speed-insights/next", () => ({
 describe("SearchBar", () => {
   beforeEach(() => {
     search.action.mockReset();
-    search.action.mockResolvedValue(undefined);
+    search.action.mockResolvedValue({ summoner: "", region: "na" });
   });
 
   it("submits the typed Riot ID and region to the search action", async () => {
@@ -43,7 +46,7 @@ describe("SearchBar", () => {
     await waitFor(() => {
       expect(search.action).toHaveBeenCalledOnce();
     });
-    const formData = search.action.mock.lastCall?.[0];
+    const formData = search.action.mock.lastCall?.[1];
     expect(formData?.get("summoner")).toBe("Midnights TS#7777");
     expect(formData?.get("region")).toBe("euw");
   });
@@ -52,6 +55,19 @@ describe("SearchBar", () => {
     render(<SearchBar />);
     expect(screen.getByLabelText<HTMLSelectElement>("Region").value).toBe("na");
     expect(screen.getAllByRole("option")).toHaveLength(11);
+  });
+
+  it("keeps the input and shows why when a search can't go anywhere", async () => {
+    search.action.mockResolvedValue({ summoner: "Faker#", region: "kr", error: "Enter a Riot ID, like Name#NA1." });
+    render(<SearchBar />);
+    await userEvent.type(screen.getByLabelText("Riot ID"), "Faker#");
+    await userEvent.selectOptions(screen.getByLabelText("Region"), "kr");
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter a Riot ID, like Name#NA1.");
+    const input = screen.getByLabelText<HTMLInputElement>("Riot ID");
+    expect(input.value).toBe("Faker#");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText<HTMLSelectElement>("Region").value).toBe("kr");
   });
 
   it("asks for a Riot ID before submitting", () => {

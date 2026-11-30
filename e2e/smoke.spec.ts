@@ -52,4 +52,24 @@ test.describe("without JavaScript", () => {
     // React's inline script, so without JavaScript it's in the page but hidden. Check it arrived.
     await expect(page.getByText("Midnights TS #7777", { exact: true })).toBeAttached();
   });
+
+  test("a search that can't go anywhere keeps the input and says why", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel("Riot ID").fill("Faker#");
+    await page.getByLabel("Region").selectOption("kr");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page.locator("#search-error")).toHaveText("Enter a Riot ID, like Name#NA1.");
+    await expect(page.getByLabel("Riot ID")).toHaveValue("Faker#");
+    await expect(page.getByLabel("Region")).toHaveValue("kr");
+  });
+});
+
+test("a search that can't go anywhere keeps the input and says why", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Riot ID").fill("Faker#");
+  await page.getByLabel("Region").selectOption("kr");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.locator("#search-error")).toHaveText("Enter a Riot ID, like Name#NA1.");
+  await expect(page.getByLabel("Riot ID")).toHaveValue("Faker#");
+  await expect(page.getByLabel("Region")).toHaveValue("kr");
 });
