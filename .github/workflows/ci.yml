@@ -4,37 +4,146 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly, so newly disclosed vulnerabilities in dependencies show up even without changes.
+  schedule:
+    - cron: "0 9 * * 1"
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A pull request's runs share a group, so a new push cancels the old run. Pushes to main
+  # and the weekly run get a group per commit, so none of them is cancelled or dropped
+  # while waiting behind another.
+  group: ci-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
+# Each check is its own job so they run in parallel, fail independently, and
+# can be required by name on `main` (lint, format, typecheck, knip, audit, test,
+# build, secrets, trivy, workflows). Third-party actions are pinned to a commit; Dependabot
+# keeps the pins up to date.
 jobs:
   check:
-    name: Lint, type check and build
+    name: ${{ matrix.check }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: lint
+            run: npm run lint
+          - check: format
+            run: npm run format:check
+          - check: typecheck
+            run: npm run typecheck
+          # Unused files, exports and dependencies.
+          - check: knip
+            run: npm run knip
+          # Known high or critical vulnerabilities in what ships to production.
+          - check: audit
+            run: npm audit --omit=dev --audit-level=high
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
-
       - run: npm ci
+      - run: ${{ matrix.run }}
 
-      - name: Lint
-        run: npm run lint
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Fails if lines, branches, functions or statements drop below 80%.
+      - run: npm run test:coverage
+      - name: Coverage summary
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: node .github/scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Type check
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
         env:
           # Pages that call Riot render on demand, so the build needs no real key.
           RIOT_API_KEY: ci-placeholder
+
+  # Secrets committed anywhere in the history being pushed (API keys, tokens, private keys).
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # gitleaks lists the pull request's commits through the API.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Report in the job log and summary only: no PR comments (needs write access)
+          # and no artifact (it would hold the secret).
+          GITLEAKS_ENABLE_COMMENTS: false
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  # Known vulnerabilities in the lockfile, secrets, and misconfigurations, from Trivy.
+  # Complements `audit` with a second vulnerability database.
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+
+  # The workflows themselves: syntax and shell mistakes (actionlint) and security
+  # problems such as unpinned actions or script injection (zizmor).
+  workflows:
+    name: workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7 # v2.2.0
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # Fail the job on findings instead of uploading them to code scanning,
+          # which private repos only have with GitHub Advanced Security.
+          advanced-security: false
