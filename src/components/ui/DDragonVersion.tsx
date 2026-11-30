@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, use, type ReactNode } from "react";
 import { FALLBACK_VERSION } from "@/lib/ddragon/urls";
 
 interface DDragon {
@@ -24,11 +24,11 @@ export function DDragonVersion({
   return <DDragonContext value={{ version, championKeys }}>{children}</DDragonContext>;
 }
 
-export const useDDragonVersion = () => useContext(DDragonContext).version;
+export const useDDragonVersion = () => use(DDragonContext).version;
 
 /**
  * The Data Dragon key for a champion. Match data's `championName` usually matches it but not
  * always (Riot sends "FiddleSticks"; the image is "Fiddlesticks.png"), so the ID wins when known.
  */
 export const useChampionKey = (championId: number, championName: string) =>
-  useContext(DDragonContext).championKeys[championId] ?? championName;
+  use(DDragonContext).championKeys[championId] ?? championName;
