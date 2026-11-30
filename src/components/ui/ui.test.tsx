@@ -176,6 +176,23 @@ describe("useDominantColor", () => {
     expect(result.current.error).toBeDefined();
   });
 
+  it("drops the previous image's colour as soon as the source changes", async () => {
+    const pixels = new Uint8ClampedArray([200, 0, 0, 255]);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: () => undefined,
+      getImageData: () => ({ data: pixels }),
+    } as unknown as CanvasRenderingContext2D);
+
+    const { result, rerender } = renderHook(({ src }) => useDominantColor(src), {
+      initialProps: { src: "/first.jpg" },
+    });
+    await waitFor(() => {
+      expect(result.current.data).toBe("#c80000");
+    });
+    rerender({ src: "/second.jpg" });
+    expect(result.current).toEqual({ data: undefined, loading: true, error: undefined });
+  });
+
   it("does nothing without a source", () => {
     const { result } = renderHook(() => useDominantColor(undefined));
     expect(result.current).toEqual({ data: undefined, loading: false, error: undefined });
