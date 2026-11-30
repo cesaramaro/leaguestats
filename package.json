@@ -6,22 +6,51 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next typegen && eslint --max-warnings=0",
+    "typecheck": "next typegen && node node_modules/typescript7/bin/tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "color-thief-react": "^2.1.0",
-    "next": "^12.1.4",
-    "react": "18.0.0",
-    "react-dom": "18.0.0",
-    "swr": "^1.2.2",
-    "tinycolor2": "^1.4.2"
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "tinycolor2": "^1.6.0"
   },
   "devDependencies": {
-    "@svgr/webpack": "^6.2.1",
-    "autoprefixer": "^10.4.4",
-    "eslint": "8.12.0",
-    "eslint-config-next": "12.1.4",
+    "@playwright/test": "^1.65.1",
+    "@svgr/webpack": "^8.1.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/tinycolor2": "^1.4.6",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.4.6",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "jsdom": "^31.0.1",
+    "knip": "^6.49.0",
     "postcss": "^8.4.12",
-    "tailwindcss": "^3.0.23"
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript-eslint": "^8.74.0",
+    "typescript7": "npm:typescript@7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }
