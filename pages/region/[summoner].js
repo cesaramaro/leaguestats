@@ -43,7 +43,7 @@ export default function Summoner() {
             </div>
           </div>
 
-          <div className='flex justify-end w-1080 h-screen m-auto pt-[8rem]'>
+          <div className='flex justify-end w-1080 h-screen m-auto pt-32'>
             <div className="overflow-y-auto" >
               <div className='mr-5'>
                 <Matches user={userName} color={shiftColor(data)} />
