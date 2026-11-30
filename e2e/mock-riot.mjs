@@ -8,16 +8,25 @@ import process from "node:process";
 const PUUID = "puuid-midnights-ts";
 const now = Date.now();
 
-const participant = (puuid, gameName, win) => ({
+const CHAMPIONS = {
+  Ahri: { key: "103", name: "Ahri" },
+  Vex: { key: "711", name: "Vex" },
+  Morgana: { key: "25", name: "Morgana" },
+  Jinx: { key: "222", name: "Jinx" },
+  Teemo: { key: "17", name: "Teemo" },
+};
+
+const participant = (puuid, gameName, teamId, win, champion, [kills, deaths, assists], damage) => ({
   puuid,
+  teamId,
   riotIdGameName: gameName,
   riotIdTagline: "7777",
-  championId: 103,
-  championName: "Ahri",
+  championId: Number(CHAMPIONS[champion].key),
+  championName: champion,
   champLevel: 18,
-  kills: 12,
-  deaths: 3,
-  assists: 9,
+  kills,
+  deaths,
+  assists,
   win,
   item0: 3165,
   item1: 3020,
@@ -34,24 +43,55 @@ const participant = (puuid, gameName, win) => ({
       { style: 8200, selections: [{ perk: 8226 }] },
     ],
   },
-  totalMinionsKilled: 212,
+  totalMinionsKilled: 200,
+  neutralMinionsKilled: 12,
   goldEarned: 14820,
-  totalDamageDealt: 186400,
+  totalDamageDealtToChampions: damage,
 });
 
-const match = (id, minutesAgo) => ({
-  metadata: { matchId: id, participants: [PUUID, "puuid-other"] },
-  info: {
-    gameMode: "CLASSIC",
-    gameDuration: 1864,
-    gameEndTimestamp: now - minutesAgo * 60_000,
-    participants: [participant(PUUID, "Midnights TS", true), participant("puuid-other", "Other", false)],
-  },
-});
+// The searched player's games, newest first: [champion, won, K/D/A, damage, queue, minutes ago, with Duo].
+const GAMES = [
+  ["Ahri", true, [12, 3, 9], 28_400, 420, 30, true],
+  ["Vex", false, [9, 3, 7], 24_100, 420, 300, true],
+  ["Ahri", true, [8, 2, 10], 14_000, 440, 1500, true],
+  ["Morgana", true, [1, 2, 21], 9_800, 450, 2900, false],
+  ["Ahri", false, [3, 7, 5], 8_200, 420, 4400, false],
+];
+
+const match = (id) => {
+  const [champion, win, kda, damage, queueId, minutesAgo, duo] = GAMES[Number(id.slice(4)) - 1];
+  return {
+    metadata: { matchId: id, participants: [PUUID, "puuid-duo", "puuid-other", "puuid-other-2"] },
+    info: {
+      gameMode: queueId === 450 ? "ARAM" : "CLASSIC",
+      queueId,
+      gameDuration: 1864,
+      gameEndTimestamp: now - minutesAgo * 60_000,
+      participants: [
+        participant(PUUID, "Midnights TS", 100, win, champion, kda, damage),
+        participant(
+          duo ? "puuid-duo" : `puuid-solo-${id}`,
+          duo ? "Duo" : "Stranger",
+          100,
+          win,
+          "Jinx",
+          [10, 4, 8],
+          21_000,
+        ),
+        participant(`puuid-fill-${id}`, "Fill", 100, win, "Teemo", [6, 4, 6], 15_000),
+        participant("puuid-other", "Other", 200, !win, "Teemo", [7, 9, 3], 15_000),
+        participant("puuid-other-2", "Other Two", 200, !win, "Jinx", [4, 8, 6], 12_000),
+      ],
+    },
+  };
+};
 
 const routes = [
   [/^\/api\/versions\.json$/, () => ["16.23.1"]],
-  [/^\/cdn\/[^/]+\/data\/en_US\/champion\.json$/, () => ({ data: { Ahri: { id: "Ahri", key: "103" } } })],
+  [
+    /^\/cdn\/[^/]+\/data\/en_US\/champion\.json$/,
+    () => ({ data: Object.fromEntries(Object.entries(CHAMPIONS).map(([id, c]) => [id, { id, ...c }])) }),
+  ],
   [
     /^\/americas\/riot\/account\/v1\/accounts\/by-riot-id\/([^/]+)\/([^/]+)$/,
     ([, name, tag]) =>
@@ -66,21 +106,30 @@ const routes = [
   [/^\/na1\/lol\/champion-mastery\/v4\//, () => [{ championId: 103, championLevel: 7, championPoints: 412000 }]],
   [
     /^\/na1\/lol\/league\/v4\/entries\/by-puuid\//,
-    () => [{ queueType: "RANKED_SOLO_5x5", tier: "PLATINUM", rank: "II", leaguePoints: 21, wins: 58, losses: 47 }],
+    () => [
+      { queueType: "RANKED_FLEX_SR", tier: "GOLD", rank: "I", leaguePoints: 64, wins: 12, losses: 9 },
+      { queueType: "RANKED_SOLO_5x5", tier: "PLATINUM", rank: "II", leaguePoints: 21, wins: 58, losses: 47 },
+    ],
   ],
-  [/^\/americas\/lol\/match\/v5\/matches\/by-puuid\/[^/]+\/ids$/, () => ["NA1_1", "NA1_2"]],
-  [/^\/americas\/lol\/match\/v5\/matches\/(NA1_\d)$/, ([, id]) => match(id, id === "NA1_1" ? 30 : 300)],
+  [/^\/americas\/lol\/match\/v5\/matches\/by-puuid\/[^/]+\/ids$/, () => GAMES.map((_, n) => `NA1_${n + 1}`)],
+  [/^\/americas\/lol\/match\/v5\/matches\/(NA1_\d)$/, ([, id]) => match(id)],
 ];
 
-// Splash art, which the server reads to tint the page: Ahri's is in public/, any other is missing.
-const AHRI_SPLASH = readFileSync(new URL("../public/images/ahri.jpg", import.meta.url));
+// Splash art, which the server reads to tint the page and the match cards. Ahri's, Vex's and
+// Morgana's are in public/; any other is missing.
+const SPLASHES = Object.fromEntries(
+  ["Ahri", "Vex", "Morgana"].map((c) => [
+    `/cdn/img/champion/splash/${c}_0.jpg`,
+    readFileSync(new URL(`../public/images/${c.toLowerCase()}.jpg`, import.meta.url)),
+  ]),
+);
 
 const server = createServer((req, res) => {
   const path = new URL(req.url ?? "/", "http://localhost").pathname;
   if (path.startsWith("/cdn/img/champion/splash/")) {
-    const found = path === "/cdn/img/champion/splash/Ahri_0.jpg";
-    res.writeHead(found ? 200 : 404, { "Content-Type": found ? "image/jpeg" : "text/plain" });
-    res.end(found ? AHRI_SPLASH : "Not found");
+    const splash = SPLASHES[path];
+    res.writeHead(splash ? 200 : 404, { "Content-Type": splash ? "image/jpeg" : "text/plain" });
+    res.end(splash ?? "Not found");
     return;
   }
   for (const [pattern, handler] of routes) {

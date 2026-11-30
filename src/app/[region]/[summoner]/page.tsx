@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getChampionKeys, getVersion } from "@/lib/ddragon/data";
+import { getChampions, getVersion, type Champion } from "@/lib/ddragon/data";
 import { getChampionTint } from "@/lib/ddragon/tint";
 import { FALLBACK_VERSION, championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
@@ -12,6 +12,7 @@ import SummonerView from "./summoner-view";
 
 interface Props {
   params: Promise<{ region: string; summoner: string }>;
+  searchParams: Promise<{ queue?: string | string[] }>;
 }
 
 /** The Riot ID in a profile URL, or null for an unknown region or a malformed segment. */
@@ -35,7 +36,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** When this request rendered: the reference for "x mins ago", so the browser shows the same label at first. */
 const renderedAt = () => Date.now();
 
-const SummonerPage = async ({ params }: Props) => {
+/** A champion's tint as a hex color, or undefined when its art can't be read (the page's tint shows instead). */
+const tintFor = (key: string) =>
+  getChampionTint(key)
+    .then((t) => t?.champ)
+    .catch(() => undefined);
+
+const SummonerPage = async ({ params, searchParams }: Props) => {
   const { region, summoner } = await params;
   const riotId = riotIdFrom(region, summoner);
   if (!riotId || !isRegion(region)) {
@@ -43,33 +50,45 @@ const SummonerPage = async ({ params }: Props) => {
   }
 
   // Art is decoration: if Data Dragon is down, the profile still renders with the pinned patch.
-  // The champion keys only need the patch, so they load while Riot answers.
+  // The champion list only needs the patch, so it loads while Riot answers.
   const versionPromise = getVersion().catch(() => FALLBACK_VERSION);
-  const keysPromise = versionPromise.then((v) => getChampionKeys(v)).catch(() => new Map<number, string>());
-  const [data, version, keys] = await Promise.all([getProfile(region, riotId), versionPromise, keysPromise]);
+  const championsPromise = versionPromise.then((v) => getChampions(v)).catch(() => new Map<number, Champion>());
+  const [data, version, champions, query] = await Promise.all([
+    getProfile(region, riotId),
+    versionPromise,
+    championsPromise,
+    searchParams,
+  ]);
   if (!data) {
     notFound();
   }
 
-  // Only what the cards draw, with each champion's Data Dragon key, not match-v5's full payload.
-  const matches = data.matches.map((m) => summarizeMatch(m, data.profile.account.puuid, keys));
+  // Only what the cards draw, with each champion's Data Dragon key and name, not match-v5's payload.
+  const matches = data.matches.map((m) => summarizeMatch(m, data.profile.account.puuid, champions));
 
   const mainChampion = data.profile.mastery[0]?.championId;
-  const mainKey = mainChampion === undefined ? undefined : keys.get(mainChampion);
-  const splash = mainKey ? championSplash(mainKey) : "/images/morgana.jpg";
-  // The tint is decoration too: without it the page keeps the default violet.
-  const tint = mainKey ? await getChampionTint(mainKey).catch(() => null) : null;
+  const main = mainChampion === undefined ? undefined : champions.get(mainChampion);
+  const splash = main ? championSplash(main.key) : "/images/morgana.jpg";
+  // Tints are decoration too: the page's comes from the main, each match card's from the champion in
+  // it. They're read at once; without one the page keeps the default violet, and a card the page's tint.
+  const keys = [...new Set(matches.flatMap((m) => (m.player ? [m.player.championKey] : [])))];
+  const [tint, ...cardTints] = await Promise.all([main ? tintFor(main.key) : undefined, ...keys.map(tintFor)]);
+  const tints = new Map(keys.map((key, n) => [key, cardTints[n]]));
 
   const { gameName, tagLine } = data.profile.account;
   return (
     <>
       <RememberSearch riotId={`${gameName}#${tagLine}`} region={region} />
       <SummonerView
+        region={region}
         profile={data.profile}
         matches={matches}
         version={version}
         splash={splash}
+        main={main?.name}
         tint={tint}
+        tints={tints}
+        queue={typeof query.queue === "string" ? query.queue : undefined}
         now={renderedAt()}
       />
     </>

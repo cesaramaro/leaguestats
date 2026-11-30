@@ -1,5 +1,6 @@
 /**
- * How long ago something happened, the way players say it: "5 mins ago", "2 hours ago", "3 days ago".
+ * How long ago something happened, the way players say it: "just now", "5 mins ago", "2 hours ago",
+ * "3 days ago".
  * Hours round to the nearest one, and anything that rounds to 24 hours is a day.
  *
  * @param time - when it happened (ms since the epoch)
@@ -7,6 +8,9 @@
  */
 export function timeAgo(time: number, now: number): string {
   const minutes = Math.floor(Math.max(0, now - time) / 60_000);
+  if (minutes === 0) {
+    return "just now";
+  }
   if (minutes < 60) {
     return `${minutes} ${minutes === 1 ? "min" : "mins"} ago`;
   }

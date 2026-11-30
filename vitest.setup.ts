@@ -26,3 +26,31 @@ vi.mock("next/image", () => ({
     preload?: boolean;
   }) => createElement("img", { ...rest, alt, src: typeof src === "string" ? src : src.src }),
 }));
+
+/**
+ * jsdom has no IntersectionObserver. This one never fires on its own; a test calls
+ * `intersect(entry)` to say where the observed element is.
+ */
+class TestIntersectionObserver {
+  static last: TestIntersectionObserver | undefined;
+  constructor(readonly callback: IntersectionObserverCallback) {
+    TestIntersectionObserver.last = this;
+  }
+  observe() {
+    // Nothing moves in jsdom; tests call intersect().
+  }
+  unobserve() {
+    // As above.
+  }
+  takeRecords() {
+    return [];
+  }
+  disconnect() {
+    // As above.
+  }
+  intersect(entry: Partial<IntersectionObserverEntry>) {
+    this.callback([entry as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+  }
+}
+// Assigned, not stubbed: the config unstubs globals after every test.
+globalThis.IntersectionObserver = TestIntersectionObserver as unknown as typeof IntersectionObserver;

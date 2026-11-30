@@ -2,7 +2,7 @@ import Image from "next/image";
 import Tooltip from "@/components/atoms/tooltip";
 import { cx } from "@/lib/cx";
 
-interface StatItem {
+export interface StatItem {
   label: string;
   value: string;
   /** Context under the number ("top 32% of plat", "79 LP to Plat I"). */

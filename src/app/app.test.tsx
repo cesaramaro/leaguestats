@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { matchSummary, profile } from "@/test/fixtures";
@@ -11,7 +11,6 @@ import NotFound from "./not-found";
 import Home from "./page";
 
 const NOW = Date.UTC(2026, 10, 30, 12, 0, 0);
-const TINT = { sampled: "#c4304a", champ: "#e38c9c", accent: "#a1f7e4" };
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }), usePathname: () => "/" }));
 vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
@@ -35,50 +34,62 @@ describe("pages", () => {
 });
 
 describe("profile route", () => {
-  it("renders the card and matches on the given patch, over the splash", () => {
-    const { container } = render(
+  const view = (overrides: Partial<Parameters<typeof SummonerView>[0]> = {}) =>
+    render(
       <SummonerView
+        region="na"
         profile={profile()}
-        matches={[matchSummary()]}
+        matches={[matchSummary(), matchSummary({ queueId: 450, gameMode: "ARAM" }, "NA1_2")]}
         version="16.1.1"
         splash="/splash.jpg"
-        tint={TINT}
+        main="Ahri"
+        tint="#e38c9c"
+        tints={new Map([["Ahri", "#6be0ff"]])}
         now={NOW}
+        {...overrides}
       />,
     );
-    expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
-    expect(screen.getByText("12/3/9")).toBeInTheDocument();
-    expect(container.querySelector('img[src*="/cdn/16.1.1/img/item/"]')).toBeInTheDocument();
+
+  it("leads with the hero and the answer first, over the splash", () => {
+    const { container } = view();
+    expect(screen.getByRole("heading", { level: 1, name: "Midnights TS #7777" })).toBeInTheDocument();
+    expect(screen.getByText("Ahri main")).toBeInTheDocument();
+    const strip = within(screen.getByRole("region", { name: "Player" }));
+    expect(strip.getAllByText("Platinum II").length).toBeGreaterThan(0);
+    expect(strip.getByText("55%")).toBeInTheDocument();
     expect(container.querySelector("[data-testid=backdrop-art] img")?.getAttribute("src")).toContain("/splash.jpg");
   });
 
-  it("tints the page with the main champion through CSS variables", () => {
-    const { container } = render(
-      <SummonerView
-        profile={profile()}
-        matches={[matchSummary()]}
-        version="16.1.1"
-        splash="/splash.jpg"
-        tint={TINT}
-        now={NOW}
-      />,
-    );
-    const tint = (container.firstElementChild as HTMLElement).style;
-    expect(tint.getPropertyValue("--champ")).toBe("#e38c9c");
-    expect(tint.getPropertyValue("--champ-accent")).toBe("#a1f7e4");
-    expect(tint.getPropertyValue("--tint")).toBe("#c4304a");
-    expect(tint.getPropertyValue("--tint-dark")).toBe("#9b263b");
-    expect(tint.getPropertyValue("--tint-accent")).toBe("#dd4963");
+  it("has the rank, form, champions and teammates beside the games", () => {
+    view();
+    expect(screen.getByRole("region", { name: "Rank" })).toHaveTextContent("79 LP to Platinum I");
+    expect(screen.getByRole("region", { name: "Form" })).toHaveTextContent("2W 0L");
+    expect(within(screen.getByRole("region", { name: "Champions" })).getByText("Ahri")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Played with" })).getByText("Duo")).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(screen.getByText("Showing 2 of 2")).toBeInTheDocument();
   });
 
-  it("keeps the default violet when there's no champion to sample", () => {
-    const { container } = render(
-      <SummonerView profile={profile()} matches={[]} version="16.1.1" splash="/splash.jpg" tint={null} now={NOW} />,
-    );
-    const tint = (container.firstElementChild as HTMLElement).style;
-    expect(tint.getPropertyValue("--champ")).toBe("");
-    // The current cards follow the default violet (#b49cff, clamped), not the maroon black would give.
-    expect(tint.getPropertyValue("--tint")).toBe("#a78fef");
+  it("tints the page with the main and each match card with its champion", () => {
+    const { container } = view();
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--champ")).toBe("#e38c9c");
+    expect(screen.getAllByRole("article")[0]?.style.getPropertyValue("--champ")).toBe("#6be0ff");
+  });
+
+  it("filters the games by queue, and shows them all for a queue it doesn't know", () => {
+    const { unmount } = view({ queue: "aram" });
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /ARAM/ })).toHaveAttribute("aria-current", "true");
+    unmount();
+    view({ queue: "nope" });
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+  });
+
+  it("keeps the default violet and says Unranked without a main or a rank", () => {
+    const { container } = view({ tint: undefined, main: undefined, profile: profile({ ranked: [] }), matches: [] });
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--champ")).toBe("");
+    expect(screen.getAllByText("Unranked").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("region", { name: "Form" })).not.toBeInTheDocument();
   });
 
   it("has loading, not-found and error states", () => {
