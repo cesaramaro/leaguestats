@@ -23,7 +23,7 @@ interface ProfileHeroProps {
 /**
  * Who this is, set like a broadcast lower third straight on the splash, not in a card: the portrait,
  * the name in Archivo Expanded, a mono meta line, and the StatStrip under it. It responds to its own
- * width: below `@2xl` the portrait is 72px and the name 30px (40px from `@lg`).
+ * width: below `@2xl` the portrait is 72px and the name 30px (40px from `@lg`, 56px from `@4xl`).
  */
 const ProfileHero = ({ name, tag, region, level, iconSrc, main, updated, stats, action }: ProfileHeroProps) => {
   const meta: ReactNode[] = [
@@ -52,7 +52,7 @@ const ProfileHero = ({ name, tag, region, level, iconSrc, main, updated, stats, 
           <div className="flex min-w-0 flex-col gap-2 @2xl:flex-1 @2xl:gap-3 @2xl:pb-1">
             <h1
               translate="no"
-              className="m-0 overflow-hidden font-display text-[30px] leading-[.95] font-black tracking-[-.03em] text-ellipsis whitespace-nowrap text-shadow-art font-expanded @lg:text-[40px] @2xl:text-hero"
+              className="m-0 overflow-hidden font-display text-[30px] leading-[.95] font-black tracking-[-.03em] text-ellipsis whitespace-nowrap text-shadow-art font-expanded @lg:text-[40px] @4xl:text-hero"
             >
               {name}{" "}
               <span className="align-[.55em] font-mono text-[.36em] font-medium tracking-normal text-ink-muted">
