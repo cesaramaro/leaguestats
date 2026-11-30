@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { REGIONS } from "@/lib/riot/regions";
 import { searchSummoner, type SearchState } from "@/lib/search-action";
 import Card from "./card";
@@ -14,17 +14,26 @@ const INITIAL: SearchState = { summoner: "", region: "na" };
  */
 const SearchBar = () => {
   const [state, action] = useActionState(searchSummoner, INITIAL);
+  const input = useRef<HTMLInputElement>(null);
+
+  // After a search that can't go anywhere, put the cursor back in the field to fix it.
+  useEffect(() => {
+    if (state.error) {
+      input.current?.focus();
+    }
+  }, [state]);
 
   return (
     <form action={action} className="relative flex font-Inter text-2xl justify-center">
       <Card className="flex flex-row place-items-center w-full h-80 gap-6 focus-within:ring-2 focus-within:ring-white/80">
         <input
+          ref={input}
           className="focus-visible:outline-hidden w-5/6 bg-transparent font-semibold placeholder:font-normal placeholder:text-white placeholder:opacity-50"
           id="summoner"
           name="summoner"
           type="text"
           aria-label="Riot ID"
-          placeholder="Riot ID, e.g. Name#NA1"
+          placeholder="Riot ID, e.g. Name#NA1…"
           autoComplete="off"
           spellCheck={false}
           required

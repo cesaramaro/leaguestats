@@ -67,6 +67,7 @@ describe("SearchBar", () => {
     const input = screen.getByLabelText<HTMLInputElement>("Riot ID");
     expect(input.value).toBe("Faker#");
     expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveFocus();
     expect(screen.getByLabelText<HTMLSelectElement>("Region").value).toBe("kr");
   });
 
