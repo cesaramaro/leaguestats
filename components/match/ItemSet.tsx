@@ -1,8 +1,9 @@
+import type { MatchCellProps } from './types'
 import { useMatchDetails, findSummonerParticipantID } from "../../hooks/helper"
 import { darken } from "../../lib/shiftColor"
 import Item from "./Item"
 
-export default function ItemSet({ user, matchID, color }) {
+export default function ItemSet({ user, matchID, color }: MatchCellProps) {
     const { match, isLoading, isError } = useMatchDetails({ user, matchID })
     if (!user && !matchID) {
         return (
@@ -22,10 +23,11 @@ export default function ItemSet({ user, matchID, color }) {
     }
 
     if (isLoading) return <div></div>
-    if (isError || match === null) return <div>Something went wrong</div>
+    if (isError || !match || !user) return <div>Something went wrong</div>
 
     const participantID = findSummonerParticipantID(match.info.participants, user)
     const player = match.info.participants[participantID]
+    if (!player) return <div>Something went wrong</div>
 
     //INFO: creates style ONCE for all items gives background color accoridng to background image
     const colorStyle = { backgroundColor: darken(color, 10) }

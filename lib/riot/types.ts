@@ -1,0 +1,74 @@
+// The parts of Riot's API responses this app reads. Field names match Riot's JSON.
+
+export interface Summoner {
+  id?: string
+  puuid: string
+  name?: string
+  profileIconId: number
+  summonerLevel: number
+}
+
+export interface LeagueEntry {
+  queueType: string
+  tier: string
+  rank: string
+  leaguePoints: number
+  wins: number
+  losses: number
+}
+
+export interface ChampionMastery {
+  championId: number
+  championLevel: number
+  championPoints: number
+}
+
+export interface PerkStyle {
+  style: number
+  selections: { perk: number }[]
+}
+
+export interface Participant {
+  puuid: string
+  summonerName?: string
+  riotIdGameName?: string
+  riotIdTagline?: string
+  championId: number
+  championName: string
+  champLevel: number
+  kills: number
+  deaths: number
+  assists: number
+  win: boolean
+  item0: number
+  item1: number
+  item2: number
+  item3: number
+  item4: number
+  item5: number
+  item6: number
+  summoner1Id: number
+  summoner2Id: number
+  perks: { styles: PerkStyle[] }
+  totalMinionsKilled: number
+  goldEarned: number
+  totalDamageDealt: number
+}
+
+export interface Match {
+  metadata: { matchId: string; participants: string[] }
+  info: {
+    gameMode: string
+    gameDuration: number
+    gameEndTimestamp: number
+    participants: Participant[]
+  }
+}
+
+/** What /api/region/[summoner] returns for a profile. */
+export interface SummonerProfile {
+  summoner: Summoner
+  mastery: ChampionMastery[]
+  ranked: LeagueEntry[]
+  matches: string[]
+}

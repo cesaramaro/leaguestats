@@ -1,6 +1,7 @@
+import type { MatchCellProps } from './types'
 import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 
-export default function KDA({user, matchID, color}) {
+export default function KDA({ user, matchID, color }: MatchCellProps) {
     const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if (!user && !matchID && !color) {
         return(
@@ -12,15 +13,14 @@ export default function KDA({user, matchID, color}) {
         )
     }
     if (isLoading) return <div></div>
-    if (isError || match === null) return <div>No matches found :(</div>
+    if (isError || !match || !user) return <div>No matches found :(</div>
 
     const participantID = findSummonerParticipantID(match.info.participants, user)
     const player = match.info.participants[participantID]
+    if (!player) return <div>Something went wrong</div>
     const gamemode = match.info.gameMode || 'x'
-    const kills = player.kills || '0'
-    const deaths = player.deaths || '0'
-    const assists = player.assists || '0'
-    const kda = parseFloat((kills + assists / 8)).toFixed(1) || '0'
+    const { kills, deaths, assists } = player
+    const kda = deaths === 0 ? 'Perfect' : ((kills + assists) / deaths).toFixed(1)
 
     return (
         <div className="flex w-2/6 flex-col justify-center center">

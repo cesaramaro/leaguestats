@@ -4,10 +4,10 @@
     *
     * @param gameId - summoner gameId
 */
-export function fitGameId(gameId) {
+export function fitGameId(gameId: string): number {
 
     //* resizes font and then returns
-    const gameIdLen = parseInt(gameId.length)
+    const gameIdLen = gameId.length
 
     //* checks how many letters missing from max gamd id lenght
     const remain = 16 - gameIdLen

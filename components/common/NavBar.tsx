@@ -15,7 +15,7 @@ import Card from './card'
  * Github Icon keeps to the end separated..
  *=============================================**/
 
-export default function NavBar(props) {
+export default function NavBar(props: { color?: string }) {
   return (
     <nav className="flex fixed w-full p-6 font-Inter font-semibold text-2xl">
       <Card className="flex items-center h-80 card" color={props.color}>

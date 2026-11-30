@@ -1,6 +1,7 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
-export default function Item({ item, color }) {
+export default function Item({ item, color }: { item?: number; color?: CSSProperties }) {
     if (!item) {
         return (
             <div className="flex flex-col items-center"><span className="h-40 w-40 rounded-lg overflow-hidden flex" style={color}></span></div>
@@ -12,7 +13,7 @@ export default function Item({ item, color }) {
     )
 }
 
-function getIconURL(iconID) {
+function getIconURL(iconID: number): string | undefined {
     if (iconID === 0) return;
     return `https://ddragon.leagueoflegends.com/cdn/12.6.1/img/item/${iconID}.png`
 }

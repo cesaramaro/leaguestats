@@ -7,21 +7,22 @@ import { BackgroundSummoner } from "../../components/common/BackgroundLayer";
 import Loading from '../../components/common/Loading'
 import { shiftColor } from '../../lib/shiftColor'
 import Matches from '../../components/match/Matches'
+import type { SummonerProfile } from '../../lib/riot/types'
 
-const fetcher = (url) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 export default function Summoner() {
 
   const router = useRouter()
   const { summoner } = router.query
   const region = 'region'
-  const { data, error } = useSWR(summoner ? `/api/region/${summoner}` : null, fetcher)
+  const { data, error } = useSWR<SummonerProfile | null>(summoner ? `/api/region/${summoner}` : null, fetcher)
 
   if (error || data === null) return <div><Loading error={true} /></div>
   if (!data) return <div><Loading /></div>
 
-  const userName = (data.summoner.name).toString();
-  const highestMasteryID = data.mastery[0].championId
+  const userName = String(data.summoner.name);
+  const highestMasteryID = data.mastery[0]?.championId ?? 0
   const imageSrc = `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-splashes/uncentered/${highestMasteryID}/${highestMasteryID}000.jpg`
 
   return (

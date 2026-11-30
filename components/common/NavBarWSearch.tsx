@@ -1,9 +1,9 @@
 
-import SearchBar from './SearchBar.js'
+import SearchBar from './SearchBar'
 import GitHub from '../../public/icons/GithubIcon.svg'
 import HomeIcon from '../../public/icons/HomeIcon.svg'
 import InfoIcon from '../../public/icons/InfoIcon.svg'
-import Card from './card.js'
+import Card from './card'
 import Link from 'next/link'
 
 /**==============================================
@@ -15,7 +15,7 @@ import Link from 'next/link'
  *=============================================**/
 
 
-function IconNavBar(props) {
+function IconNavBar(props: { color?: string }) {
 
     return (
         <Card className="flex font-Inter font-black text-2xl h-80 justify-between" color={props.color}>
@@ -40,7 +40,7 @@ function IconNavBar(props) {
 }
 
 
-export default function NavBarWSearch(props) {
+export default function NavBarWSearch(props: { color?: string }) {
 
     return (
         <nav className='flex place-content-center py-6 gap-6 w-1072 z-10'>

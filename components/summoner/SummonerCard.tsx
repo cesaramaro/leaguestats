@@ -1,22 +1,21 @@
 import { useSummoner } from '../../hooks/helper';
-import { brighten } from '../../lib/shiftColor';
 import AccentBorder from '../common/BorderAccent';
 import Card from '../common/card';
 import { fitGameId } from '../../lib/fitGameId';
 import LoadingCard from './LoadingCard';
 import Loading from '../common/Loading';
 
-export default function SummonerCardTwo({ region, user, color }) {
+export default function SummonerCardTwo({ region, user, color }: { region: string; user?: string; color?: string }) {
 	const { summoner, isLoading, isError } = useSummoner({ region, user });
 
 	if (summoner === null || isError) return <div>No summoner found :(</div>;
 	if (isLoading)
 		return (
 			<div>
-				<LoadingCard color={color} />
+				<LoadingCard />
 			</div>
 		);
-	if (!summoner.summoner)
+	if (!summoner?.summoner)
 		return (
 			<div>
 				<Loading error={true} />
@@ -24,18 +23,12 @@ export default function SummonerCardTwo({ region, user, color }) {
 		);
 
 	const summonerInfo = summoner.summoner;
-	const rankedInfo = summoner.ranked[0];
+	const rankedInfo = summoner.ranked?.[0];
 	const name = summonerInfo.name || 'Summoner not found';
 	const level = summonerInfo.summonerLevel || '0';
 	const icon = `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${summonerInfo.profileIconId}.jpg` || 'x';
-	var rank = 'Unranked';
-	var division,
-		lp,
-		wins,
-		losses,
-		winrate,
-		rankedIconBorder,
-		rankedTinyCrest = '';
+	let rank = 'Unranked';
+	let division = '', lp = '', wins = '', losses = '', winrate = '', rankedIconBorder = '';
 
 	if (rankedInfo) {
 		rank = rankedInfo.tier || '0';
@@ -43,25 +36,22 @@ export default function SummonerCardTwo({ region, user, color }) {
 		lp = rankedInfo.leaguePoints + ' LP' || '0 LP';
 		wins = rankedInfo.wins + 'W /' || '0W';
 		losses = rankedInfo.losses + 'L' || '0L';
-		winrate =
-			parseFloat((rankedInfo.wins / (rankedInfo.wins + rankedInfo.losses)) * 100)
-				.toFixed(2)
-				.concat('% winrate') || '0% winrate';
-		let lowercaseRank = rank.toString().toLowerCase();
+		winrate = ((rankedInfo.wins / (rankedInfo.wins + rankedInfo.losses)) * 100).toFixed(2) + '% winrate';
+		const lowercaseRank = rank.toString().toLowerCase();
 		rankedIconBorder = `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/wings/wings_${lowercaseRank}.png`;
 	}
 
 	// * creates correct string for fontSize style
-	const fontSize = { fontSize: String(fitGameId(name)) + 'px', lineHeight: String(fitGameId(name)) + 'px' };
+	const fontSize = { fontSize: String(fitGameId(String(name))) + 'px', lineHeight: String(fitGameId(String(name))) + 'px' };
 
 	//if user unranked return this card
-	if (rank == 'Unranked') {
+	if (rank === 'Unranked') {
 		return (
 			<div className='font-semibold'>
 				{/* Username, Rank and Division, LP, Ranked Border, User Icon, User Level, Win rate */}
 				<Card className='flex flex-col justify-between center p-12 w-300 shadow-lg gap-4' color={color}>
 					{/* Rank Border, Icon, and Level */}
-					<div name='icon-lvl' className='flex relative h-fill justify-center'>
+					<div data-name='icon-lvl' className='flex relative h-fill justify-center'>
 						<div className='relative'>
 							<AccentBorder name='player-icon' className='flex w-150 h-150' color={color} borderRadius='99999px' borderWidth='4px'>
 								{/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,7 +94,7 @@ export default function SummonerCardTwo({ region, user, color }) {
 				</div>
 
 				{/* Rank Border, Icon, and Level */}
-				<div name='icon-lvl' className='flex relative w-xs justify-center'>
+				<div data-name='icon-lvl' className='flex relative w-xs justify-center'>
 					<div className='absolute z-10'>
 						<img className='justify-center object-cover mt-[-13.4rem] h-116' src={rankedIconBorder} alt=''></img>
 					</div>

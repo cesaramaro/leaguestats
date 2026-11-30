@@ -1,4 +1,14 @@
+import type { ReactNode } from "react"
 import { brighten, darken, } from "../../lib/shiftColor"
+
+interface AccentBorderProps {
+    children?: ReactNode
+    color?: string
+    borderRadius?: string
+    borderWidth?: string
+    className?: string
+    name?: string
+}
 
 // * INFO
 /**
@@ -10,7 +20,7 @@ import { brighten, darken, } from "../../lib/shiftColor"
     * @param borderWidth - Widht of border
     * @param className - passes on css classnames or utility classes to wrapping div
 */
-export default function AccentBorder({ children, color, borderRadius, borderWidth, className }) {
+export default function AccentBorder({ children, color, borderRadius, borderWidth, className, name }: AccentBorderProps) {
 
     //~ if no color set to grey
     if (!color) { color = '#808080' }
@@ -32,7 +42,7 @@ export default function AccentBorder({ children, color, borderRadius, borderWidt
     }
 
     return (
-        <div className={String(className) + " items-center justify-center"} style={style}>
+        <div data-name={name} className={String(className) + " items-center justify-center"} style={style}>
             {
                 children
                 // ^ html content

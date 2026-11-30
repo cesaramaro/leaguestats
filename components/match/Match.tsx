@@ -1,3 +1,4 @@
+import type { MatchCellProps } from './types'
 import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 import Card from '../common/card'
 import ItemSet from './ItemSet'
@@ -9,11 +10,11 @@ import Time from './Time'
 import LoadingMatch from './LoadingMatch'
 import Error from './Error'
 
-export default function Match({ user, matchID, color }) {
+export default function Match({ user, matchID, color }: MatchCellProps) {
     const { match, isLoading, isError } = useMatchDetails({ user, matchID })
 
     if (isLoading) return <div><LoadingMatch /></div>
-    if (isError || match === null || !match.info || !user) return <div><Error color={color}/></div>
+    if (isError || !match || !user) return <div><Error color={color}/></div>
 
     const participantID = findSummonerParticipantID(match.info.participants, user)
     const player = match.info.participants[participantID]
