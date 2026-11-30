@@ -50,6 +50,7 @@ describe("profile route", () => {
     unmount();
     render(<SummonerNotFound />);
     expect(screen.getByText(/couldn't find that summoner/)).toBeInTheDocument();
+    expect(screen.getByText("EUW (Europe West)")).toBeInTheDocument();
   });
 
   it("offers a retry when Riot fails", async () => {

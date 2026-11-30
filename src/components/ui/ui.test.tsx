@@ -122,12 +122,6 @@ describe("Loading", () => {
     const { container } = render(<Loading />);
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
   });
-
-  it("explains a missing summoner and lists the regions", () => {
-    render(<Loading error />);
-    expect(screen.getByText(/couldn't find that summoner/)).toBeInTheDocument();
-    expect(screen.getByText("EUW (Europe West)")).toBeInTheDocument();
-  });
 });
 
 describe("useDominantColor", () => {
