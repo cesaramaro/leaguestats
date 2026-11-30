@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { testOrigin } from "./testOrigin";
+import { testOrigin } from "./test-origin";
 
 describe("testOrigin", () => {
   it("is unset by default", () => {

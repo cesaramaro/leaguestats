@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
+import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
 
 const eslintConfig = defineConfig([
@@ -53,6 +54,18 @@ const eslintConfig = defineConfig([
       "object-shorthand": "error",
       "react/jsx-no-useless-fragment": ["error", { allowExpressions: true }],
       "react/self-closing-comp": "error",
+    },
+  },
+
+  // Naming: kebab-case files (components keep PascalCase names in code) and arrow-function components.
+  {
+    plugins: { unicorn },
+    rules: {
+      "unicorn/filename-case": ["error", { case: "kebabCase" }],
+      "react/function-component-definition": [
+        "error",
+        { namedComponents: "arrow-function", unnamedComponents: "arrow-function" },
+      ],
     },
   },
 

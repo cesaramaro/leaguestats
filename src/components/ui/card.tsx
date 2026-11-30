@@ -18,7 +18,7 @@ interface CardProps {
   outcome?: Outcome;
 }
 
-export default function Card({ children, color = "#000000", className, outcome }: CardProps) {
+const Card = ({ children, color = "#000000", className, outcome }: CardProps) => {
   // <div className="rounded-2xl" style={{ background: `${color}CC` }}>
   //             <div className={`${className ?? ""} text-white rounded-2xl p-6`} style={{ background: 'linear-gradient(90deg, #4dea73CC 0%, #ffffff00 25%)' }}></div>
 
@@ -74,4 +74,6 @@ export default function Card({ children, color = "#000000", className, outcome }
       </div>
     );
   }
-}
+};
+
+export default Card;

@@ -5,8 +5,8 @@ import { FALLBACK_VERSION, championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
 import { findParticipant } from "@/lib/riot/participant";
 import { isRegion } from "@/lib/riot/regions";
-import { parseRiotId, type RiotId } from "@/lib/riot/riotId";
-import SummonerView from "./SummonerView";
+import { parseRiotId, type RiotId } from "@/lib/riot/riot-id";
+import SummonerView from "./summoner-view";
 
 interface Props {
   params: Promise<{ region: string; summoner: string }>;
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: riotId ? `${riotId.gameName} #${riotId.tagLine}` : "Not found" };
 }
 
-export default async function SummonerPage({ params }: Props) {
+const SummonerPage = async ({ params }: Props) => {
   const { region, summoner } = await params;
   const riotId = riotIdFrom(region, summoner);
   if (!riotId || !isRegion(region)) {
@@ -69,4 +69,6 @@ export default async function SummonerPage({ params }: Props) {
       splash={splash}
     />
   );
-}
+};
+
+export default SummonerPage;

@@ -1,6 +1,6 @@
 import type { Participant } from "@/lib/riot/types";
 
-export default function KDA({ player, gameMode }: { player?: Participant; gameMode?: string }) {
+const KDA = ({ player, gameMode }: { player?: Participant; gameMode?: string }) => {
   if (!player) {
     return (
       <div className="flex w-2/6 flex-col justify-center center">
@@ -23,4 +23,6 @@ export default function KDA({ player, gameMode }: { player?: Participant; gameMo
       <p className="flex mb-1 text-1xl">{kda} KDA</p>
     </div>
   );
-}
+};
+
+export default KDA;

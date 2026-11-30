@@ -1,8 +1,8 @@
-import SearchBar from "./SearchBar";
-import GitHub from "@/assets/icons/GithubIcon.svg";
-import HomeIcon from "@/assets/icons/HomeIcon.svg";
-import InfoIcon from "@/assets/icons/InfoIcon.svg";
-import Card from "./Card";
+import SearchBar from "./search-bar";
+import GitHub from "@/assets/icons/github-icon.svg";
+import HomeIcon from "@/assets/icons/home-icon.svg";
+import InfoIcon from "@/assets/icons/info-icon.svg";
+import Card from "./card";
 import Link from "next/link";
 
 /**==============================================
@@ -13,7 +13,7 @@ import Link from "next/link";
  * Should Follow .card color can change
  *=============================================**/
 
-function IconNavBar(props: { color?: string }) {
+const IconNavBar = (props: { color?: string }) => {
   return (
     <Card className="flex font-Inter font-black text-2xl h-80 justify-between" color={props.color}>
       <p className="text-white text-center"> nt. </p>
@@ -28,9 +28,9 @@ function IconNavBar(props: { color?: string }) {
       </Link>
     </Card>
   );
-}
+};
 
-export default function NavBarWSearch(props: { color?: string }) {
+const NavBarWSearch = (props: { color?: string }) => {
   return (
     <nav className="flex place-content-center py-6 gap-6 w-1072 z-10">
       <div className="w-300">
@@ -41,4 +41,6 @@ export default function NavBarWSearch(props: { color?: string }) {
       </div>
     </nav>
   );
-}
+};
+
+export default NavBarWSearch;

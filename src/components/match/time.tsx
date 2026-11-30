@@ -1,7 +1,7 @@
-import ClockIcon from "@/assets/icons/ClockIcon.svg";
+import ClockIcon from "@/assets/icons/clock-icon.svg";
 import type { Match } from "@/lib/riot/types";
 
-export default function Time({ match }: { match?: Match }) {
+const Time = ({ match }: { match?: Match }) => {
   if (!match) {
     return <div className="flex flex-col place-items-center text-sm w-1/6 gap-1" />;
   }
@@ -21,7 +21,9 @@ export default function Time({ match }: { match?: Match }) {
       </p>
     </div>
   );
-}
+};
+
+export default Time;
 
 function getTimeAgo(gameEnd: number): string {
   const timems = Date.now() - gameEnd;

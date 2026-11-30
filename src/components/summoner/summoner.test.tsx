@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { profile } from "@/test/fixtures";
-import LoadingCard from "./LoadingCard";
-import SummonerCard from "./SummonerCard";
+import LoadingCard from "./loading-card";
+import SummonerCard from "./summoner-card";
 
 describe("SummonerCard", () => {
   it("shows rank, LP and win rate for a ranked player", () => {

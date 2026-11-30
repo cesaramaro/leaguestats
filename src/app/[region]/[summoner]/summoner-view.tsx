@@ -1,11 +1,11 @@
 "use client";
 
-import SummonerCard from "@/components/summoner/SummonerCard";
-import NavBarWSearch from "@/components/ui/NavBarWSearch";
-import { DDragonVersion } from "@/components/ui/DDragonVersion";
-import { useDominantColor } from "@/components/ui/DominantColor";
-import { BackgroundSummoner } from "@/components/ui/BackgroundLayer";
-import Matches from "@/components/match/Matches";
+import SummonerCard from "@/components/summoner/summoner-card";
+import NavBarWSearch from "@/components/ui/nav-bar-with-search";
+import { DDragonVersion } from "@/components/ui/ddragon-version";
+import { useDominantColor } from "@/components/ui/dominant-color";
+import { BackgroundSummoner } from "@/components/ui/background-layer";
+import Matches from "@/components/match/matches";
 import { shiftColor } from "@/lib/color";
 import type { Match, SummonerProfile } from "@/lib/riot/types";
 
@@ -21,7 +21,7 @@ interface Props {
 }
 
 /** Client half of the profile page: tints everything with the splash art's dominant colour. */
-export default function SummonerView({ profile, matches, version, championKeys, splash }: Props) {
+const SummonerView = ({ profile, matches, version, championKeys, splash }: Props) => {
   const { data } = useDominantColor(splash);
   const color = shiftColor(data);
 
@@ -47,4 +47,6 @@ export default function SummonerView({ profile, matches, version, championKeys, 
       </BackgroundSummoner>
     </DDragonVersion>
   );
-}
+};
+
+export default SummonerView;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitGameId } from "./fitGameId";
+import { fitGameId } from "./fit-game-id";
 
 describe("fitGameId", () => {
   it("grows the font 2px for each character under 16", () => {

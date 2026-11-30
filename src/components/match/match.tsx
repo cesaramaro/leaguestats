@@ -1,15 +1,15 @@
-import Card from "@/components/ui/Card";
+import Card from "@/components/ui/card";
 import { findParticipant } from "@/lib/riot/participant";
 import type { Match as MatchData } from "@/lib/riot/types";
-import ItemSet from "./ItemSet";
-import ChampionIcon from "./ChampionIcon";
-import Spells from "./Spells";
-import KDA from "./KDA";
-import Stats from "./Stats";
-import Time from "./Time";
-import Error from "./Error";
+import ItemSet from "./item-set";
+import ChampionIcon from "./champion-icon";
+import Spells from "./spells";
+import KDA from "./kda";
+import Stats from "./stats";
+import Time from "./time";
+import Error from "./error";
 
-export default function Match({ match, puuid, color }: { match: MatchData; puuid: string; color?: string }) {
+const Match = ({ match, puuid, color }: { match: MatchData; puuid: string; color?: string }) => {
   const player = findParticipant(match, puuid);
   if (!player) {
     return (
@@ -42,4 +42,6 @@ export default function Match({ match, puuid, color }: { match: MatchData; puuid
       <Time match={match} />
     </Card>
   );
-}
+};
+
+export default Match;

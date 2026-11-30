@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { match, profile } from "@/test/fixtures";
-import SummonerView from "./[region]/[summoner]/SummonerView";
+import SummonerView from "./[region]/[summoner]/summoner-view";
 import ProfileError from "./[region]/[summoner]/error";
 import LoadingProfile from "./[region]/[summoner]/loading";
 import SummonerNotFound from "./[region]/[summoner]/not-found";
@@ -12,7 +12,7 @@ import Home from "./page";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
-vi.mock("@/components/ui/DominantColor", () => ({ useDominantColor: () => ({ data: "#c4304a", loading: false }) }));
+vi.mock("@/components/ui/dominant-color", () => ({ useDominantColor: () => ({ data: "#c4304a", loading: false }) }));
 
 describe("pages", () => {
   it("home has the title and search", () => {

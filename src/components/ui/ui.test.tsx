@@ -1,15 +1,15 @@
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import AccentBorder from "./AccentBorder";
-import { BackgroundHome, BackgroundSummoner } from "./BackgroundLayer";
-import Card from "./Card";
-import { useDominantColor } from "./DominantColor";
-import Footer from "./Footer";
-import Loading from "./Loading";
-import NavBar from "./NavBar";
-import NavBarWSearch from "./NavBarWSearch";
-import SearchBar from "./SearchBar";
+import AccentBorder from "./accent-border";
+import { BackgroundHome, BackgroundSummoner } from "./background-layer";
+import Card from "./card";
+import { useDominantColor } from "./dominant-color";
+import Footer from "./footer";
+import Loading from "./loading";
+import NavBar from "./nav-bar";
+import NavBarWSearch from "./nav-bar-with-search";
+import SearchBar from "./search-bar";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));

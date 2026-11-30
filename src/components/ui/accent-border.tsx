@@ -20,14 +20,14 @@ interface AccentBorderProps {
  * @param borderWidth - Widht of border
  * @param className - passes on css classnames or utility classes to wrapping div
  */
-export default function AccentBorder({
+const AccentBorder = ({
   children,
   color = "#808080",
   borderRadius = "0px",
   borderWidth = "2px",
   className,
   name,
-}: AccentBorderProps) {
+}: AccentBorderProps) => {
   const accent = brighten(color, 10);
   const font = darken(color, 20);
   const background = brighten(accent, 10);
@@ -48,4 +48,6 @@ export default function AccentBorder({
       }
     </div>
   );
-}
+};
+
+export default AccentBorder;

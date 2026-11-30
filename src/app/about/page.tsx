@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import NavBar from "@/components/ui/NavBar";
-import Footer from "@/components/ui/Footer";
-import { BackgroundHome } from "@/components/ui/BackgroundLayer";
+import NavBar from "@/components/ui/nav-bar";
+import Footer from "@/components/ui/footer";
+import { BackgroundHome } from "@/components/ui/background-layer";
 
 export const metadata: Metadata = { title: "About" };
 
-export default function About() {
+const About = () => {
   return (
     <BackgroundHome imageSrc="/images/ahri.jpg">
       <div className="grid grid-cols-1 grid-rows-3 h-screen w-screen min-h-screen overflow-hidden" id="home">
@@ -19,4 +19,6 @@ export default function About() {
       </div>
     </BackgroundHome>
   );
-}
+};
+
+export default About;

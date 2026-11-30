@@ -1,10 +1,10 @@
-import MinionIcon from "@/assets/icons/MinionIcon.svg";
-import GoldIcon from "@/assets/icons/GoldIcon.svg";
-import DamageIcon from "@/assets/icons/DamageIcon.svg";
-import KpIcon from "@/assets/icons/KpIcon.svg";
+import MinionIcon from "@/assets/icons/minion-icon.svg";
+import GoldIcon from "@/assets/icons/gold-icon.svg";
+import DamageIcon from "@/assets/icons/damage-icon.svg";
+import KpIcon from "@/assets/icons/kp-icon.svg";
 import type { Participant } from "@/lib/riot/types";
 
-export default function Stats({ player }: { player?: Participant }) {
+const Stats = ({ player }: { player?: Participant }) => {
   if (!player) {
     return (
       <div className="flex flex-col justify-center text-xs w-1/6">
@@ -49,7 +49,9 @@ export default function Stats({ player }: { player?: Participant }) {
       </p>
     </div>
   );
-}
+};
+
+export default Stats;
 
 function getFormattedNumber(number: number): string {
   let formatted = "";

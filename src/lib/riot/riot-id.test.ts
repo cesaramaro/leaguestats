@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRiotId, riotIdSlug } from "./riotId";
+import { parseRiotId, riotIdSlug } from "./riot-id";
 
 describe("parseRiotId", () => {
   it("reads Name#TAG as typed", () => {

@@ -1,7 +1,7 @@
-import AccentBorder from "@/components/ui/AccentBorder";
-import Card from "@/components/ui/Card";
+import AccentBorder from "@/components/ui/accent-border";
+import Card from "@/components/ui/card";
 
-export default function LoadingCard() {
+const LoadingCard = () => {
   return (
     <div className="font-semibold">
       {/* Profile icon, level icon, username, rank icon, rank+division, LP, winrate */}
@@ -31,4 +31,6 @@ export default function LoadingCard() {
       </Card>
     </div>
   );
-}
+};
+
+export default LoadingCard;

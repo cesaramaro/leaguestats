@@ -2,11 +2,11 @@
 
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BackgroundSummoner } from "@/components/ui/BackgroundLayer";
-import NavBarWSearch from "@/components/ui/NavBarWSearch";
+import { BackgroundSummoner } from "@/components/ui/background-layer";
+import NavBarWSearch from "@/components/ui/nav-bar-with-search";
 
 /** Riot was busy or down, or something else broke. Not the same as "no such player". */
-export default function ProfileError({ reset }: { reset: () => void }) {
+const ProfileError = ({ reset }: { reset: () => void }) => {
   const router = useRouter();
   // The error came from the server render, so fetch the page again before re-rendering it.
   const retry = () => {
@@ -33,4 +33,6 @@ export default function ProfileError({ reset }: { reset: () => void }) {
       </div>
     </BackgroundSummoner>
   );
-}
+};
+
+export default ProfileError;

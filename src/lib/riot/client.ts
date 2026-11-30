@@ -1,7 +1,7 @@
 import "server-only";
-import { testOrigin } from "@/lib/testOrigin";
+import { testOrigin } from "@/lib/test-origin";
 import { REGIONS, type Region } from "./regions";
-import type { RiotId } from "./riotId";
+import type { RiotId } from "./riot-id";
 import type { Account, ChampionMastery, LeagueEntry, Match, Summoner, SummonerProfile } from "./types";
 
 /** A Riot response that isn't 2xx. */

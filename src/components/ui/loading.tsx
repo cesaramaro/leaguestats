@@ -1,10 +1,10 @@
-import LoadingCard from "@/components/summoner/LoadingCard";
-import LoadingMatch from "@/components/match/LoadingMatch";
-import NavBarWSearch from "@/components/ui/NavBarWSearch";
-import { BackgroundSummoner } from "@/components/ui/BackgroundLayer";
+import LoadingCard from "@/components/summoner/loading-card";
+import LoadingMatch from "@/components/match/loading-match";
+import NavBarWSearch from "@/components/ui/nav-bar-with-search";
+import { BackgroundSummoner } from "@/components/ui/background-layer";
 
 /** Placeholder profile while it loads. The not-found screen is its own page (not-found.tsx). */
-export default function Loading() {
+const Loading = () => {
   return (
     <BackgroundSummoner>
       <div className="w-1072 m-auto">
@@ -19,4 +19,6 @@ export default function Loading() {
       </div>
     </BackgroundSummoner>
   );
-}
+};
+
+export default Loading;

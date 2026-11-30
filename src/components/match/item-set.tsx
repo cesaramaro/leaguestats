@@ -1,8 +1,8 @@
 import { darken } from "@/lib/color";
 import type { Participant } from "@/lib/riot/types";
-import Item from "./Item";
+import Item from "./item";
 
-export default function ItemSet({ player, color }: { player?: Participant; color?: string }) {
+const ItemSet = ({ player, color }: { player?: Participant; color?: string }) => {
   if (!player) {
     return (
       <div className="animate-pulse">
@@ -37,4 +37,6 @@ export default function ItemSet({ player, color }: { player?: Participant; color
       </div>
     </div>
   );
-}
+};
+
+export default ItemSet;
