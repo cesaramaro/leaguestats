@@ -1,12 +1,13 @@
 "use client";
 
 import AccentBorder from "@/components/ui/AccentBorder";
-import { useDDragonVersion } from "@/components/ui/DDragonVersion";
+import { useChampionKey, useDDragonVersion } from "@/components/ui/DDragonVersion";
 import { championIcon } from "@/lib/ddragon/urls";
 import type { Participant } from "@/lib/riot/types";
 
 export default function ChampionIcon({ player, color }: { player?: Participant; color?: string }) {
   const version = useDDragonVersion();
+  const championKey = useChampionKey(player?.championId ?? -1, player?.championName ?? "");
   if (!player) {
     return (
       <div data-name="left-side-icons" className="h-100 w-1/6 relative animate-pulse">
@@ -21,7 +22,7 @@ export default function ChampionIcon({ player, color }: { player?: Participant; 
   }
 
   const croppedImage = {
-    backgroundImage: `url(${championIcon(version, player.championName)})`,
+    backgroundImage: `url(${championIcon(version, championKey)})`,
     backgroundPosition: "center",
     backgroundSize: "6.50rem",
   };

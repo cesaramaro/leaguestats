@@ -1,41 +1,70 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getChampionKeys, getVersion } from "@/lib/ddragon/data";
-import { championSplash } from "@/lib/ddragon/urls";
+import { FALLBACK_VERSION, championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
+import { findParticipant } from "@/lib/riot/participant";
 import { isRegion } from "@/lib/riot/regions";
-import { parseRiotId } from "@/lib/riot/riotId";
+import { parseRiotId, type RiotId } from "@/lib/riot/riotId";
 import SummonerView from "./SummonerView";
 
 interface Props {
   params: Promise<{ region: string; summoner: string }>;
 }
 
+/** The Riot ID in a profile URL, or null for an unknown region or a malformed segment. */
+function riotIdFrom(region: string, summoner: string): RiotId | null {
+  if (!isRegion(region)) {
+    return null;
+  }
+  try {
+    return parseRiotId(decodeURIComponent(summoner), region, "url");
+  } catch {
+    return null; // a stray "%" that isn't an escape
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { summoner } = await params;
-  const name = decodeURIComponent(summoner);
-  const sep = name.lastIndexOf("-");
-  return { title: sep === -1 ? name : `${name.slice(0, sep)} #${name.slice(sep + 1)}` };
+  const { region, summoner } = await params;
+  const riotId = riotIdFrom(region, summoner);
+  return { title: riotId ? `${riotId.gameName} #${riotId.tagLine}` : "Not found" };
 }
 
 export default async function SummonerPage({ params }: Props) {
   const { region, summoner } = await params;
-  if (!isRegion(region)) {
-    notFound();
-  }
-  const riotId = parseRiotId(decodeURIComponent(summoner), region, "url");
-  if (!riotId) {
+  const riotId = riotIdFrom(region, summoner);
+  if (!riotId || !isRegion(region)) {
     notFound();
   }
 
-  const [data, version] = await Promise.all([getProfile(region, riotId), getVersion()]);
+  // Art is decoration: if Data Dragon is down, the profile still renders with the pinned patch.
+  const [data, version] = await Promise.all([getProfile(region, riotId), getVersion().catch(() => FALLBACK_VERSION)]);
   if (!data) {
     notFound();
   }
+  const keys = await getChampionKeys(version).catch(() => new Map<number, string>());
+
+  // Only the champions this page draws: the main (for the splash) and the player's pick in each match.
+  const ids = new Set(data.matches.map((m) => findParticipant(m, data.profile.account.puuid)?.championId));
+  const championKeys: Record<number, string> = {};
+  for (const id of ids) {
+    const key = id === undefined ? undefined : keys.get(id);
+    if (id !== undefined && key) {
+      championKeys[id] = key;
+    }
+  }
 
   const mainChampion = data.profile.mastery[0]?.championId;
-  const championKey = mainChampion === undefined ? undefined : (await getChampionKeys(version)).get(mainChampion);
-  const splash = championKey ? championSplash(championKey) : "/images/morgana.jpg";
+  const mainKey = mainChampion === undefined ? undefined : keys.get(mainChampion);
+  const splash = mainKey ? championSplash(mainKey) : "/images/morgana.jpg";
 
-  return <SummonerView profile={data.profile} matches={data.matches} version={version} splash={splash} />;
+  return (
+    <SummonerView
+      profile={data.profile}
+      matches={data.matches}
+      version={version}
+      championKeys={championKeys}
+      splash={splash}
+    />
+  );
 }
