@@ -13,7 +13,7 @@ export default function Loading({ error }: { error?: boolean }) {
 
           <div className="flex flex-col h-full place-content-center px-6 font-bold text-4xl text-gray-300 text-justify">
             <p>We couldn&apos;t find that summoner... :&#40;</p>
-            <p>Try another region or verify the username is spelled correctly</p>
+            <p>Check the Riot ID, including the #tag, or try another region.</p>
             <p className="mt-8 font-bold text-3xl text-black">Regions</p>
             <ul className="text-2xl">
               {Object.entries(REGIONS).map(([code, r]) => (
