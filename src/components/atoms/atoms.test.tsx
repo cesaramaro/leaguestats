@@ -14,13 +14,24 @@ import Spinner from "./spinner";
 import Tooltip from "./tooltip";
 
 describe("Icon", () => {
-  it.each(["clock", "damage", "github", "gold", "home", "info", "kp", "logo", "minion", "search"] as const)(
-    "draws %s",
-    (name) => {
-      const { container } = render(<Icon name={name} />);
-      expect(container.querySelector(`svg[data-icon$="${name}-icon"]`)).toBeInTheDocument();
-    },
-  );
+  it.each([
+    "check",
+    "clock",
+    "close",
+    "damage",
+    "github",
+    "gold",
+    "home",
+    "info",
+    "kp",
+    "logo",
+    "minion",
+    "search",
+    "share",
+  ] as const)("draws %s", (name) => {
+    const { container } = render(<Icon name={name} />);
+    expect(container.querySelector(`svg[data-icon$="${name}-icon"]`)).toBeInTheDocument();
+  });
 
   it("is decoration unless it has a label", () => {
     const { container } = render(<Icon name="search" />);

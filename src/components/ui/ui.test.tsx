@@ -1,21 +1,15 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import AccentBorder from "./accent-border";
 import { BackgroundHome, BackgroundSummoner } from "./background-layer";
 import Card from "./card";
-import Footer from "./footer";
 import Loading from "./loading";
 import NavBar from "./nav-bar";
 import NavBarWSearch from "./nav-bar-with-search";
-import SearchBar from "./search-bar";
 import VercelInsights from "./vercel-insights";
-import type { SearchState } from "@/lib/search-action";
 
-const search = vi.hoisted(() => ({
-  action: vi.fn<(previous: SearchState, formData: FormData) => Promise<SearchState>>(),
-}));
-vi.mock("@/lib/search-action", () => ({ searchSummoner: search.action }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
 
 const insights = vi.hoisted(() => ({ analytics: vi.fn(), speedInsights: vi.fn() }));
 vi.mock("@vercel/analytics/next", () => ({
@@ -30,63 +24,6 @@ vi.mock("@vercel/speed-insights/next", () => ({
     return null;
   },
 }));
-
-describe("SearchBar", () => {
-  beforeEach(() => {
-    search.action.mockReset();
-    search.action.mockResolvedValue({ summoner: "", region: "na" });
-  });
-
-  it("submits the typed Riot ID and region to the search action", async () => {
-    render(<SearchBar />);
-    await userEvent.type(screen.getByLabelText("Riot ID"), "Midnights TS#7777");
-    await userEvent.selectOptions(screen.getByLabelText("Region"), "euw");
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
-    await waitFor(() => {
-      expect(search.action).toHaveBeenCalledOnce();
-    });
-    const formData = search.action.mock.lastCall?.[1];
-    expect(formData?.get("summoner")).toBe("Midnights TS#7777");
-    expect(formData?.get("region")).toBe("euw");
-  });
-
-  it("offers every region and defaults to NA", () => {
-    render(<SearchBar />);
-    expect(screen.getByLabelText<HTMLSelectElement>("Region").value).toBe("na");
-    expect(screen.getAllByRole("option")).toHaveLength(11);
-  });
-
-  it("keeps the input and shows why when a search can't go anywhere", async () => {
-    search.action.mockResolvedValue({ summoner: "Faker#", region: "kr", error: "Enter a Riot ID, like Name#NA1." });
-    render(<SearchBar />);
-    await userEvent.type(screen.getByLabelText("Riot ID"), "Faker#");
-    await userEvent.selectOptions(screen.getByLabelText("Region"), "kr");
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Enter a Riot ID, like Name#NA1.");
-    const input = screen.getByLabelText<HTMLInputElement>("Riot ID");
-    expect(input.value).toBe("Faker#");
-    expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveFocus();
-    expect(screen.getByLabelText<HTMLSelectElement>("Region").value).toBe("kr");
-  });
-
-  it("asks for a Riot ID before submitting", () => {
-    render(<SearchBar />);
-    expect(screen.getByLabelText("Riot ID")).toBeRequired();
-  });
-
-  it("disables the button while the search is on its way", async () => {
-    search.action.mockReturnValue(new Promise(() => undefined));
-    render(<SearchBar />);
-    await userEvent.type(screen.getByLabelText("Riot ID"), "Faker");
-    const button = screen.getByRole("button", { name: "Search" });
-    expect(button).toBeEnabled();
-    await userEvent.click(button);
-    await waitFor(() => {
-      expect(button).toBeDisabled();
-    });
-  });
-});
 
 describe("Card", () => {
   it.each([
@@ -141,11 +78,6 @@ describe("navigation", () => {
   it("has a search bar in the compact nav", () => {
     render(<NavBarWSearch />);
     expect(screen.getByLabelText("Riot ID")).toBeInTheDocument();
-  });
-
-  it("keeps Riot's legal line in the footer", () => {
-    render(<Footer />);
-    expect(screen.getByText(/isn't endorsed by Riot Games/)).toBeInTheDocument();
   });
 });
 

@@ -13,13 +13,13 @@ import Home from "./page";
 const NOW = Date.UTC(2026, 10, 30, 12, 0, 0);
 const TINT = { sampled: "#c4304a", champ: "#e38c9c", accent: "#a1f7e4" };
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }), usePathname: () => "/" }));
 vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
 
 describe("pages", () => {
   it("home has the title and search", () => {
     render(<Home />);
-    expect(screen.getByText("nerf this.")).toBeInTheDocument();
+    expect(screen.getByText("nerf this.", { selector: "p" })).toBeInTheDocument();
     expect(screen.getByLabelText("Riot ID")).toBeInTheDocument();
   });
 

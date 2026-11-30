@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("home searches a Riot ID and opens the profile", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("nerf this.", { exact: true })).toBeVisible();
+  await expect(page.getByText("nerf this.", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Riot ID").fill("Midnights TS#7777");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777$/);
@@ -37,6 +37,20 @@ test("an unknown Riot ID gets the not-found screen", async ({ page }) => {
   await expect(page.getByText(/couldn't find that summoner/)).toBeVisible();
 });
 
+test("the not-found page keeps the search to fix it", async ({ page }) => {
+  await page.goto("/na/nobody-NA1");
+  await expect(page.getByLabel("Riot ID")).toHaveValue("nobody#NA1");
+});
+
+test("search reads the region from the tag and is one keystroke away", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("body").press("/");
+  await expect(page.getByLabel("Riot ID")).toBeFocused();
+  await page.keyboard.type("Caps#EUW");
+  await expect(page.getByLabel("Region")).toHaveValue("euw");
+  await expect(page.getByText("Region set to EUW from the tag.")).toBeVisible();
+});
+
 test("an unknown region is a 404", async ({ page }) => {
   const res = await page.goto("/xx/Midnights%20TS-7777");
   expect(res?.status()).toBe(404);
@@ -67,7 +81,7 @@ test.describe("without JavaScript", () => {
     await page.getByLabel("Riot ID").fill("Faker#");
     await page.getByLabel("Region").selectOption("kr");
     await page.getByRole("button", { name: "Search" }).click();
-    await expect(page.locator("#search-error")).toHaveText("Enter a Riot ID, like Name#NA1.");
+    await expect(page.getByRole("search").getByRole("alert")).toHaveText("Enter a Riot ID, like Name#NA1.");
     await expect(page.getByLabel("Riot ID")).toHaveValue("Faker#");
     await expect(page.getByLabel("Region")).toHaveValue("kr");
   });
@@ -78,7 +92,7 @@ test("a search that can't go anywhere keeps the input and says why", async ({ pa
   await page.getByLabel("Riot ID").fill("Faker#");
   await page.getByLabel("Region").selectOption("kr");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.locator("#search-error")).toHaveText("Enter a Riot ID, like Name#NA1.");
+  await expect(page.getByRole("search").getByRole("alert")).toHaveText("Enter a Riot ID, like Name#NA1.");
   await expect(page.getByLabel("Riot ID")).toHaveValue("Faker#");
   await expect(page.getByLabel("Region")).toHaveValue("kr");
 });

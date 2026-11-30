@@ -1,6 +1,6 @@
 import NavBar from "@/components/ui/nav-bar";
-import SearchBar from "@/components/ui/search-bar";
-import Footer from "@/components/ui/footer";
+import SearchBar from "@/components/molecules/search-bar";
+import Footer from "@/components/molecules/footer";
 import { BackgroundHome } from "@/components/ui/background-layer";
 
 const Home = () => {
@@ -12,7 +12,7 @@ const Home = () => {
         </header>
         <div className="flex flex-col row-start-2 justify-center place-items-center">
           <p className="text-8xl font-black text-white pb-6">nerf this.</p>
-          <span className="w-[40rem]">
+          <span className="w-full max-w-[40rem] px-4">
             {" "}
             <SearchBar />{" "}
           </span>

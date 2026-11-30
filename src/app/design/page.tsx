@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TokensSection from "./tokens-section";
 import AtomsSection from "./atoms-section";
+import MoleculesSection from "./molecules-section";
 import UtilitiesSection from "./utilities-section";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false, follow: false } };
@@ -29,6 +30,9 @@ const DesignPage = async () => {
       </div>
       <div id="atoms" className="flex flex-col gap-12">
         <AtomsSection />
+      </div>
+      <div id="molecules" className="flex flex-col gap-12">
+        <MoleculesSection />
       </div>
     </main>
   );

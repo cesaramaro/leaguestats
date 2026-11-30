@@ -1,4 +1,4 @@
-import { REGIONS, type Region } from "./regions";
+import { REGIONS, isRegion, type Region } from "./regions";
 
 export interface RiotId {
   gameName: string;
@@ -24,4 +24,13 @@ export function parseRiotId(input: string, region: Region, from: "search" | "url
 /** The URL segment for a Riot ID: "Name-TAG", each part encoded. */
 export function riotIdSlug({ gameName, tagLine }: RiotId): string {
   return `${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`;
+}
+
+/**
+ * The region a typed Riot ID's tag names, if any: "Name#EUW" is EUW, "Name#KR1" is Korea. Players'
+ * own tags are often their region's code, so the search picks the region for them.
+ */
+export function regionFromTag(input: string): Region | null {
+  const code = /#([a-z]+)\d*\s*$/i.exec(input)?.[1]?.toLowerCase();
+  return code && isRegion(code) ? code : null;
 }

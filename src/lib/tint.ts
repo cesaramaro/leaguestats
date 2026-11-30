@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * The champion tint: "the player's champion paints the page". A color sampled from the splash art
  * becomes `champ` (portraits, the primary button, charts, focus, every won mark) and its complement
@@ -126,13 +128,13 @@ export function accentFor(tint: string): string {
  * accepted, so a tint can never smuggle anything else into the style; anything else (or nothing)
  * leaves the inherited tint alone.
  */
-export function tintStyle(tint: string | undefined): Record<"--champ" | "--champ-accent", string> | undefined {
+export function tintStyle(tint: string | undefined): CSSProperties | undefined {
   const rgb = tint ? parseHex(tint) : null;
   if (!rgb) {
     return undefined;
   }
   const champ = toHex(rgb);
-  return { "--champ": champ, "--champ-accent": accentFor(champ) };
+  return { "--champ": champ, "--champ-accent": accentFor(champ) } as CSSProperties;
 }
 
 /** WCAG relative luminance. */

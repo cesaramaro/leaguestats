@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRiotId, riotIdSlug } from "./riot-id";
+import { parseRiotId, regionFromTag, riotIdSlug } from "./riot-id";
 
 describe("parseRiotId", () => {
   it("reads Name#TAG as typed", () => {
@@ -22,6 +22,20 @@ describe("parseRiotId", () => {
     expect(parseRiotId("#NA1", "na")).toBeNull();
     expect(parseRiotId("Name#", "na")).toBeNull();
     expect(parseRiotId("   ", "na")).toBeNull();
+  });
+});
+
+describe("regionFromTag", () => {
+  it("reads a region code from the tag, with or without digits", () => {
+    expect(regionFromTag("Caps#EUW")).toBe("euw");
+    expect(regionFromTag("Faker#kr1 ")).toBe("kr");
+    expect(regionFromTag("x#EUNE")).toBe("eune");
+  });
+
+  it("finds nothing in other tags, untagged names or dashes", () => {
+    expect(regionFromTag("Midnights TS#7777")).toBeNull();
+    expect(regionFromTag("Name#XYZ")).toBeNull();
+    expect(regionFromTag("wave-euw")).toBeNull();
   });
 });
 

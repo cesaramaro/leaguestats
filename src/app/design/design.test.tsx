@@ -1,9 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import AtomsSection from "./atoms-section";
+import MoleculesSection from "./molecules-section";
 import TokensSection from "./tokens-section";
 import UtilitiesSection from "./utilities-section";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/design" }));
+vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
 
 describe("design preview", () => {
   it("shows every semantic color and a re-tinted subtree", () => {
@@ -19,6 +23,20 @@ describe("design preview", () => {
     for (const name of ["cut-lg", "text-hollow", "hatch", "mask-slice", "vector-ns", "animate-spin-fast"]) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
+  });
+
+  it("shows every molecule, with working filters and a dismissible toast", async () => {
+    render(<MoleculesSection />);
+    expect(screen.getAllByRole("search")).toHaveLength(3);
+    await userEvent.click(screen.getByRole("button", { name: "Remove Ahri filter" }));
+    expect(screen.queryByRole("button", { name: "Remove Ahri filter" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Result/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Victory" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByText("Couldn't refresh")).not.toBeInTheDocument();
   });
 
   it("shows every atom, with chips that toggle", async () => {
