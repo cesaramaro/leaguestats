@@ -96,3 +96,33 @@ test("a search that can't go anywhere keeps the input and says why", async ({ pa
   await expect(page.getByLabel("Riot ID")).toHaveValue("Faker#");
   await expect(page.getByLabel("Region")).toHaveValue("kr");
 });
+
+test.describe("layout", () => {
+  for (const width of [390, 768, 1280]) {
+    test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ["/", "/about", "/na/Midnights%20TS-7777", "/na/nobody-NA1", "/xx/nowhere"]) {
+        await page.goto(path);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, path).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+
+  test("the skip link comes first and jumps to the content", async ({ page }) => {
+    await page.goto("/na/Midnights%20TS-7777");
+    // Wait for the profile to replace its loading screen, which has its own skip target.
+    await expect(page.getByText("Midnights TS #7777", { exact: true })).toBeVisible();
+    await expect(page.locator("main#main")).toHaveCount(1);
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to content" });
+    await expect(skip).toBeFocused();
+    await skip.press("Enter");
+    await expect(page.locator("main#main")).toBeFocused();
+  });
+
+  test("the splash is preloaded as the page's main image", async ({ page }) => {
+    await page.goto("/na/Midnights%20TS-7777");
+    await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(1);
+  });
+});

@@ -2,8 +2,9 @@
 
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BackgroundSummoner } from "@/components/ui/background-layer";
-import NavBarWSearch from "@/components/ui/nav-bar-with-search";
+import Button from "@/components/atoms/button";
+import Backdrop from "@/components/templates/backdrop";
+import TopBar from "@/components/templates/top-bar";
 
 /** Riot was busy or down, or something else broke. Not the same as "no such player". */
 const ProfileError = ({ reset }: { reset: () => void }) => {
@@ -16,22 +17,22 @@ const ProfileError = ({ reset }: { reset: () => void }) => {
     });
   };
   return (
-    <BackgroundSummoner imageSrc="/images/vex.jpg">
-      <div className="flex flex-col w-[67rem] h-screen m-auto">
-        <NavBarWSearch />
-        <div className="flex flex-col h-full place-content-center gap-6 px-6 font-bold text-gray-300">
-          <p className="text-4xl">We couldn&apos;t load this profile right now.</p>
-          <p className="text-2xl">Riot&apos;s servers may be busy. Wait a moment and try again.</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="self-start rounded-2xl bg-black/80 px-6 py-3 text-xl text-white hover:bg-black"
-          >
-            Try again
-          </button>
-        </div>
+    <Backdrop src="/images/vex.jpg" muted>
+      <div className="mx-auto flex min-h-screen max-w-[1160px] flex-col px-4 sm:px-6">
+        <TopBar search={{ keepFromPath: true }} className="pt-4" />
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col justify-center gap-4 py-12 outline-none">
+          <h1 className="m-0 font-display text-title font-expanded">We couldn&apos;t load this profile right now.</h1>
+          <p className="m-0 max-w-[60ch] text-body text-ink-muted">
+            Riot&apos;s servers may be busy. Wait a moment and try again.
+          </p>
+          <div>
+            <Button variant="champ" onClick={retry}>
+              Try again
+            </Button>
+          </div>
+        </main>
       </div>
-    </BackgroundSummoner>
+    </Backdrop>
   );
 };
 

@@ -1,7 +1,8 @@
 import SummonerCard from "@/components/summoner/summoner-card";
 import ProfileTint from "@/components/summoner/profile-tint";
-import NavBarWSearch from "@/components/ui/nav-bar-with-search";
-import { BackgroundSummoner } from "@/components/ui/background-layer";
+import Backdrop from "@/components/templates/backdrop";
+import ProfileLayout from "@/components/templates/profile-layout";
+import TopBar from "@/components/templates/top-bar";
 import Matches from "@/components/match/matches";
 import type { ChampionTint } from "@/lib/ddragon/tint";
 import type { MatchSummary } from "@/lib/riot/match-summary";
@@ -27,24 +28,21 @@ interface Props {
 const SummonerView = ({ profile, matches, version, splash, tint, now }: Props) => {
   return (
     <ProfileTint tint={tint}>
-      <BackgroundSummoner imageSrc={splash}>
-        <div className="w-[67rem] m-auto overflow-hidden">
-          <div className="fixed">
-            <NavBarWSearch />
-            <div className="pl-6">
-              <SummonerCard profile={profile} version={version} />
-            </div>
-          </div>
+      <Backdrop src={splash} tint={tint?.champ} fade>
+        <div className="mx-auto max-w-[1160px] px-4 pt-4 sm:px-6">
+          <TopBar search={{ keepFromPath: true }} patch={version} />
         </div>
-
-        <div className="flex justify-end w-[67.5rem] h-screen m-auto pt-32">
-          <div className="overflow-y-auto">
-            <div className="mr-5">
+        <ProfileLayout
+          className="pt-8 pb-12"
+          aside={<SummonerCard profile={profile} version={version} />}
+          main={
+            // The match cards keep their fixed width for now; on narrow screens they scroll inside here.
+            <div className="overflow-x-auto">
               <Matches matches={matches} version={version} now={now} />
             </div>
-          </div>
-        </div>
-      </BackgroundSummoner>
+          }
+        />
+      </Backdrop>
     </ProfileTint>
   );
 };
