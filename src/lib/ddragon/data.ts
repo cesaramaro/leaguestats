@@ -1,9 +1,10 @@
 import "server-only";
+import { testOrigin } from "@/lib/testOrigin";
 
 const DAY = 60 * 60 * 24;
 
 /** DDRAGON_ORIGIN replaces Data Dragon for server-side data; only the end-to-end tests set it. */
-const origin = () => process.env.DDRAGON_ORIGIN ?? "https://ddragon.leagueoflegends.com";
+const origin = () => testOrigin("DDRAGON_ORIGIN") ?? "https://ddragon.leagueoflegends.com";
 
 /** The current patch, e.g. "16.23.1". Patches ship every two weeks; checking daily is plenty. */
 export async function getVersion(): Promise<string> {

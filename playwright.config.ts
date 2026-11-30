@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const MOCK = "http://127.0.0.1:4010";
+const MOCK_PORT = process.env.MOCK_PORT ?? "4010";
+const MOCK = `http://127.0.0.1:${MOCK_PORT}`;
 
 /**
  * Smoke tests against a production build (run `npm run build` first). Riot's API and Data
@@ -22,7 +23,12 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
-    { command: "node e2e/mock-riot.mjs", url: `${MOCK}/api/versions.json`, reuseExistingServer: !process.env.CI },
+    {
+      command: "node e2e/mock-riot.mjs",
+      url: `${MOCK}/api/versions.json`,
+      reuseExistingServer: !process.env.CI,
+      env: { MOCK_PORT },
+    },
     {
       command: "npx next start -p 3100 -H 127.0.0.1",
       url: "http://127.0.0.1:3100",
