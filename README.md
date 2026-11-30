@@ -14,3 +14,11 @@
 
 ### Summoner page 2:
 ![MatchPage2](https://user-images.githubusercontent.com/36521013/162660959-0f311fbc-3903-4fdc-b8d7-128860846700.png)
+
+## Development
+
+Requires Node 26 (see `.nvmrc`).
+
+1. `nvm use` (or install Node 26 another way).
+2. `cp .env.example .env.local` and add your Riot API key.
+3. `npm install`, then `npm run dev`.
