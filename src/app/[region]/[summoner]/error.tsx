@@ -1,7 +1,7 @@
 "use client";
 
-import Loading from "@/components/ui/Loading";
+import SummonerNotFound from "./not-found";
 
 export default function ProfileError() {
-  return <Loading error />;
+  return <SummonerNotFound />;
 }
