@@ -46,3 +46,33 @@ describe("theme", () => {
     expect(css).not.toContain("fonts.googleapis.com");
   });
 });
+
+describe("signature utilities", () => {
+  it.each([
+    "chamfer",
+    "cut-xs",
+    "cut-sm",
+    "cut-md",
+    "cut-lg",
+    "glass",
+    "glass-plain",
+    "lit-edge",
+    "lit-edge-hover",
+    "text-hollow",
+    "hatch",
+    "mask-slice",
+    "mask-fade-r",
+    "scrollbar-none",
+    "vector-ns",
+  ])("defines %s", (name) => {
+    expect(css).toContain(`@utility ${name} {`);
+  });
+
+  it.each(["shimmer", "load", "rise", "fade", "spin-fast"])("defines animate-%s", (name) => {
+    expect(css).toMatch(new RegExp(`--animate-${name}: [\\w-]+ `));
+  });
+
+  it("turns motion off for people who ask for less", () => {
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^}]*animation-duration: 0\.01ms !important/);
+  });
+});
