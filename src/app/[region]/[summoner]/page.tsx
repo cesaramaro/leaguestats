@@ -38,11 +38,13 @@ export default async function SummonerPage({ params }: Props) {
   }
 
   // Art is decoration: if Data Dragon is down, the profile still renders with the pinned patch.
-  const [data, version] = await Promise.all([getProfile(region, riotId), getVersion().catch(() => FALLBACK_VERSION)]);
+  // The champion keys only need the patch, so they load while Riot answers.
+  const versionPromise = getVersion().catch(() => FALLBACK_VERSION);
+  const keysPromise = versionPromise.then((v) => getChampionKeys(v)).catch(() => new Map<number, string>());
+  const [data, version, keys] = await Promise.all([getProfile(region, riotId), versionPromise, keysPromise]);
   if (!data) {
     notFound();
   }
-  const keys = await getChampionKeys(version).catch(() => new Map<number, string>());
 
   // Only the champions this page draws: the main (for the splash) and the player's pick in each match.
   const ids = new Set(data.matches.map((m) => findParticipant(m, data.profile.account.puuid)?.championId));
