@@ -20,7 +20,7 @@ permissions:
 
 # Each check is its own job so they run in parallel, fail independently, and
 # can be required by name on `main` (lint, format, typecheck, knip, audit, test,
-# build, secrets, trivy, workflows). Third-party actions are pinned to a commit; Dependabot
+# build, e2e, secrets, trivy, workflows). Third-party actions are pinned to a commit; Dependabot
 # keeps the pins up to date.
 jobs:
   check:
@@ -90,6 +90,26 @@ jobs:
         env:
           # Pages that call Riot render on demand, so the build needs no real key.
           RIOT_API_KEY: ci-placeholder
+
+  # Smoke tests in a real browser against a production build, with Riot mocked (e2e/mock-riot.mjs).
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+        env:
+          RIOT_API_KEY: ci-placeholder
+      - run: npm run test:e2e
 
   # Secrets committed anywhere in the history being pushed (API keys, tokens, private keys).
   secrets:
