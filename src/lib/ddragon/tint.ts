@@ -27,6 +27,14 @@ const DOWNLOAD_TIMEOUT_MS = 3000;
 /** Splash art rarely changes, so a day between checks is plenty. */
 const REVALIDATE_SECONDS = 86_400;
 
+/** The tint for any splash image (JPEG, PNG or WebP bytes). */
+export async function tintFromImage(image: Buffer): Promise<ChampionTint> {
+  const pixels = await sharp(image).resize(SAMPLE_WIDTH, SAMPLE_HEIGHT, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  const sampled = dominantColor(pixels, 3);
+  const champ = champTint(sampled);
+  return { sampled, champ, accent: accentFor(champ) };
+}
+
 async function sampleSplash(championKey: string): Promise<ChampionTint | null> {
   const res = await fetch(`${origin()}/cdn/img/champion/splash/${encodeURIComponent(championKey)}_0.jpg`, {
     cache: "no-store", // the tint is cached below; the image itself isn't needed again
@@ -38,14 +46,7 @@ async function sampleSplash(championKey: string): Promise<ChampionTint | null> {
   if (!res.ok) {
     throw new Error(`Data Dragon splash for ${championKey}: ${res.status}`);
   }
-  const pixels = await sharp(Buffer.from(await res.arrayBuffer()))
-    .resize(SAMPLE_WIDTH, SAMPLE_HEIGHT, { fit: "fill" })
-    .removeAlpha()
-    .raw()
-    .toBuffer();
-  const sampled = dominantColor(pixels, 3);
-  const champ = champTint(sampled);
-  return { sampled, champ, accent: accentFor(champ) };
+  return tintFromImage(Buffer.from(await res.arrayBuffer()));
 }
 
 /**
