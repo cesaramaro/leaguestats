@@ -29,7 +29,7 @@ const LABEL = "font-sans text-overline uppercase text-ink-faint";
  */
 const StatStrip = ({ items, className }: { items: StatItem[]; className?: string }) => (
   <div className={cx("@container", className)}>
-    <dl className="glass-plain lit-edge m-0 grid grid-cols-2 rounded-lg shadow-card @xl:grid-cols-3 @3xl:grid-cols-5">
+    <dl className="glass-plain lit-edge relative m-0 grid grid-cols-2 rounded-lg shadow-card @xl:grid-cols-3 @3xl:grid-cols-5">
       {items.map((item, n) => (
         <div
           key={item.label}

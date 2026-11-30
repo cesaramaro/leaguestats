@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import Icon from "@/components/atoms/icon";
 import Spinner from "@/components/atoms/spinner";
 import { cx } from "@/lib/cx";
-import { readRecentSearches, saveRecentSearch, type RecentSearch } from "@/lib/recent-searches";
+import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
 import { parseRiotId, regionFromTag } from "@/lib/riot/riot-id";
 import { searchSummoner, type SearchState } from "@/lib/search-action";
@@ -56,7 +56,8 @@ interface SearchBarProps {
  * without it), and a search that can't go anywhere comes back with the input kept and the reason.
  * With JavaScript it also:
  *
- * - suggests recent searches while typing, in a combobox (arrow keys, Enter, Escape);
+ * - suggests recent profiles while typing, in a combobox (arrow keys, Enter, Escape); a profile is
+ *   remembered once it loads (RememberSearch), so a Riot ID that wasn't found is never suggested;
  * - reads the region from the tag (`#EUW` picks EUW) and says so;
  * - says which tag it will assume when there's no `#tag`;
  * - is one keystroke away (`/`).
@@ -86,6 +87,8 @@ const SearchBar = ({
   const [value, setValue] = useState(state.summoner);
   const [region, setRegion] = useState<Region>(isRegion(state.region) ? state.region : "na");
   const [note, setNote] = useState("");
+  // The region picked before a tag changed it, to go back to when the tag stops naming a region.
+  const [untagged, setUntagged] = useState<Region | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [recents, setRecents] = useState<RecentSearch[]>([]);
@@ -139,14 +142,23 @@ const SearchBar = ({
     setActive(-1);
     const tagged = regionFromTag(next);
     if (tagged && tagged !== region) {
+      setUntagged(untagged ?? region);
       setRegion(tagged);
       setNote(`Region set to ${tagged.toUpperCase()} from the tag.`);
     } else if (!tagged) {
+      // "#TR" picked TR, but "#TRASH" names no region: back to the one picked before.
+      if (untagged) {
+        setRegion(untagged);
+        setUntagged(null);
+      }
       setNote("");
     }
   };
 
   const choose = (search: RecentSearch) => {
+    if (pending) {
+      return; // the search already on its way would be sent twice
+    }
     flushSync(() => {
       setValue(search.riotId);
       setRegion(search.region);
@@ -177,13 +189,6 @@ const SearchBar = ({
     }
   };
 
-  const remember = () => {
-    const riotId = parseRiotId(value, region);
-    if (riotId) {
-      setRecents(saveRecentSearch({ riotId: `${riotId.gameName}#${riotId.tagLine}`, region }));
-    }
-  };
-
   const hint =
     note ||
     (missingTag
@@ -199,7 +204,6 @@ const SearchBar = ({
     <form
       ref={form}
       action={action}
-      onSubmit={remember}
       role="search"
       style={tintStyle(tint)}
       className={cx("@container flex w-full max-w-[600px] flex-col gap-2.5 font-sans", className)}
@@ -272,6 +276,7 @@ const SearchBar = ({
             onChange={(event) => {
               if (isRegion(event.target.value)) {
                 setRegion(event.target.value);
+                setUntagged(null);
                 setNote("");
               }
             }}
@@ -347,7 +352,9 @@ const SearchBar = ({
               onMouseDown={(event) => {
                 event.preventDefault();
                 setOpen(false);
-                form.current?.requestSubmit();
+                if (!pending) {
+                  form.current?.requestSubmit();
+                }
               }}
             >
               <Icon name="search" size={13} className="text-champ" />

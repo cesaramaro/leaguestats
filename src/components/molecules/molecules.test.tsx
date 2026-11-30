@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import Footer from "./footer";
@@ -190,6 +190,11 @@ describe("SplashPicker", () => {
     expect(screen.getByText("Morgana", { selector: "b" })).toBeInTheDocument();
   });
 
+  it("keeps a thumbnail in the tab order when the value is out of range", () => {
+    render(<SplashPicker items={items} value={9} />);
+    expect(screen.getByRole("radio", { name: "Vex" })).toHaveAttribute("tabindex", "0");
+  });
+
   it("follows a controlled value, and ignores other keys", async () => {
     render(<SplashPicker items={items} value={2} />);
     expect(screen.getByRole("radio", { name: "Vex" })).toBeChecked();
@@ -222,8 +227,11 @@ describe("HistoryFilters", () => {
     expect(screen.queryByRole("checkbox", { name: /Ahri/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("checkbox", { name: "Syndra" }));
     expect(champ.onChange).toHaveBeenCalledWith(["syndra"]);
+    expect(button).toHaveAttribute("aria-controls", screen.getByRole("group").id);
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("group")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+    expect(button).not.toHaveAttribute("aria-controls");
     expect(screen.getByText("Games 1–20 of 105")).toHaveAttribute("aria-live", "polite");
   });
 
@@ -237,6 +245,20 @@ describe("HistoryFilters", () => {
     await userEvent.click(screen.getByRole("button", { name: "Champion" }));
     expect(screen.getByRole("group")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "elsewhere" }));
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+  });
+
+  it("stays open when a click inside blurs with nowhere to go (Safari doesn't focus buttons)", async () => {
+    const champ = filter({ searchable: true });
+    render(<HistoryFilters filters={[champ]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Champion" }));
+    const find = screen.getByLabelText("Find a champion");
+    find.focus();
+    fireEvent.blur(find, { relatedTarget: null });
+    expect(screen.getByRole("group")).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByRole("checkbox", { name: /Ahri/ }));
+    expect(screen.getByRole("group")).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
     expect(screen.queryByRole("group")).not.toBeInTheDocument();
   });
 

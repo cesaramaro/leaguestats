@@ -37,7 +37,8 @@ const SplashPicker = ({
   className,
 }: SplashPickerProps) => {
   const [own, setOwn] = useState(0);
-  const current = value ?? own;
+  // An index outside the list would leave no thumbnail in the tab order, so it's clamped.
+  const current = Math.min(Math.max(value ?? own, 0), Math.max(items.length - 1, 0));
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = items[current];
 

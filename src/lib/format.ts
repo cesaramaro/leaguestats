@@ -1,6 +1,10 @@
-/** Numbers the way players read them: `950`, `14.8k`, `186k`. */
+/** Numbers the way players read them: `950`, `14.8k`, `186k`, `1.2M`. */
 export function compact(n: number): string {
-  if (n >= 100_000) {
+  // Each step starts where the one below would round up into the next ("100.0k", "1000k").
+  if (n >= 999_500) {
+    return `${(n / 1_000_000).toFixed(1)}M`;
+  }
+  if (n >= 99_950) {
     return `${Math.round(n / 1000)}k`;
   }
   if (n >= 1000) {
