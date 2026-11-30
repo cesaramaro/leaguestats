@@ -58,7 +58,7 @@ export function matchSummary(overrides: Partial<Match["info"]> = {}, id?: string
 }
 
 /** `participant()` as a match card gets it. */
-export function playerSummary(overrides: Partial<Participant> = {}): PlayerSummary {
+export function playerSummary(overrides: Partial<Omit<Participant, "puuid">> = {}): PlayerSummary {
   const { player } = matchSummary({ participants: [participant(overrides)] });
   if (!player) {
     throw new Error("the fixture player is missing from the match");

@@ -12,7 +12,7 @@ export interface PlayerSummary {
   assists: number;
   win: boolean;
   /** The six inventory slots, in order; 0 is an empty slot. The trinket isn't shown. */
-  items: number[];
+  items: [number, number, number, number, number, number];
   /** Summoner spell IDs (D, F). */
   spells: [number, number];
   /** Primary and secondary rune tree IDs; 0 when missing. */
