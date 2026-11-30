@@ -1,4 +1,4 @@
-import { getMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
+import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 import Card from '../common/card'
 import ItemSet from './ItemSet'
 import ChampionIcon from './ChampionIcon'
@@ -10,7 +10,7 @@ import LoadingMatch from './LoadingMatch'
 import Error from './Error'
 
 export default function Match({ user, matchID, color }) {
-    const { match, isLoading, isError } = getMatchDetails({ user, matchID })
+    const { match, isLoading, isError } = useMatchDetails({ user, matchID })
 
     if (isLoading) return <div><LoadingMatch /></div>
     if (isError || match === null || !match.info || !user) return <div><Error color={color}/></div>

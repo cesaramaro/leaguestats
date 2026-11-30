@@ -1,8 +1,9 @@
-import { getMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
+import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 import AccentBorder from '../common/BorderAccent'
 import { darken } from "../../lib/shiftColor"
 
 export default function ChampionIcon({user, matchID, color}) {
+    const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if (!user && !matchID && !color) {
         return(        
         <div name="left-side-icons" className="h-100 w-1/6 relative animate-pulse">
@@ -15,7 +16,6 @@ export default function ChampionIcon({user, matchID, color}) {
         </div>)
     }
 
-    const { match, isLoading, isError } = getMatchDetails({user, matchID})
 
     if (isLoading) return <div></div>
     if (isError || match === null) return <div>Something went wrong</div>

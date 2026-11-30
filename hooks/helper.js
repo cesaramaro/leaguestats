@@ -2,7 +2,7 @@ import useSWR from 'swr'
 
 const fetcher = (...args) => fetch(...args).then((res) => res.json())
 
-  export function getSummoner({region, user}) {
+  export function useSummoner({region, user}) {
     const { data, error } = useSWR(user ? `/api/${region}/${user}` : null, fetcher)
 
     if (error || data === null) return error;
@@ -13,8 +13,7 @@ const fetcher = (...args) => fetch(...args).then((res) => res.json())
     }
   }
 
-  export function getMatches({ user }) {
-    if (user === null || typeof user === 'undefined') return null;
+  export function useMatches({ user }) {
     const { data, error } = useSWR(user ? `/api/region/${user}?matches=10` : null, fetcher)
     
     return {
@@ -24,8 +23,8 @@ const fetcher = (...args) => fetch(...args).then((res) => res.json())
     }
   }
 
-  export function getMatchDetails({ user, matchID }) {
-    const { data, error } = useSWR(user ? `/api/region/${user}?match=${matchID}` : null, fetcher)
+  export function useMatchDetails({ user, matchID }) {
+    const { data, error } = useSWR(user && matchID ? `/api/region/${user}?match=${matchID}` : null, fetcher)
     
     return {
       match: data,

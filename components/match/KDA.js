@@ -1,6 +1,7 @@
-import { getMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
+import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 
 export default function KDA({user, matchID, color}) {
+    const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if (!user && !matchID && !color) {
         return(
             <div className="flex w-2/6 flex-col justify-center center">
@@ -10,7 +11,6 @@ export default function KDA({user, matchID, color}) {
         </div>
         )
     }
-    const { match, isLoading, isError } = getMatchDetails({user, matchID})
     if (isLoading) return <div></div>
     if (isError || match === null) return <div>No matches found :(</div>
 

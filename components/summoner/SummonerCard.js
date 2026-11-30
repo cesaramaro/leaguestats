@@ -1,4 +1,4 @@
-import { getSummoner } from '../../hooks/helper';
+import { useSummoner } from '../../hooks/helper';
 import { brighten } from '../../lib/shiftColor';
 import AccentBorder from '../common/BorderAccent';
 import Card from '../common/card';
@@ -7,7 +7,7 @@ import LoadingCard from './LoadingCard';
 import Loading from '../common/Loading';
 
 export default function SummonerCardTwo({ region, user, color }) {
-	const { summoner, isLoading, isError } = getSummoner({ region, user });
+	const { summoner, isLoading, isError } = useSummoner({ region, user });
 
 	if (summoner === null || isError) return <div>No summoner found :(</div>;
 	if (isLoading)
@@ -106,7 +106,7 @@ export default function SummonerCardTwo({ region, user, color }) {
 				{/* Rank Border, Icon, and Level */}
 				<div name='icon-lvl' className='flex relative w-xs justify-center'>
 					<div className='absolute z-10'>
-						<img className='justify-center object-cover mt-[-13.4rem] h-116' src={rankedIconBorder}></img>
+						<img className='justify-center object-cover mt-[-13.4rem] h-116' src={rankedIconBorder} alt=''></img>
 					</div>
 					<div className='relative'>
 						<AccentBorder name='player-icon' className='flex w-32' color={color} borderRadius='99999px' borderWidth='4px'>

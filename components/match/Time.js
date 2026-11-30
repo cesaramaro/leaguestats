@@ -1,8 +1,8 @@
 import ClockIcon from '../../public/icons/ClockIcon.svg'
-import { getMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
+import { useMatchDetails, findSummonerParticipantID } from '../../hooks/helper'
 
 export default function Time({user, matchID, color}) {
-    const { match, isLoading, isError } = getMatchDetails({user, matchID})
+    const { match, isLoading, isError } = useMatchDetails({user, matchID})
     if (isLoading) return <div></div>
     if (isError || match === null) return <div>Something went wrong</div>
 
