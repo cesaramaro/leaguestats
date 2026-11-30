@@ -1,5 +1,5 @@
-import Loading from '@/components/ui/Loading'
+import Loading from "@/components/ui/Loading";
 
 export default function SummonerNotFound() {
-  return <Loading error />
+  return <Loading error />;
 }
