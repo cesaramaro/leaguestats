@@ -1,10 +1,20 @@
 "use client";
 
+import { startTransition } from "react";
+import { useRouter } from "next/navigation";
 import { BackgroundSummoner } from "@/components/ui/BackgroundLayer";
 import NavBarWSearch from "@/components/ui/NavBarWSearch";
 
 /** Riot was busy or down, or something else broke. Not the same as "no such player". */
 export default function ProfileError({ reset }: { reset: () => void }) {
+  const router = useRouter();
+  // The error came from the server render, so fetch the page again before re-rendering it.
+  const retry = () => {
+    startTransition(() => {
+      router.refresh();
+      reset();
+    });
+  };
   return (
     <BackgroundSummoner imageSrc="/images/vex.jpg">
       <div className="flex flex-col w-1072 h-screen m-auto">
@@ -14,7 +24,7 @@ export default function ProfileError({ reset }: { reset: () => void }) {
           <p className="text-2xl">Riot&apos;s servers may be busy. Wait a moment and try again.</p>
           <button
             type="button"
-            onClick={reset}
+            onClick={retry}
             className="self-start rounded-2xl bg-black/80 px-6 py-3 text-xl text-white hover:bg-black"
           >
             Try again

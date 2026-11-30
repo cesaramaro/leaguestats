@@ -119,6 +119,29 @@ describe("getProfile", () => {
     await expect(getProfile("na", ID)).rejects.toThrow("Riot API 429");
   });
 
+  it("waits one second when Retry-After isn't a number of seconds", async () => {
+    vi.useFakeTimers();
+    let limited = true;
+    fetchMock.mockImplementation(
+      riot((u) => {
+        if (u.includes("/accounts/") && limited) {
+          limited = false;
+          return json({}, 429, { "Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT" });
+        }
+        return undefined;
+      }),
+    );
+    const pending = getProfile("na", ID);
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(pending).resolves.not.toBeNull();
+  });
+
+  it("leaves out a match that fails to load instead of failing the profile", async () => {
+    fetchMock.mockImplementation(riot((u) => (u.endsWith("/matches/NA1_3") ? json({}, 500) : undefined)));
+    const data = await getProfile("na", ID);
+    expect(data?.matches.map((m) => m.metadata.matchId)).toEqual(["NA1_1", "NA1_2", "NA1_4", "NA1_5"]);
+  });
+
   it("passes other Riot errors on", async () => {
     fetchMock.mockImplementation(riot((u) => (u.includes("/accounts/") ? json({}, 503) : undefined)));
     await expect(getProfile("na", ID)).rejects.toThrow("Riot API 503");
