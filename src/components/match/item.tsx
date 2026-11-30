@@ -1,16 +1,20 @@
-"use client";
-
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { useDDragonVersion } from "@/components/ui/ddragon-version";
-import { itemIcon } from "@/lib/ddragon/urls";
+import { FALLBACK_VERSION, itemIcon } from "@/lib/ddragon/urls";
 
 /** One item slot. Item 0 means an empty slot. */
-const Item = ({ item, color }: { item?: number; color?: CSSProperties }) => {
-  const version = useDDragonVersion();
+const Item = ({
+  item,
+  version = FALLBACK_VERSION,
+  style,
+}: {
+  item?: number;
+  version?: string;
+  style?: CSSProperties;
+}) => {
   return (
     <div className="flex flex-col items-center">
-      <span className="h-40 w-40 rounded-lg overflow-hidden flex" style={color}>
+      <span className="h-40 w-40 rounded-lg overflow-hidden flex" style={style}>
         {item ? <Image src={itemIcon(version, item)} alt="" width={40} height={40} /> : null}
       </span>
     </div>

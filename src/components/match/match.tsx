@@ -8,12 +8,12 @@ import Stats from "./stats";
 import Time from "./time";
 import Error from "./error";
 
-const Match = ({ match, color }: { match: MatchSummary; color?: string }) => {
+const Match = ({ match, version }: { match: MatchSummary; version?: string }) => {
   const { player } = match;
   if (!player) {
     return (
       <div>
-        <Error color={color} />
+        <Error />
       </div>
     );
   }
@@ -22,18 +22,17 @@ const Match = ({ match, color }: { match: MatchSummary; color?: string }) => {
   return (
     <Card
       className="flex h-150 w-700 center gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl"
-      color={color}
       outcome={outcome}
     >
       {/* Champion icon and level */}
-      <ChampionIcon player={player} color={color} />
+      <ChampionIcon player={player} version={version} />
 
       {/* Summoner spells and runes */}
       <Spells player={player} />
 
       <KDA player={player} gameMode={match.gameMode} />
 
-      <ItemSet player={player} color={color} />
+      <ItemSet player={player} version={version} />
 
       <Stats player={player} />
 

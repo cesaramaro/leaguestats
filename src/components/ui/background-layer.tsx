@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from "react";
-import { darken } from "@/lib/color";
 
 /** Shown until a page has its own art. */
 const DEFAULT_BACKDROP = "/images/morgana.jpg";
@@ -7,7 +6,6 @@ const DEFAULT_BACKDROP = "/images/morgana.jpg";
 interface BackgroundProps {
   children?: ReactNode;
   imageSrc?: string;
-  color?: string;
 }
 
 //! i could make this one function and give it default values which will be homepage values
@@ -54,11 +52,10 @@ export const BackgroundHome = ({ children, imageSrc = DEFAULT_BACKDROP }: Backgr
  *
  * @param children - html code between tags
  * @param imageSrc - string with image src as follows '/images/{image}'  
- * @param color - Dominant color fetched from background image for gradient layer
+ * The gradient is the page tint, darker (`--champ-dark`, set by ProfileTint); gray without one.
  */
-export const BackgroundSummoner = ({ children, imageSrc = DEFAULT_BACKDROP, color = "#808080" }: BackgroundProps) => {
-  // * gets darker color from helper function
-  const darker = darken(color, 10);
+export const BackgroundSummoner = ({ children, imageSrc = DEFAULT_BACKDROP }: BackgroundProps) => {
+  const darker = "var(--champ-dark, #666666)";
 
   // * creates styles for background and for gradient layer
   const style = {
@@ -70,7 +67,8 @@ export const BackgroundSummoner = ({ children, imageSrc = DEFAULT_BACKDROP, colo
       backgroundPosition: "center",
     },
     gradient: {
-      background: "linear-gradient(0deg, " + darker + " 30%," + darker + "e6 60%," + darker + "66 100%)",
+      // 90% and 40% opaque: the hex alphas e6 and 66 this used before the tint became a CSS variable.
+      background: `linear-gradient(0deg, ${darker} 30%, color-mix(in srgb, ${darker} 90%, transparent) 60%, color-mix(in srgb, ${darker} 40%, transparent) 100%)`,
       overflowX: "hidden",
       // background: 'linear-gradient(0deg, ' + darker + 'FF, ' + darker + 'CC, ' + darker + '99, ' + darker + '66, ' + darker + '33, ' + darker + '00)',
       // ^ theres 3 sections to the gradient so its not so sharp hex colors have added alpha channels

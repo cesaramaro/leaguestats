@@ -1,9 +1,6 @@
-"use client";
-
 import Image from "next/image";
 import AccentBorder from "@/components/ui/accent-border";
-import { useDDragonVersion } from "@/components/ui/ddragon-version";
-import { profileIcon } from "@/lib/ddragon/urls";
+import { FALLBACK_VERSION, profileIcon } from "@/lib/ddragon/urls";
 import Card from "@/components/ui/card";
 import { fitGameId } from "@/lib/fit-game-id";
 import type { SummonerProfile } from "@/lib/riot/types";
@@ -21,8 +18,7 @@ const EMBLEMS = new Set([
   "challenger",
 ]);
 
-const SummonerCard = ({ profile, color }: { profile: SummonerProfile; color?: string }) => {
-  const version = useDDragonVersion();
+const SummonerCard = ({ profile, version = FALLBACK_VERSION }: { profile: SummonerProfile; version?: string }) => {
   const summonerInfo = profile.summoner;
   const rankedInfo = profile.ranked[0];
   const name = `${profile.account.gameName} #${profile.account.tagLine}`;
@@ -59,23 +55,16 @@ const SummonerCard = ({ profile, color }: { profile: SummonerProfile; color?: st
     return (
       <div className="font-semibold">
         {/* Username, Rank and Division, LP, Ranked Border, User Icon, User Level, Win rate */}
-        <Card className="flex flex-col justify-between center p-12 w-300 shadow-lg gap-4" color={color}>
+        <Card className="flex flex-col justify-between center p-12 w-300 shadow-lg gap-4">
           {/* Rank Border, Icon, and Level */}
           <div data-name="icon-lvl" className="flex relative h-fill justify-center">
             <div className="relative">
-              <AccentBorder
-                name="player-icon"
-                className="flex w-150 h-150"
-                color={color}
-                borderRadius="99999px"
-                borderWidth="4px"
-              >
+              <AccentBorder name="player-icon" className="flex w-150 h-150" borderRadius="99999px" borderWidth="4px">
                 <Image className="object-cover rounded-full" src={icon} alt="" width={150} height={150} />
               </AccentBorder>
               <AccentBorder
                 name="player-level"
                 className="absolute h-45 w-45 left-0 bottom-0 z-10"
-                color={color}
                 borderRadius="99999px"
                 borderWidth="4px"
               >
@@ -105,7 +94,7 @@ const SummonerCard = ({ profile, color }: { profile: SummonerProfile; color?: st
   return (
     <div className="font-semibold">
       {/* Username, Rank and Division, LP, Ranked Border, User Icon, User Level, Win rate */}
-      <Card className="flex flex-col justify-between center p-12 w-300 shadow-lg gap-4" color={color}>
+      <Card className="flex flex-col justify-between center p-12 w-300 shadow-lg gap-4">
         {/* User and rank */}
         <span
           className="flex w-full place-content-center whitespace-nowrap font-bold"
@@ -128,19 +117,12 @@ const SummonerCard = ({ profile, color }: { profile: SummonerProfile; color?: st
         {/* Rank Border, Icon, and Level */}
         <div data-name="icon-lvl" className="flex relative w-xs justify-center">
           <div className="relative">
-            <AccentBorder
-              name="player-icon"
-              className="flex w-32"
-              color={color}
-              borderRadius="99999px"
-              borderWidth="4px"
-            >
+            <AccentBorder name="player-icon" className="flex w-32" borderRadius="99999px" borderWidth="4px">
               <Image className="object-cover rounded-full" src={icon} alt="" width={128} height={128} />
             </AccentBorder>
             <AccentBorder
               name="player-level"
               className="absolute h-40 w-40 left-[35%] -bottom-6 z-10"
-              color={color}
               borderRadius="99999px"
               borderWidth="4px"
             >

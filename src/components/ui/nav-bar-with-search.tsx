@@ -13,9 +13,9 @@ import Link from "next/link";
  * Should Follow .card color can change
  *=============================================**/
 
-const IconNavBar = (props: { color?: string }) => {
+const IconNavBar = () => {
   return (
-    <Card className="flex font-Inter font-black text-2xl h-80 justify-between" color={props.color}>
+    <Card className="flex font-Inter font-black text-2xl h-80 justify-between">
       <p className="text-white text-center"> nt. </p>
       <Link href="/" className=" text-white">
         <HomeIcon height="2rem" />
@@ -30,14 +30,14 @@ const IconNavBar = (props: { color?: string }) => {
   );
 };
 
-const NavBarWSearch = (props: { color?: string }) => {
+const NavBarWSearch = () => {
   return (
     <nav className="flex place-content-center py-6 gap-6 w-1072 z-10">
       <div className="w-300">
-        <IconNavBar color={props.color} />
+        <IconNavBar />
       </div>
       <div className="w-700">
-        <SearchBar color={props.color} />
+        <SearchBar />
       </div>
     </nav>
   );
