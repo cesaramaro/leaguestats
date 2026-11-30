@@ -39,7 +39,6 @@ describe("pages", () => {
     render(await Home());
     const recent = screen.getByRole("navigation", { name: "Recent searches" });
     expect(within(recent).getByRole("link", { name: /Caps/ })).toHaveAttribute("href", "/euw/Caps-EUW");
-    localStorage.clear();
   });
 
   it("about renders", () => {

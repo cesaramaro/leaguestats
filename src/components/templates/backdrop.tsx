@@ -46,6 +46,8 @@ const Backdrop = ({
         )}
       >
         <Image
+          // A new splash is a new image, so it fades in instead of replacing the old one in place.
+          key={src}
           src={src}
           alt=""
           fill

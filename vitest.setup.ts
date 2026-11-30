@@ -5,6 +5,10 @@ import { afterEach, vi } from "vitest";
 
 afterEach(() => {
   cleanup();
+  // Recent searches live in localStorage: one test's must never leak into the next.
+  if (typeof window !== "undefined") {
+    localStorage.clear();
+  }
 });
 
 // The Riot client is server-only; in tests it runs with fetch mocked.

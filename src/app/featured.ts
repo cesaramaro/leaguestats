@@ -31,7 +31,11 @@ export function getFeatured(): Promise<Featured[]> {
     SPLASHES.map(async (splash) => {
       const tint = await readFile(join(process.cwd(), "public", splash.src))
         .then(tintFromImage)
-        .catch(() => null);
+        .catch((error: unknown) => {
+          // The page still builds (with the default violet), so say why the tint is missing.
+          console.warn(`Couldn't sample the tint of ${splash.src}:`, error);
+          return null;
+        });
       return tint ? { ...splash, tint: tint.champ } : splash;
     }),
   );

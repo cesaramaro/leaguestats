@@ -25,6 +25,8 @@ test("home is a launcher: picking a splash swaps the art and re-tints the page",
 test("home offers the profiles you looked at as Recent chips", async ({ page }) => {
   await page.goto("/na/Midnights%20TS-7777");
   await expect(page.getByRole("heading", { level: 1, name: "Midnights TS #7777" })).toBeVisible();
+  // The profile is remembered once the page runs, which can be after the heading shows.
+  await page.waitForFunction(() => localStorage.getItem("nt-recent-searches"));
   await page.goto("/");
   const recent = page.getByRole("navigation", { name: "Recent searches" });
   await recent.getByRole("link", { name: /Midnights TS/ }).click();
