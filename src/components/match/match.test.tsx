@@ -1,0 +1,172 @@
+import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { match, participant } from "@/test/fixtures";
+import ChampionIcon from "./ChampionIcon";
+import Error from "./Error";
+import Item from "./Item";
+import ItemSet from "./ItemSet";
+import KDA from "./KDA";
+import LoadingMatch from "./LoadingMatch";
+import Match from "./Match";
+import Matches from "./Matches";
+import Spells from "./Spells";
+import Stats from "./Stats";
+import Time from "./Time";
+
+describe("KDA", () => {
+  it("shows the line and (kills + assists) / deaths", () => {
+    render(<KDA player={participant()} gameMode="CLASSIC" />);
+    expect(screen.getByText("12/3/9")).toBeInTheDocument();
+    expect(screen.getByText("7.0 KDA")).toBeInTheDocument();
+    expect(screen.getByText("CLASSIC")).toBeInTheDocument();
+  });
+
+  it("calls a deathless game Perfect", () => {
+    render(<KDA player={participant({ deaths: 0 })} />);
+    expect(screen.getByText("Perfect KDA")).toBeInTheDocument();
+  });
+});
+
+describe("Time", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const ended = Date.UTC(2026, 10, 30, 10, 0, 0);
+  const at = (msAfter: number) => {
+    vi.setSystemTime(ended + msAfter);
+    return render(<Time match={match({ gameEndTimestamp: ended })} />);
+  };
+
+  it("formats the game length as minutes and seconds", () => {
+    at(5 * 60_000);
+    expect(screen.getByText("31m 04s")).toBeInTheDocument();
+    expect(screen.getByText("5 mins ago")).toBeInTheDocument();
+  });
+
+  it("rounds to hours and days", () => {
+    at(45 * 60_000 + 60 * 60_000).unmount();
+    expect(screen.queryByText("2 hours ago")).not.toBeInTheDocument();
+    at(60 * 60_000 + 10 * 60_000);
+    expect(screen.getByText("1 hour ago")).toBeInTheDocument();
+  });
+
+  it("says days after 24 hours", () => {
+    at(26 * 3_600_000).unmount();
+    at(50 * 3_600_000);
+    expect(screen.getByText("2 days ago")).toBeInTheDocument();
+  });
+
+  it("rounds 1h40 up to 2 hours", () => {
+    at(100 * 60_000);
+    expect(screen.getByText("2 hours ago")).toBeInTheDocument();
+  });
+
+  it("renders an empty cell while loading", () => {
+    const { container } = render(<Time />);
+    expect(container.firstElementChild).toBeEmptyDOMElement();
+  });
+});
+
+describe("Stats", () => {
+  it("abbreviates big numbers", () => {
+    render(<Stats player={participant({ goldEarned: 14_820, totalDamageDealt: 186_400 })} />);
+    expect(screen.getByText(/212 CS/)).toBeInTheDocument();
+    expect(screen.getByText(/14\.8k gold/)).toBeInTheDocument();
+    expect(screen.getByText(/186k dmg/)).toBeInTheDocument();
+  });
+
+  it("keeps small numbers as they are", () => {
+    render(<Stats player={participant({ goldEarned: 950, totalDamageDealt: 600 })} />);
+    expect(screen.getByText(/950 gold/)).toBeInTheDocument();
+  });
+});
+
+describe("Spells", () => {
+  it("shows both summoner spells and both rune trees", () => {
+    const { container } = render(<Spells player={participant()} />);
+    const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
+    expect(srcs).toEqual([
+      "/images/spell/summoner4.png",
+      "/images/spell/summoner14.png",
+      expect.stringContaining("7200_domination"),
+      expect.stringContaining("7202_sorcery"),
+    ]);
+  });
+
+  it.each([
+    [8000, "7201_precision"],
+    [8300, "7203_whimsy"],
+    [8400, "7204_resolve"],
+  ])("maps rune tree %i to %s", (style, image) => {
+    const p = participant({ perks: { styles: [{ style, selections: [] }] } });
+    const { container } = render(<Spells player={p} />);
+    expect(container.querySelectorAll("img")[2]?.getAttribute("src")).toContain(image);
+  });
+});
+
+describe("items", () => {
+  it("renders an icon per item and an empty slot for none", () => {
+    const { container } = render(<ItemSet player={participant()} color="#c4304a" />);
+    const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
+    expect(srcs).toHaveLength(5);
+    expect(srcs[0]).toBe("https://ddragon.leagueoflegends.com/cdn/12.6.1/img/item/3165.png");
+  });
+
+  it("treats item 0 as an empty slot", () => {
+    const { container } = render(<Item item={0} />);
+    expect(container.querySelector("img")).toBeNull();
+  });
+});
+
+describe("ChampionIcon", () => {
+  it("shows the champion level", () => {
+    render(<ChampionIcon player={participant()} color="#c4304a" />);
+    expect(screen.getByText("18")).toBeInTheDocument();
+  });
+});
+
+describe("Match", () => {
+  it("renders the searched player's game", () => {
+    render(<Match match={match()} user="Midnights TS" color="#c4304a" />);
+    expect(screen.getByText("12/3/9")).toBeInTheDocument();
+  });
+
+  it("shows the error card when the player isn't in the match", () => {
+    render(<Match match={match()} user="nobody" />);
+    expect(screen.getByText(/Something went wrong/)).toBeInTheDocument();
+  });
+
+  it("marks a loss", () => {
+    const lost = match({ participants: [participant({ win: false })] });
+    const { container } = render(<Match match={lost} user="Midnights TS" />);
+    expect(container.innerHTML).toMatch(/#ea4c4c66|rgba\(234, 76, 76/);
+  });
+});
+
+describe("Matches", () => {
+  it("lists every match", () => {
+    render(<Matches matches={[match({}, "A"), match({}, "B")]} user="Midnights TS" />);
+    expect(screen.getAllByText("12/3/9")).toHaveLength(2);
+  });
+
+  it("shows the error card with no matches", () => {
+    render(<Matches matches={[]} user="Midnights TS" />);
+    expect(screen.getByText(/Something went wrong/)).toBeInTheDocument();
+  });
+});
+
+describe("skeletons", () => {
+  it("renders a loading match without data", () => {
+    const { container } = render(<LoadingMatch />);
+    expect(container.querySelector(".animate-pulse")).toBeInTheDocument();
+  });
+
+  it("renders the error card", () => {
+    render(<Error />);
+    expect(screen.getByText(/Try refreshing/)).toBeInTheDocument();
+  });
+});
