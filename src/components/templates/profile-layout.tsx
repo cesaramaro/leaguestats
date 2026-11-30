@@ -13,7 +13,9 @@ interface ProfileLayoutProps {
 
 /**
  * A profile's body inside the page shell. Phones: one column, main first. Tablets (`md`): the side
- * cards two-up above the main column. Desktop (`lg`): a 320px aside next to the main column.
+ * cards two-up above the main column. Desktop (`lg`): a 320px aside next to the main column. The
+ * aside comes first in the source, as it shows from `md` up, so the tab order follows what's seen;
+ * only phones reorder, to put the games first.
  */
 const ProfileLayout = ({ aside, main, mainId = "main", className }: ProfileLayoutProps) => (
   <div
@@ -22,10 +24,12 @@ const ProfileLayout = ({ aside, main, mainId = "main", className }: ProfileLayou
       className,
     )}
   >
-    <main id={mainId} tabIndex={-1} className="order-1 flex min-w-0 flex-col gap-3 outline-none md:order-2">
+    <aside className="order-2 grid min-w-0 content-start gap-5 md:order-none md:grid-cols-2 lg:grid-cols-1">
+      {aside}
+    </aside>
+    <main id={mainId} tabIndex={-1} className="order-1 flex min-w-0 flex-col gap-3 outline-none md:order-none">
       {main}
     </main>
-    <aside className="order-2 grid min-w-0 content-start gap-5 md:order-1 md:grid-cols-2 lg:grid-cols-1">{aside}</aside>
   </div>
 );
 

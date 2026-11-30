@@ -66,7 +66,8 @@ const Backdrop = ({
       )}
     />
     {credit ? (
-      <p className="absolute right-5 bottom-5 z-10 m-0 hidden font-mono text-data-sm text-ink-faint sm:block">
+      // From xl only: narrower, the centered footer's legal text runs under the corner.
+      <p className="absolute right-5 bottom-5 z-10 m-0 hidden font-mono text-data-sm text-ink-faint xl:block">
         {credit}
       </p>
     ) : null}

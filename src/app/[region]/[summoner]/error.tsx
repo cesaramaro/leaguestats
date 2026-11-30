@@ -3,6 +3,7 @@
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/atoms/button";
+import Footer from "@/components/molecules/footer";
 import Backdrop from "@/components/templates/backdrop";
 import TopBar from "@/components/templates/top-bar";
 
@@ -19,7 +20,7 @@ const ProfileError = ({ reset }: { reset: () => void }) => {
   return (
     <Backdrop src="/images/vex.jpg" muted>
       <div className="mx-auto flex min-h-screen max-w-[1160px] flex-col px-4 sm:px-6">
-        <TopBar search={{ keepFromPath: true }} className="pt-4" />
+        <TopBar search={{ keepFromPath: true }} />
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col justify-center gap-4 py-12 outline-none">
           <h1 className="m-0 font-display text-title font-expanded">We couldn&apos;t load this profile right now.</h1>
           <p className="m-0 max-w-[60ch] text-body text-ink-muted">
@@ -31,6 +32,7 @@ const ProfileError = ({ reset }: { reset: () => void }) => {
             </Button>
           </div>
         </main>
+        <Footer className="pb-6" />
       </div>
     </Backdrop>
   );

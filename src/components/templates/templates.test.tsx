@@ -41,12 +41,14 @@ describe("Backdrop", () => {
 });
 
 describe("ProfileLayout", () => {
-  it("puts the main column first, as the skip link's target", () => {
+  it("puts the aside first in the source, and the main column first on phones only", () => {
     render(<ProfileLayout aside={<p>rank</p>} main={<p>matches</p>} mainId="content" />);
     const main = screen.getByRole("main");
+    const aside = screen.getByRole("complementary");
     expect(main).toHaveAttribute("id", "content");
-    expect(main).toHaveClass("order-1", "md:order-2");
-    expect(screen.getByRole("complementary")).toHaveClass("order-2", "md:order-1");
+    expect(aside.nextElementSibling).toBe(main);
+    expect(main).toHaveClass("order-1", "md:order-none");
+    expect(aside).toHaveClass("order-2", "md:order-none");
     expect(main.parentElement).toHaveClass("max-w-[1160px]", "px-4", "sm:px-6", "lg:grid-cols-[320px_minmax(0,1fr)]");
   });
 });
@@ -80,6 +82,7 @@ describe("TopBar", () => {
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("admin")).toBeInTheDocument();
     expect(screen.getByRole("banner")).toHaveClass("bg-ground/90", "rounded-t-none");
+    expect(screen.getByRole("banner")).not.toHaveClass("bg-transparent");
   });
 
   it("pins flat once the page scrolls", () => {

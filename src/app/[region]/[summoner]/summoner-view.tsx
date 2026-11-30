@@ -3,6 +3,7 @@ import ProfileTint from "@/components/summoner/profile-tint";
 import Backdrop from "@/components/templates/backdrop";
 import ProfileLayout from "@/components/templates/profile-layout";
 import TopBar from "@/components/templates/top-bar";
+import Footer from "@/components/molecules/footer";
 import Matches from "@/components/match/matches";
 import type { ChampionTint } from "@/lib/ddragon/tint";
 import type { MatchSummary } from "@/lib/riot/match-summary";
@@ -29,9 +30,7 @@ const SummonerView = ({ profile, matches, version, splash, tint, now }: Props) =
   return (
     <ProfileTint tint={tint}>
       <Backdrop src={splash} tint={tint?.champ} fade>
-        <div className="mx-auto max-w-[1160px] px-4 pt-4 sm:px-6">
-          <TopBar search={{ keepFromPath: true }} patch={version} />
-        </div>
+        <TopBar search={{ keepFromPath: true }} patch={version} className="mx-auto max-w-[1160px] px-4 sm:px-6" />
         <ProfileLayout
           className="pt-8 pb-12"
           aside={<SummonerCard profile={profile} version={version} />}
@@ -42,6 +41,7 @@ const SummonerView = ({ profile, matches, version, splash, tint, now }: Props) =
             </div>
           }
         />
+        <Footer patch={version} className="px-4 pb-6 sm:px-6" />
       </Backdrop>
     </ProfileTint>
   );

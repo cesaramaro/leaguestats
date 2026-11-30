@@ -38,9 +38,11 @@ interface TopBarProps {
 
 /**
  * The bar on every page: the brand (the way home), search in the middle, and About, GitHub and the
- * patch on the right. It sticks to the top and pins flat once the page scrolls. In a narrow
- * container it keeps the crest and a full-width search, and About and GitHub move to the Footer.
- * A skip link comes first in the tab order.
+ * patch on the right. It sticks to the top and pins flat once the page scrolls: its 16px top margin
+ * scrolls away first, so the pinned bar meets the top edge. It sticks within its parent, so render
+ * it straight inside the page's container, not in a wrapper of its own. In a narrow container it
+ * keeps the crest and a full-width search, and About and GitHub move to the Footer (every page with
+ * a search has one). A skip link comes first in the tab order.
  */
 const TopBar = ({
   search = true,
@@ -54,7 +56,7 @@ const TopBar = ({
   tint,
   className,
 }: TopBarProps) => (
-  <PinOnScroll className={cx("group @container sticky top-0 z-20", className)}>
+  <PinOnScroll className={cx("group @container sticky -top-4 z-20 pt-4", className)}>
     <div style={tintStyle(tint)}>
       <a
         href={`#${skipTo}`}
@@ -68,9 +70,9 @@ const TopBar = ({
           search
             ? "grid-cols-[auto_minmax(0,1fr)] @3xl:grid-cols-[auto_minmax(0,1fr)_auto]"
             : "grid-cols-[auto_1fr_auto]",
-          transparent
-            ? "bg-transparent"
-            : "glass-plain pr-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--glass-edge),var(--shadow-card)] @3xl:pr-3 @3xl:pl-5",
+          // Transparent sets no background, so the pinned one below is the only one.
+          !transparent &&
+            "glass-plain pr-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--glass-edge),var(--shadow-card)] @3xl:pr-3 @3xl:pl-5",
           scrolled
             ? PINNED
             : "group-data-scrolled:rounded-t-none group-data-scrolled:bg-ground/90 group-data-scrolled:shadow-[inset_0_-1px_0_var(--line),var(--shadow-card-hover)]",

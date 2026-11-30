@@ -121,6 +121,26 @@ test.describe("layout", () => {
     await expect(page.locator("main#main")).toBeFocused();
   });
 
+  test("the top bar stays pinned to the top while a profile scrolls", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.goto("/na/Midnights%20TS-7777");
+    await expect(page.getByText("Midnights TS #7777", { exact: true })).toBeVisible();
+    await page.mouse.wheel(0, 2000);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    const bar = await page.getByRole("banner").boundingBox();
+    expect(bar?.y).toBeLessThanOrEqual(1);
+  });
+
+  test("About and GitHub stay reachable on phones, in the footer", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    for (const path of ["/na/Midnights%20TS-7777", "/na/nobody-NA1", "/xx/nowhere"]) {
+      await page.goto(path);
+      const footer = page.getByRole("contentinfo");
+      await expect(footer.getByRole("link", { name: "About" }), path).toBeAttached();
+      await expect(footer.getByRole("link", { name: "GitHub" }), path).toBeAttached();
+    }
+  });
+
   test("the splash is preloaded as the page's main image", async ({ page }) => {
     await page.goto("/na/Midnights%20TS-7777");
     await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(1);

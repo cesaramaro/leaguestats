@@ -1,4 +1,5 @@
 import Button from "@/components/atoms/button";
+import Footer from "@/components/molecules/footer";
 import Backdrop from "@/components/templates/backdrop";
 import TopBar from "@/components/templates/top-bar";
 
@@ -6,7 +7,7 @@ const NotFound = () => {
   return (
     <Backdrop src="/images/morgana.jpg" muted>
       <div className="mx-auto flex min-h-screen max-w-[1160px] flex-col px-4 sm:px-6">
-        <TopBar className="pt-4" />
+        <TopBar />
         <main
           id="main"
           tabIndex={-1}
@@ -18,6 +19,7 @@ const NotFound = () => {
             Back home
           </Button>
         </main>
+        <Footer className="pb-6" />
       </div>
     </Backdrop>
   );
