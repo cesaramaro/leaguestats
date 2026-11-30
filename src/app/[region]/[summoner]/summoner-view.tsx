@@ -3,6 +3,7 @@ import ProfileTint from "@/components/summoner/profile-tint";
 import NavBarWSearch from "@/components/ui/nav-bar-with-search";
 import { BackgroundSummoner } from "@/components/ui/background-layer";
 import Matches from "@/components/match/matches";
+import type { ChampionTint } from "@/lib/ddragon/tint";
 import type { MatchSummary } from "@/lib/riot/match-summary";
 import type { SummonerProfile } from "@/lib/riot/types";
 
@@ -14,15 +15,16 @@ interface Props {
   version: string;
   /** Splash art of the player's most-played champion. */
   splash: string;
+  /** That champion's tint, or null when there's no main (or its art didn't load). */
+  tint: ChampionTint | null;
 }
 
 /**
- * The profile page's markup, rendered on the server. Only the tint (read from the splash art's
- * pixels) and the search bar run in the browser.
+ * The profile page's markup, rendered on the server. Only the search bar runs in the browser.
  */
-const SummonerView = ({ profile, matches, version, splash }: Props) => {
+const SummonerView = ({ profile, matches, version, splash, tint }: Props) => {
   return (
-    <ProfileTint splash={splash}>
+    <ProfileTint tint={tint}>
       <BackgroundSummoner imageSrc={splash}>
         <div className="w-[67rem] m-auto overflow-hidden">
           <div className="fixed">

@@ -1,6 +1,7 @@
 // A stand-in for Riot's API and Data Dragon's data files, for the end-to-end tests.
 // The app reaches it through RIOT_API_ORIGIN and DDRAGON_ORIGIN (see playwright.config.ts).
 // Responses are shaped like Riot's, trimmed to the fields the app reads.
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import process from "node:process";
 
@@ -71,8 +72,17 @@ const routes = [
   [/^\/americas\/lol\/match\/v5\/matches\/(NA1_\d)$/, ([, id]) => match(id, id === "NA1_1" ? 30 : 300)],
 ];
 
+// Splash art, which the server reads to tint the page: Ahri's is in public/, any other is missing.
+const AHRI_SPLASH = readFileSync(new URL("../public/images/ahri.jpg", import.meta.url));
+
 const server = createServer((req, res) => {
   const path = new URL(req.url ?? "/", "http://localhost").pathname;
+  if (path.startsWith("/cdn/img/champion/splash/")) {
+    const found = path === "/cdn/img/champion/splash/Ahri_0.jpg";
+    res.writeHead(found ? 200 : 404, { "Content-Type": found ? "image/jpeg" : "text/plain" });
+    res.end(found ? AHRI_SPLASH : "Not found");
+    return;
+  }
   for (const [pattern, handler] of routes) {
     const m = pattern.exec(path);
     if (m) {

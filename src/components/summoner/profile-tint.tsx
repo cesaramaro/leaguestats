@@ -1,23 +1,28 @@
-"use client";
-
 import type { CSSProperties, ReactNode } from "react";
-import { useDominantColor } from "@/components/ui/dominant-color";
+import type { ChampionTint } from "@/lib/ddragon/tint";
 import { brighten, darken, shiftColor } from "@/lib/color";
 
+interface Props {
+  /** The main champion's tint, computed on the server; null when no champion is known. */
+  tint: ChampionTint | null;
+  children: ReactNode;
+}
+
 /**
- * Tints the profile with the splash art's dominant color. Reading the image's pixels needs a canvas,
- * so this is the only client part of the profile: it sets the colors as CSS variables on a
- * `display: contents` wrapper, and the server-rendered cards and backgrounds below read them.
+ * Tints the profile with the player's main champion. The colors arrive with the page as CSS
+ * variables on a `display: contents` wrapper, so there's no flash and no leftover tint from the
+ * previous profile.
  *
- * - `--tint`: the tint; cards are this at 80%.
- * - `--tint-dark`: backgrounds behind items and the page gradient.
- * - `--tint-accent`, `--tint-accent-bg`, `--tint-text`: accent borders (icons, levels).
+ * - `--champ` and `--champ-accent`: the design tokens. Without a champion they're left alone, so the
+ *   default violet shows.
+ * - `--tint`, `--tint-dark`, `--tint-accent`, `--tint-accent-bg`, `--tint-text`: the current cards,
+ *   backgrounds and accent borders, derived from the splash color as before.
  */
-const ProfileTint = ({ splash, children }: { splash: string; children: ReactNode }) => {
-  const { data } = useDominantColor(splash);
-  const color = shiftColor(data);
+const ProfileTint = ({ tint, children }: Props) => {
+  const color = shiftColor(tint?.sampled);
   const accent = brighten(color, 10);
   const style = {
+    ...(tint ? { "--champ": tint.champ, "--champ-accent": tint.accent } : {}),
     "--tint": color,
     "--tint-dark": darken(color, 10),
     "--tint-accent": accent,
