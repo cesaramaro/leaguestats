@@ -10,7 +10,8 @@ import About from "./about/page";
 import NotFound from "./not-found";
 import Home from "./page";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
 vi.mock("@/components/ui/DominantColor", () => ({ useDominantColor: () => ({ data: "#c4304a", loading: false }) }));
 
 describe("pages", () => {
@@ -55,6 +56,7 @@ describe("profile route", () => {
     render(<ProfileError reset={reset} />);
     expect(screen.getByText(/couldn't load this profile/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refresh).toHaveBeenCalledOnce();
     expect(reset).toHaveBeenCalledOnce();
   });
 });

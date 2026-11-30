@@ -23,7 +23,7 @@ export default async function SummonerPage({ params }: Props) {
   if (!isRegion(region)) {
     notFound();
   }
-  const riotId = parseRiotId(decodeURIComponent(summoner), region);
+  const riotId = parseRiotId(decodeURIComponent(summoner), region, "url");
   if (!riotId) {
     notFound();
   }

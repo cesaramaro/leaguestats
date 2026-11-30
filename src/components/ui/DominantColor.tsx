@@ -10,10 +10,11 @@ interface DominantColorState {
 
 /**
  * Average colour of an image, as hex. Replaces color-thief-react (unmaintained since 2022).
- *  * The image host must send CORS headers (Data Dragon does).
+ * The image must be same-origin or served with CORS headers (Data Dragon sends them).
  */
 export function useDominantColor(src?: string): DominantColorState {
-  const [state, setState] = useState<DominantColorState>({ data: undefined, loading: Boolean(src), error: undefined });
+  // Results are tagged with the image they came from, so a new `src` never shows the old colour.
+  const [state, setState] = useState<DominantColorState & { src?: string }>({ loading: false });
 
   useEffect(() => {
     if (!src) {
@@ -57,17 +58,17 @@ export function useDominantColor(src?: string): DominantColorState {
             )
             .join("");
         if (!cancelled) {
-          setState({ data: hex, loading: false, error: undefined });
+          setState({ src, data: hex, loading: false, error: undefined });
         }
       } catch (error) {
         if (!cancelled) {
-          setState({ data: undefined, loading: false, error });
+          setState({ src, data: undefined, loading: false, error });
         }
       }
     };
     img.onerror = (error) => {
       if (!cancelled) {
-        setState({ data: undefined, loading: false, error });
+        setState({ src, data: undefined, loading: false, error });
       }
     };
     img.src = src;
@@ -76,5 +77,8 @@ export function useDominantColor(src?: string): DominantColorState {
     };
   }, [src]);
 
-  return state;
+  if (state.src !== src) {
+    return { data: undefined, loading: Boolean(src), error: undefined };
+  }
+  return { data: state.data, loading: state.loading, error: state.error };
 }
