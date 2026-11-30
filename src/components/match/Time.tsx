@@ -15,7 +15,10 @@ export default function Time({ match }: { match?: Match }) {
         <ClockIcon height="100%" />
       </div>
       <p className="flex">{duration}</p>
-      <p className="flex text-xs">{timeAgo}</p>
+      {/* "x mins ago" depends on when it renders, so the server and client copies can differ. */}
+      <p className="flex text-xs" suppressHydrationWarning>
+        {timeAgo}
+      </p>
     </div>
   );
 }
