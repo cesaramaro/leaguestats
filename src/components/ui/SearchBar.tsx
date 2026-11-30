@@ -1,10 +1,10 @@
-'use client'
+"use client";
 
-import type { FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
-import SearchIcon from '@/assets/icons/SearchIcon.svg'
-import { REGIONS } from '@/lib/riot/regions'
-import Card from './Card'
+import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import SearchIcon from "@/assets/icons/SearchIcon.svg";
+import { REGIONS } from "@/lib/riot/regions";
+import Card from "./Card";
 
 /**==============================================
  * *                   INFO
@@ -13,29 +13,44 @@ import Card from './Card'
  * Should Follow .card color can change
  *=============================================**/
 export default function SearchBar(props: { color?: string }) {
-    const router = useRouter()
+  const router = useRouter();
 
-    const redirectToSummoner = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault()
-        const form = event.currentTarget.elements
-        const name = (form.namedItem('summoner') as HTMLInputElement).value.trim()
-        const region = (form.namedItem('region') as HTMLSelectElement).value
-        if (name) router.push(`/${region}/${encodeURIComponent(name)}`)
-    }
+  const redirectToSummoner = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget.elements;
+    const name = (form.namedItem("summoner") as HTMLInputElement).value.trim();
+    const region = (form.namedItem("region") as HTMLSelectElement).value;
+    if (name) router.push(`/${region}/${encodeURIComponent(name)}`);
+  };
 
-    return (
-        <form onSubmit={redirectToSummoner} className="flex font-Inter text-2xl justify-center">
-            <Card className="flex flex-row place-items-center w-full h-80 gap-6" color={props.color}>
-                <input className="focus-visible:outline-hidden w-5/6 bg-transparent font-semibold placeholder:font-normal placeholder:text-white placeholder:opacity-50" id="summoner" name="summoner" type="text" aria-label="Summoner name" placeholder="Search for Summoner..." required></input>
-                <select name="region" aria-label="Region" defaultValue="na" className="focus-visible:outline-hidden bg-transparent font-semibold">
-                    {Object.entries(REGIONS).map(([code, r]) => (
-                        <option key={code} value={code} title={r.name} className="text-black">{code.toUpperCase()}</option>
-                    ))}
-                </select>
-                <button className='h-6' type="submit" name='search' aria-label="Search">
-                    <SearchIcon height='100%' />
-                </button>
-            </Card>
-        </form>
-    )
+  return (
+    <form onSubmit={redirectToSummoner} className="flex font-Inter text-2xl justify-center">
+      <Card className="flex flex-row place-items-center w-full h-80 gap-6" color={props.color}>
+        <input
+          className="focus-visible:outline-hidden w-5/6 bg-transparent font-semibold placeholder:font-normal placeholder:text-white placeholder:opacity-50"
+          id="summoner"
+          name="summoner"
+          type="text"
+          aria-label="Summoner name"
+          placeholder="Search for Summoner..."
+          required
+        ></input>
+        <select
+          name="region"
+          aria-label="Region"
+          defaultValue="na"
+          className="focus-visible:outline-hidden bg-transparent font-semibold"
+        >
+          {Object.entries(REGIONS).map(([code, r]) => (
+            <option key={code} value={code} title={r.name} className="text-black">
+              {code.toUpperCase()}
+            </option>
+          ))}
+        </select>
+        <button className="h-6" type="submit" name="search" aria-label="Search">
+          <SearchIcon height="100%" />
+        </button>
+      </Card>
+    </form>
+  );
 }
