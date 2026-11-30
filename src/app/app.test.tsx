@@ -77,7 +77,8 @@ describe("profile route", () => {
     );
     const tint = (container.firstElementChild as HTMLElement).style;
     expect(tint.getPropertyValue("--champ")).toBe("");
-    expect(tint.getPropertyValue("--tint")).toMatch(/^#[\da-f]{6}$/);
+    // The current cards follow the default violet (#b49cff, clamped), not the maroon black would give.
+    expect(tint.getPropertyValue("--tint")).toBe("#a78fef");
   });
 
   it("has loading, not-found and error states", () => {

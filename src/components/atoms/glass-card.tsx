@@ -24,7 +24,8 @@ interface GlassCardProps {
 
 /**
  * The one surface: rounded glass with an 8% champ wash and a lit edge. Everything below the hero is
- * a GlassCard. Never put one inside another.
+ * a GlassCard. Never put one inside another. Cards sit in the flow (`relative`, which the lit edge
+ * needs), so don't position one absolutely.
  */
 const GlassCard = ({
   children,
@@ -40,9 +41,9 @@ const GlassCard = ({
     {...aria}
     style={{ ...tintStyle(tint), ...style }}
     className={cx(
-      "glass lit-edge box-border flex rounded-lg text-ink",
+      "glass lit-edge relative box-border flex rounded-lg text-ink",
       flush ? "gap-0 p-0" : "gap-5 p-5",
-      interactive && "lit-edge-hover relative transition-shadow duration-150 hover:shadow-card-hover",
+      interactive && "lit-edge-hover transition-shadow duration-150 hover:shadow-card-hover",
       className,
     )}
   >

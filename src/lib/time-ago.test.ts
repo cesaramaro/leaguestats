@@ -8,6 +8,7 @@ describe("timeAgo", () => {
   it("counts minutes in the first hour", () => {
     expect(after(5 * 60_000)).toBe("5 mins ago");
     expect(after(0)).toBe("0 mins ago");
+    expect(after(90_000)).toBe("1 min ago");
   });
 
   it("rounds to the nearest hour", () => {
@@ -19,6 +20,11 @@ describe("timeAgo", () => {
   it("says days after 24 hours", () => {
     expect(after(26 * 3_600_000)).toBe("1 day ago");
     expect(after(72 * 3_600_000)).toBe("3 days ago");
+  });
+
+  it("says a day, not 24 hours, when the hours round up to 24", () => {
+    expect(after(23 * 3_600_000 + 45 * 60_000)).toBe("1 day ago");
+    expect(after(23 * 3_600_000 + 15 * 60_000)).toBe("23 hours ago");
   });
 
   it("never goes negative when the clocks disagree", () => {

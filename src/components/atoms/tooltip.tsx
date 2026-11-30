@@ -18,7 +18,8 @@ interface TooltipProps {
 
 /**
  * Explains a term in place. Opens on hover, on keyboard focus and on tap (so touch users get it too);
- * Escape or moving focus away closes it.
+ * Escape, moving focus away or the pointer leaving closes it. A click only ever opens it: a tap fires
+ * focus and click together, so toggling on click would close it as soon as it opened.
  */
 const Tooltip = ({
   label,
@@ -52,7 +53,7 @@ const Tooltip = ({
         }}
         onClick={(event) => {
           event.stopPropagation();
-          setOpen((was) => !was);
+          setOpen(true);
         }}
         onKeyDown={(event) => {
           if (event.key === "Escape") {

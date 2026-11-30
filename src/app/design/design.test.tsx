@@ -40,7 +40,7 @@ describe("design preview", () => {
   });
 
   it("shows every atom, with chips that toggle", async () => {
-    render(<AtomsSection />);
+    render(<AtomsSection now={Date.UTC(2026, 10, 30, 12, 0, 0)} />);
     for (const heading of ["Icon and Spinner", "Button", "Chip", "Avatar", "GlassCard and Meter", "Skeleton"]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
