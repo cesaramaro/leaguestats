@@ -30,7 +30,9 @@ async function riot<T>(url: string, revalidate: number | false, retry = true): P
   }
   const res = await fetch(url, { headers: { "X-Riot-Token": key }, next: { revalidate } });
   if (res.status === 429 && retry) {
-    const wait = Number(res.headers.get("Retry-After") ?? "1");
+    // Riot sends whole seconds; anything else (an HTTP date, garbage) falls back to 1 s.
+    const header = Number(res.headers.get("Retry-After"));
+    const wait = Number.isFinite(header) && header > 0 ? header : 1;
     if (wait <= MAX_RETRY_WAIT) {
       await sleep(wait * 1000);
       return riot<T>(url, revalidate, false);
@@ -98,9 +100,11 @@ export async function getProfile(
     riot<string[]>(`${host(cluster)}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=10`, PROFILE_TTL),
   ]);
   // Finished matches never change, so they are cached for good.
-  const matches = await mapLimit(matchIds, MATCH_CONCURRENCY, (id) =>
-    riot<Match>(`${host(cluster)}/lol/match/v5/matches/${id}`, false),
+  // One match that fails to load is left out instead of failing the whole profile.
+  const loaded = await mapLimit(matchIds, MATCH_CONCURRENCY, (id) =>
+    riot<Match>(`${host(cluster)}/lol/match/v5/matches/${id}`, false).catch(() => null),
   );
+  const matches = loaded.filter((m): m is Match => m !== null);
   const solo = ranked.find((e) => e.queueType === "RANKED_SOLO_5x5");
 
   return {
