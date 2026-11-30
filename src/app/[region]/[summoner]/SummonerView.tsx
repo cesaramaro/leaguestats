@@ -14,17 +14,19 @@ interface Props {
   matches: Match[];
   /** Data Dragon patch for icon URLs. */
   version: string;
+  /** Champion ID -> Data Dragon key, for the champions on this page. */
+  championKeys?: Readonly<Record<number, string>>;
   /** Splash art of the player's most-played champion. */
   splash: string;
 }
 
 /** Client half of the profile page: tints everything with the splash art's dominant colour. */
-export default function SummonerView({ profile, matches, version, splash }: Props) {
+export default function SummonerView({ profile, matches, version, championKeys, splash }: Props) {
   const { data } = useDominantColor(splash);
   const color = shiftColor(data);
 
   return (
-    <DDragonVersion version={version}>
+    <DDragonVersion version={version} championKeys={championKeys}>
       <BackgroundSummoner color={color} imageSrc={splash}>
         <div className="w-1072 m-auto overflow-hidden">
           <div className="fixed">
