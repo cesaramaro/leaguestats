@@ -76,7 +76,14 @@ const server = createServer((req, res) => {
   for (const [pattern, handler] of routes) {
     const m = pattern.exec(path);
     if (m) {
-      const body = handler(m);
+      let body;
+      try {
+        body = handler(m);
+      } catch {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ status: { status_code: 400, message: `Bad request for ${path}` } }));
+        return;
+      }
       res.writeHead(body === null ? 404 : 200, { "Content-Type": "application/json" });
       res.end(JSON.stringify(body ?? { status: { status_code: 404, message: "Data not found" } }));
       return;

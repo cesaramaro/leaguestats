@@ -1,4 +1,5 @@
 import "server-only";
+import { testOrigin } from "@/lib/testOrigin";
 import { REGIONS, type Region } from "./regions";
 import type { RiotId } from "./riotId";
 import type { Account, ChampionMastery, LeagueEntry, Match, Summoner, SummonerProfile } from "./types";
@@ -58,9 +59,9 @@ async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T) 
   return results;
 }
 
-/** RIOT_API_ORIGIN points every shard at one server; only the end-to-end tests set it. */
+/** RIOT_API_ORIGIN points every shard at one local server; only the end-to-end tests set it. */
 const host = (shard: string) => {
-  const origin = process.env.RIOT_API_ORIGIN;
+  const origin = testOrigin("RIOT_API_ORIGIN");
   return origin ? `${origin}/${shard}` : `https://${shard}.api.riotgames.com`;
 };
 
