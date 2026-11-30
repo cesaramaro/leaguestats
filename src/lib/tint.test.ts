@@ -93,6 +93,12 @@ describe("dominantColor", () => {
     expect(dominantColor(pixels)).toBe("#c81e32");
   });
 
+  it("keeps reds on both sides of 0° in one region", () => {
+    // Two reds (one a little blue, one a little orange) outweigh a smaller orange area together.
+    const pixels = image([[200, 30, 40], 12], [[200, 40, 30], 12], [[200, 140, 30], 20], [[128, 128, 128], 56]);
+    expect(dominantColor(pixels)).toBe("#c82323");
+  });
+
   it("ignores a saturated highlight too small to be a region", () => {
     const pixels = image([[60, 120, 60], 97], [[255, 0, 255], 3]);
     expect(dominantColor(pixels)).toBe("#3c783c");

@@ -75,4 +75,19 @@ describe("signature utilities", () => {
   it("turns motion off for people who ask for less", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^}]*animation-duration: 0\.01ms !important/);
   });
+
+  it("keeps progress indicators visibly working with reduced motion, as a slow pulse", () => {
+    expect(css).toMatch(/\.animate-load,\s*\.animate-spin-fast\s*\{\s*animation: reduced-pulse 2s/);
+    expect(css).toContain("@keyframes reduced-pulse {");
+  });
+
+  it("leaves lit-edge's position to the element, so it never overrides absolute or sticky", () => {
+    const litEdge = /@utility lit-edge \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    expect(litEdge).toContain("&::before");
+    expect(litEdge).not.toContain("position: relative");
+  });
+
+  it("fades a scrolling strip only while there's more to scroll to", () => {
+    expect(css).toMatch(/@utility mask-fade-r \{[^}]*animation-timeline: scroll\(self inline\)/);
+  });
 });

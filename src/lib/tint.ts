@@ -155,8 +155,9 @@ const MIN_LIGHTNESS = 0.12;
 const MAX_LIGHTNESS = 0.9;
 /** Greys and near-greys say nothing about the champion. */
 const MIN_SATURATION = 0.2;
-/** 30° hue bands: a "region" is every pixel in one band. */
+/** 30° hue bands centered on 0°, 30°, 60°…: a "region" is every pixel in one band. */
 const BANDS = 12;
+const BAND_WIDTH = 360 / BANDS;
 /** A band must hold this share of the image to count as a large region, not a stray highlight. */
 const MIN_REGION = 0.04;
 
@@ -182,7 +183,8 @@ export function dominantColor(pixels: ArrayLike<number>, channels: 3 | 4 = 3): s
     if (s < MIN_SATURATION || l < MIN_LIGHTNESS || l > MAX_LIGHTNESS) {
       continue;
     }
-    const band = bands[Math.floor(h / (360 / BANDS)) % BANDS];
+    // Centered bands keep reds together: 355° and 5° are one region, not two halves of one.
+    const band = bands[Math.floor((h + BAND_WIDTH / 2) / BAND_WIDTH) % BANDS];
     if (band) {
       band.weight += s;
       band.pixels += 1;

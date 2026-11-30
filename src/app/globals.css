@@ -7,8 +7,8 @@
   never turns them into utilities: components can't reach for `neutral-950` or `violet-300`.
 
   Semantic tokens say what a value is for, and each aliases one primitive. Components use these only.
-  Retune a primitive to change the palette; re-point an alias to change a role. The champion tint
-  overrides `--champ` and `--champ-accent` at runtime, on any element, and everything inside follows.
+  Retune a primitive to change the palette; re-point an alias to change a role. Setting `--champ` and
+  `--champ-accent` on an element re-tints everything inside it; ProfileTint does this per champion.
 */
 :root {
   /* Primitives */
@@ -65,7 +65,7 @@
   --stat-dmg: var(--orange-400);
   --stat-kp: var(--pink-400);
 
-  /* Chamfer sizes: the 45° cut on every solid control (see the `chamfer` and `cut-*` utilities). */
+  /* Chamfer sizes: how deep the 45° cut on solid controls goes. */
   --cut-xs: 3px;
   --cut-sm: 6px;
   --cut-md: 10px;
@@ -164,8 +164,8 @@
   --shadow-card: 0 10px 30px -10px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
   --shadow-card-hover: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.5);
 
-  --drop-shadow-art: 0 2px 24px rgb(0 0 0 / 0.55);
-  --text-shadow-art: 0 2px 24px rgb(0 0 0 / 0.55);
+  --drop-shadow-art: var(--shadow-text);
+  --text-shadow-art: var(--shadow-text);
 
   --blur-glass: 18px;
 
@@ -226,7 +226,8 @@
 /*
   The signature utilities. The system's shape is a 45° cut on the top-left and bottom-right corners:
   `chamfer` cuts it, and `cut-xs|sm|md|lg` sizes it. The cut clips outlines, so focus is a 2px inset
-  ring instead, in `champ` unless the element sets `--focus-ring` (champ fills use `champ-ink`).
+  ring instead, in `champ` unless the element sets `--focus-ring` (champ fills use `champ-ink`). The
+  cut clips the ring too, so it's open across the two cut corners; at 3–16px that still reads as a ring.
 */
 @utility chamfer {
   clip-path: polygon(
@@ -275,10 +276,12 @@
   backdrop-filter: blur(var(--blur-glass)) saturate(140%);
 }
 
-/* Light catches the top-left rim: a 1px gradient edge, brightest there and fading toward the lower-right. */
+/*
+  Light catches the top-left rim: a 1px gradient edge, brightest there and fading toward the lower-right.
+  The rim is drawn on `::before`, so the element must be positioned (`relative`, `absolute`, `sticky`…);
+  the utility leaves that to the element, so it never overrides a position the element already has.
+*/
 @utility lit-edge {
-  position: relative;
-
   &::before {
     content: "";
     position: absolute;
@@ -331,9 +334,31 @@
   mask-image: linear-gradient(90deg, #000 55%, transparent);
 }
 
-/* A strip that scrolls sideways fades out at its right edge. */
+/*
+  A strip that scrolls sideways fades out at its right edge while there's more to scroll to. The fade
+  follows the scroll position (a scroll-driven animation), so it's gone at the end and the last item
+  shows in full; a strip that doesn't overflow, or a browser without scroll timelines, gets no fade.
+*/
+@property --fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-r {
+  from,
+  85% {
+    --fade-r: 40px;
+  }
+  to {
+    --fade-r: 0px;
+  }
+}
+
 @utility mask-fade-r {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade-r)), transparent);
+  animation: fade-r linear both;
+  animation-timeline: scroll(self inline);
 }
 
 @utility scrollbar-none {
@@ -395,7 +420,11 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 
-  /* Motion is decoration: with reduced motion, animations and transitions finish at once. */
+  /*
+    Motion is decoration: with reduced motion, animations and transitions finish at once. Progress
+    indicators (the loading bar, the spinner) still have to say something is happening, so they pulse
+    their opacity slowly instead of moving.
+  */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -405,12 +434,23 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    .animate-load,
+    .animate-spin-fast {
+      animation: reduced-pulse 2s ease-in-out infinite !important;
+    }
   }
 
   /* v4's preflight resets buttons to the default cursor; v3 used a pointer. */
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+@keyframes reduced-pulse {
+  50% {
+    opacity: 0.4;
   }
 }
 

@@ -51,7 +51,7 @@ const SearchBar = () => {
           className="focus-visible:outline-hidden bg-transparent font-semibold"
         >
           {Object.entries(REGIONS).map(([code, r]) => (
-            <option key={code} value={code} title={r.name} className="text-black">
+            <option key={code} value={code} title={r.name} className="bg-surface text-ink">
               {code.toUpperCase()}
             </option>
           ))}
