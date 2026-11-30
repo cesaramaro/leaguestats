@@ -1,5 +1,6 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'ddragon.leagueoflegends.com', pathname: '/cdn/**' },
@@ -13,4 +14,4 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+export default nextConfig
