@@ -14,7 +14,7 @@ import SummonerView from "./summoner-view";
 
 interface Props {
   params: Promise<{ region: string; summoner: string }>;
-  searchParams: Promise<{ queue?: string | string[]; nojs?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** The Riot ID in a profile URL, or null for an unknown region or a malformed segment. */
@@ -116,7 +116,18 @@ const SummonerPage = async ({ params, searchParams }: Props) => {
   const profile = (
     <Profile region={region} riotId={riotId} queue={typeof query.queue === "string" ? query.queue : undefined} />
   );
-  return query.nojs === undefined ? <Suspense fallback={<Loading />}>{profile}</Suspense> : profile;
+  if (query.nojs !== undefined) {
+    return profile;
+  }
+  // The same URL, query and all, plus `nojs`, for the reload without JavaScript.
+  const reload = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    for (const v of Array.isArray(value) ? value : [value ?? ""]) {
+      reload.append(key, v);
+    }
+  }
+  reload.append("nojs", "");
+  return <Suspense fallback={<Loading reload={`?${reload.toString()}`} />}>{profile}</Suspense>;
 };
 
 export default SummonerPage;
