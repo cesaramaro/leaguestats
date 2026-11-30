@@ -40,6 +40,7 @@ export default defineConfig({
         "src/app/layout.tsx",
         "src/app/[[]region]/layout.tsx",
         "src/app/[[]region]/[[]summoner]/page.tsx",
+        "src/app/design/page.tsx",
       ],
       reporter: ["text", "html", "json-summary"],
       thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },

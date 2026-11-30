@@ -1,0 +1,48 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+
+/** The bodies of every `@theme` block (`@theme` and `@theme inline`). */
+const themeBlocks = [...css.matchAll(/@theme[^{]*\{([^}]*)\}/g)].map((m) => m[1] ?? "").join("\n");
+const rootBlock = /:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+
+const declared = (block: string, prefix: string) =>
+  [...block.matchAll(new RegExp(`--(${prefix}[\\w-]*):`, "g"))].map((m) => m[1] ?? "");
+
+describe("theme", () => {
+  const colors = declared(themeBlocks, "color-").map((name) => name.replace(/^color-/, ""));
+
+  it("exposes semantic colors only, each reading its token variable", () => {
+    expect(colors).toContain("champ");
+    for (const name of colors) {
+      expect(themeBlocks).toContain(`--color-${name}: var(--${name});`);
+      expect(name).not.toMatch(/^(neutral|white|black|violet|lime|red|teal|yellow|orange|pink|glass)-\d/);
+    }
+  });
+
+  it("defines a token for every semantic color, aliasing a primitive", () => {
+    for (const name of colors) {
+      expect(rootBlock).toMatch(new RegExp(`--${name}: var\\(--[a-z]+-[\\w-]+\\);`));
+    }
+  });
+
+  it("has the type scale, radii, shadows and container breakpoints", () => {
+    for (const style of ["wordmark", "hero", "title", "numeral", "result", "stat-lg"]) {
+      expect(themeBlocks).toContain(`--text-${style}:`);
+    }
+    for (const style of ["search", "body", "label", "overline", "data", "data-sm"]) {
+      expect(themeBlocks).toContain(`--text-${style}:`);
+    }
+    expect(themeBlocks).toContain("--radius-lg: 12px;");
+    expect(themeBlocks).toContain("--shadow-card:");
+    expect(themeBlocks).toContain("--shadow-card-hover:");
+    expect(themeBlocks).toContain("--container-sm: 24rem;");
+    expect(themeBlocks).toContain("--container-4xl: 56rem;");
+  });
+
+  it("doesn't load fonts from a stylesheet (next/font does)", () => {
+    expect(css).not.toContain("fonts.googleapis.com");
+  });
+});
