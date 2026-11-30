@@ -14,12 +14,16 @@ export class RiotError extends Error {
 
 async function riot<T>(url: string, revalidate: number | false): Promise<T> {
   const key = process.env.RIOT_API_KEY;
-  if (!key) throw new Error("RIOT_API_KEY is not set");
+  if (!key) {
+    throw new Error("RIOT_API_KEY is not set");
+  }
   const res = await fetch(url, {
     headers: { "X-Riot-Token": key },
     next: { revalidate },
   });
-  if (!res.ok) throw new RiotError(res.status, url);
+  if (!res.ok) {
+    throw new RiotError(res.status, url);
+  }
   return res.json() as Promise<T>;
 }
 
@@ -57,7 +61,9 @@ export async function getProfile(
   try {
     summoner = await getSummoner(region, name);
   } catch (error) {
-    if (error instanceof RiotError && error.status === 404) return null;
+    if (error instanceof RiotError && error.status === 404) {
+      return null;
+    }
     throw error;
   }
   const [mastery, ranked, matchIds] = await Promise.all([

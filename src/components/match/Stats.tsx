@@ -55,9 +55,9 @@ function getFormattedNumber(number: number): string {
   let formatted = "";
 
   if (number >= 100000) {
-    formatted = Math.floor(number / 1000) + "k";
+    formatted = `${Math.floor(number / 1000)}k`;
   } else if (number >= 1000) {
-    formatted = (number / 1000).toFixed(1) + "k";
+    formatted = `${(number / 1000).toFixed(1)}k`;
   } else {
     formatted = String(number);
   }

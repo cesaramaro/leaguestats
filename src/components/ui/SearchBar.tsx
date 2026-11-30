@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import type { SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import SearchIcon from "@/assets/icons/SearchIcon.svg";
 import { REGIONS } from "@/lib/riot/regions";
@@ -15,12 +15,14 @@ import Card from "./Card";
 export default function SearchBar(props: { color?: string }) {
   const router = useRouter();
 
-  const redirectToSummoner = (event: FormEvent<HTMLFormElement>) => {
+  const redirectToSummoner = (event: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
     event.preventDefault();
     const form = event.currentTarget.elements;
     const name = (form.namedItem("summoner") as HTMLInputElement).value.trim();
     const region = (form.namedItem("region") as HTMLSelectElement).value;
-    if (name) router.push(`/${region}/${encodeURIComponent(name)}`);
+    if (name) {
+      router.push(`/${region}/${encodeURIComponent(name)}`);
+    }
   };
 
   return (
@@ -34,7 +36,7 @@ export default function SearchBar(props: { color?: string }) {
           aria-label="Summoner name"
           placeholder="Search for Summoner..."
           required
-        ></input>
+        />
         <select
           name="region"
           aria-label="Region"

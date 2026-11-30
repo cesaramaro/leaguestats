@@ -1,6 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import { darken } from "@/lib/color";
 
+// TODO(NER-9): Community Dragon -> Data Dragon
+const DEFAULT_BACKDROP =
+  "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/uikit/backdrop-magic/backdrop-magic.png";
+
 interface BackgroundProps {
   children?: ReactNode;
   imageSrc?: string;
@@ -17,13 +21,7 @@ interface BackgroundProps {
  * @param children - html code between tags
  * @param imageSrc - string with image src as follows '/images/{image}'  
  */
-export function BackgroundHome({ children, imageSrc }: BackgroundProps) {
-  //~if no image set default image
-  if (!imageSrc) {
-    imageSrc =
-      "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/uikit/backdrop-magic/backdrop-magic.png";
-  }
-
+export function BackgroundHome({ children, imageSrc = DEFAULT_BACKDROP }: BackgroundProps) {
   // * creates styles for background and for dim layer
   const style = {
     bgImage: {
@@ -59,17 +57,7 @@ export function BackgroundHome({ children, imageSrc }: BackgroundProps) {
  * @param imageSrc - string with image src as follows '/images/{image}'  
  * @param color - Dominant color fetched from background image for gradient layer
  */
-export function BackgroundSummoner({ children, imageSrc, color }: BackgroundProps) {
-  //~ if no color make it grey
-  if (!color) {
-    color = "#808080";
-  }
-  //~if no image set default image
-  if (!imageSrc) {
-    imageSrc =
-      "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/uikit/backdrop-magic/backdrop-magic.png";
-  }
-
+export function BackgroundSummoner({ children, imageSrc = DEFAULT_BACKDROP, color = "#808080" }: BackgroundProps) {
   // * gets darker color from helper function
   const darker = darken(color, 10);
 

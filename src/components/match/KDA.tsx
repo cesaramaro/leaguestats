@@ -4,9 +4,9 @@ export default function KDA({ player, gameMode }: { player?: Participant; gameMo
   if (!player) {
     return (
       <div className="flex w-2/6 flex-col justify-center center">
-        <p className=""></p>
+        <p className="" />
         <p className="flex mb-1 text-2xl font-bold"> </p>
-        <p className="flex mb-1 text-1xl"></p>
+        <p className="flex mb-1 text-1xl" />
       </div>
     );
   }
