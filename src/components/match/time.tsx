@@ -1,13 +1,13 @@
 import ClockIcon from "@/assets/icons/clock-icon.svg";
-import type { Match } from "@/lib/riot/types";
+import type { MatchSummary } from "@/lib/riot/match-summary";
 
-const Time = ({ match }: { match?: Match }) => {
+const Time = ({ match }: { match?: MatchSummary }) => {
   if (!match) {
     return <div className="flex flex-col place-items-center text-sm w-1/6 gap-1" />;
   }
-  const { gameDuration } = match.info;
+  const { duration: gameDuration } = match;
   const duration = `${Math.floor(gameDuration / 60)}m ${String(gameDuration % 60).padStart(2, "0")}s`;
-  const timeAgo = getTimeAgo(match.info.gameEndTimestamp);
+  const timeAgo = getTimeAgo(match.endedAt);
 
   return (
     <div className="flex flex-col place-items-center text-sm w-1/6 gap-1">

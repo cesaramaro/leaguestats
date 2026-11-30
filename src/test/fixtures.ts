@@ -1,3 +1,4 @@
+import { summarizeMatch, type MatchSummary, type PlayerSummary } from "@/lib/riot/match-summary";
 import type { LeagueEntry, Match, Participant, SummonerProfile } from "@/lib/riot/types";
 
 export function participant(overrides: Partial<Participant> = {}): Participant {
@@ -49,6 +50,20 @@ export function match(overrides: Partial<Match["info"]> = {}, id = "NA1_5123"): 
       ...overrides,
     },
   };
+}
+
+/** `match()` as the profile page sends it to the client, for the searched player (puuid-ahri). */
+export function matchSummary(overrides: Partial<Match["info"]> = {}, id?: string): MatchSummary {
+  return summarizeMatch(match(overrides, id), "puuid-ahri");
+}
+
+/** `participant()` as a match card gets it. */
+export function playerSummary(overrides: Partial<Participant> = {}): PlayerSummary {
+  const { player } = matchSummary({ participants: [participant(overrides)] });
+  if (!player) {
+    throw new Error("the fixture player is missing from the match");
+  }
+  return player;
 }
 
 const RANKED: LeagueEntry = {

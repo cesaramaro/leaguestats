@@ -1,8 +1,8 @@
-import type { Match as MatchData } from "@/lib/riot/types";
+import type { MatchSummary } from "@/lib/riot/match-summary";
 import Match from "./match";
 import Error from "./error";
 
-const Matches = ({ matches, puuid, color }: { matches: MatchData[]; puuid: string; color?: string }) => {
+const Matches = ({ matches, color }: { matches: MatchSummary[]; color?: string }) => {
   if (matches.length === 0) {
     return (
       <div>
@@ -14,7 +14,7 @@ const Matches = ({ matches, puuid, color }: { matches: MatchData[]; puuid: strin
   return (
     <div className="flex flex-col gap-6">
       {matches.map((match) => (
-        <Match key={match.metadata.matchId} match={match} puuid={puuid} color={color} />
+        <Match key={match.id} match={match} color={color} />
       ))}
     </div>
   );

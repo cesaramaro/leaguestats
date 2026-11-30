@@ -1,8 +1,8 @@
 import { darken } from "@/lib/color";
-import type { Participant } from "@/lib/riot/types";
+import type { PlayerSummary } from "@/lib/riot/match-summary";
 import Item from "./item";
 
-const ItemSet = ({ player, color }: { player?: Participant; color?: string }) => {
+const ItemSet = ({ player, color }: { player?: PlayerSummary; color?: string }) => {
   if (!player) {
     return (
       <div className="animate-pulse">
@@ -26,14 +26,14 @@ const ItemSet = ({ player, color }: { player?: Participant; color?: string }) =>
   return (
     <div>
       <div className="flex justify-between gap-1">
-        <Item item={player.item0} color={colorStyle} />
-        <Item item={player.item1} color={colorStyle} />
-        <Item item={player.item2} color={colorStyle} />
+        <Item item={player.items[0]} color={colorStyle} />
+        <Item item={player.items[1]} color={colorStyle} />
+        <Item item={player.items[2]} color={colorStyle} />
       </div>
       <div className="flex justify-between gap-1 pt-1 w-max">
-        <Item item={player.item3} color={colorStyle} />
-        <Item item={player.item4} color={colorStyle} />
-        <Item item={player.item5} color={colorStyle} />
+        <Item item={player.items[3]} color={colorStyle} />
+        <Item item={player.items[4]} color={colorStyle} />
+        <Item item={player.items[5]} color={colorStyle} />
       </div>
     </div>
   );

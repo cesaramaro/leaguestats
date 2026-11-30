@@ -7,11 +7,13 @@ import { useDominantColor } from "@/components/ui/dominant-color";
 import { BackgroundSummoner } from "@/components/ui/background-layer";
 import Matches from "@/components/match/matches";
 import { shiftColor } from "@/lib/color";
-import type { Match, SummonerProfile } from "@/lib/riot/types";
+import type { MatchSummary } from "@/lib/riot/match-summary";
+import type { SummonerProfile } from "@/lib/riot/types";
 
 interface Props {
   profile: SummonerProfile;
-  matches: Match[];
+  /** The searched player's recent games, trimmed on the server to what the cards draw. */
+  matches: MatchSummary[];
   /** Data Dragon patch for icon URLs. */
   version: string;
   /** Champion ID -> Data Dragon key, for the champions on this page. */
@@ -40,7 +42,7 @@ const SummonerView = ({ profile, matches, version, championKeys, splash }: Props
         <div className="flex justify-end w-1080 h-screen m-auto pt-32">
           <div className="overflow-y-auto">
             <div className="mr-5">
-              <Matches matches={matches} puuid={profile.account.puuid} color={color} />
+              <Matches matches={matches} color={color} />
             </div>
           </div>
         </div>

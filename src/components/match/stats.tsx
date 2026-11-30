@@ -2,9 +2,9 @@ import MinionIcon from "@/assets/icons/minion-icon.svg";
 import GoldIcon from "@/assets/icons/gold-icon.svg";
 import DamageIcon from "@/assets/icons/damage-icon.svg";
 import KpIcon from "@/assets/icons/kp-icon.svg";
-import type { Participant } from "@/lib/riot/types";
+import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const Stats = ({ player }: { player?: Participant }) => {
+const Stats = ({ player }: { player?: PlayerSummary }) => {
   if (!player) {
     return (
       <div className="flex flex-col justify-center text-xs w-1/6">
@@ -16,9 +16,9 @@ const Stats = ({ player }: { player?: Participant }) => {
     );
   }
 
-  const cs = player.totalMinionsKilled || "0";
-  const gold = getFormattedNumber(player.goldEarned) || "0";
-  const damage = getFormattedNumber(player.totalDamageDealt) || "0";
+  const cs = player.cs || "0";
+  const gold = getFormattedNumber(player.gold) || "0";
+  const damage = getFormattedNumber(player.damage) || "0";
   const kp = "x";
 
   return (

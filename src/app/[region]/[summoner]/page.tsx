@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getChampionKeys, getVersion } from "@/lib/ddragon/data";
 import { FALLBACK_VERSION, championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
-import { findParticipant } from "@/lib/riot/participant";
+import { summarizeMatch } from "@/lib/riot/match-summary";
 import { isRegion } from "@/lib/riot/regions";
 import { parseRiotId, type RiotId } from "@/lib/riot/riot-id";
 import SummonerView from "./summoner-view";
@@ -46,8 +46,11 @@ const SummonerPage = async ({ params }: Props) => {
     notFound();
   }
 
+  // Only what the cards draw goes to the client, not match-v5's full payload.
+  const matches = data.matches.map((m) => summarizeMatch(m, data.profile.account.puuid));
+
   // Only the champions this page draws: the main (for the splash) and the player's pick in each match.
-  const ids = new Set(data.matches.map((m) => findParticipant(m, data.profile.account.puuid)?.championId));
+  const ids = new Set(matches.map((m) => m.player?.championId));
   const championKeys: Record<number, string> = {};
   for (const id of ids) {
     const key = id === undefined ? undefined : keys.get(id);
@@ -63,7 +66,7 @@ const SummonerPage = async ({ params }: Props) => {
   return (
     <SummonerView
       profile={data.profile}
-      matches={data.matches}
+      matches={matches}
       version={version}
       championKeys={championKeys}
       splash={splash}

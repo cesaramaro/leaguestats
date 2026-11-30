@@ -1,6 +1,6 @@
-import type { Participant } from "@/lib/riot/types";
+import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const KDA = ({ player, gameMode }: { player?: Participant; gameMode?: string }) => {
+const KDA = ({ player, gameMode }: { player?: PlayerSummary; gameMode?: string }) => {
   if (!player) {
     return (
       <div className="flex w-2/6 flex-col justify-center center">
