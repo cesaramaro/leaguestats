@@ -176,12 +176,18 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     await page.getByLabel("Riot ID").fill("Midnights TS#7777");
     await page.getByRole("button", { name: "Search" }).click();
-    await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777(\?nojs)?$/);
+    await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777(\?nojs=)?$/);
     // The profile streams in behind the loading screen, which can't be swapped out without JavaScript,
     // so the loading screen reloads the page whole (?nojs).
     await expect(page.getByRole("heading", { level: 1, name: "Midnights TS #7777" })).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Loading the profile" })).toBeHidden();
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  });
+
+  test("queue tabs still filter, since the reload keeps the query", async ({ page }) => {
+    await page.goto("/na/Midnights%20TS-7777?queue=aram");
+    await expect(page).toHaveURL(/\?queue=aram&nojs=$/);
+    await expect(page.getByRole("article")).toHaveCount(1);
   });
 
   test("a search that can't go anywhere keeps the input and says why", async ({ page }) => {

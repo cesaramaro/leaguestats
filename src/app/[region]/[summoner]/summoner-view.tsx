@@ -156,7 +156,7 @@ const SummonerView = ({
   const refresh = <RefreshButton />;
 
   return (
-    <RefreshProvider games={matches.map((m) => m.id)}>
+    <RefreshProvider games={matches.map((m) => m.id)} incomplete={missingMatches > 0 || profile.ranked === null}>
       <Backdrop src={splash} tint={tint} fade>
         <TopBar search={{ keepFromPath: true }} patch={version} className={SHELL} />
         {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
@@ -236,7 +236,7 @@ const SummonerView = ({
                     title={
                       games.length === 0
                         ? "Your recent games didn't load"
-                        : `${missingMatches} of your last ${games.length + missingMatches} games didn't load`
+                        : `${missingMatches} of your last ${matches.length + missingMatches} games didn't load`
                     }
                   >
                     {BUSY}
@@ -245,7 +245,7 @@ const SummonerView = ({
                 {shown.map((m) => (
                   <MatchCard key={m.id} match={m} tint={tints.get(m.player.championKey)} version={version} now={now} />
                 ))}
-                {shown.length === 0 && selected !== "all" ? (
+                {games.length > 0 && shown.length === 0 && selected !== "all" ? (
                   <EmptyState
                     compact
                     code="0 games"

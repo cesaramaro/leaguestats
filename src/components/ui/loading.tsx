@@ -13,14 +13,18 @@ const SHELL = "mx-auto w-full max-w-[1160px] px-4 sm:px-6";
  * says what's happening. Never a lone spinner. The not-found screen is its own page.
  *
  * Without JavaScript the profile that streams in after this can't take its place (React swaps it in
- * with a script), so a noscript refresh reloads the page with `?nojs`, which renders it in one piece.
+ * with a script), so a noscript refresh reloads the page with `nojs` added to its query, which
+ * renders it in one piece.
  */
-const NO_SCRIPT_RELOAD = '<meta http-equiv="refresh" content="0;url=?nojs">';
+const escapeAttribute = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-const Loading = () => (
+const Loading = ({ reload = "?nojs" }: { reload?: string }) => (
   <>
-    {/* A fixed string, not user input. */}
-    <noscript dangerouslySetInnerHTML={{ __html: NO_SCRIPT_RELOAD }} />
+    {/* `reload` comes from the URL, so it's escaped for the attribute it goes into. */}
+    <noscript
+      dangerouslySetInnerHTML={{ __html: `<meta http-equiv="refresh" content="0;url=${escapeAttribute(reload)}">` }}
+    />
     <Backdrop fade>
       <Skeleton variant="bar" label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
       <TopBar search={{ keepFromPath: true }} className={SHELL} />

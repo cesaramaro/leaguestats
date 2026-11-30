@@ -125,6 +125,10 @@ describe("profile route", () => {
     expect(container.querySelectorAll(".animate-shimmer").length).toBeGreaterThan(10);
     expect(screen.getByRole("status")).toHaveTextContent("Loading the last 10 games…");
     expect(container.querySelector("noscript")?.innerHTML).toContain('content="0;url=?nojs"');
+    const { container: withQuery } = render(<LoadingProfile reload={'?queue=a&x="><script>&nojs='} />);
+    const meta = withQuery.querySelector("noscript")?.innerHTML ?? "";
+    expect(meta).toContain("&amp;x=");
+    expect(meta).not.toContain("<script>");
   });
 
   it("says who wasn't found and where, and offers the other regions", () => {

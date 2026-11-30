@@ -27,10 +27,16 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
  * Refreshes a profile and says how it went. Every Refresh button inside shares one state, so the
  * hero's and the stuck tabs' buttons say "Refreshing…" together, and one toast at a time reports the
  * result at the bottom right: how many new games arrived, or why it couldn't refresh, with Retry.
- *
- * @param games - the IDs of the games on screen, newest first, to count the new ones after a refresh
  */
-export const RefreshProvider = ({ games, children }: { games: string[]; children: ReactNode }) => {
+interface RefreshProviderProps {
+  /** The IDs of the games on screen, newest first, to count the new ones after a refresh. */
+  games: string[];
+  /** Part of the profile didn't load (games or ranks): a refresh that ends like that says so. */
+  incomplete?: boolean;
+  children: ReactNode;
+}
+
+export const RefreshProvider = ({ games, incomplete = false, children }: RefreshProviderProps) => {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [before, setBefore] = useState<string[] | null>(null);
@@ -42,9 +48,11 @@ export const RefreshProvider = ({ games, children }: { games: string[]; children
     const fresh = games.filter((id) => !seen.has(id)).length;
     setBefore(null);
     setToast(
-      fresh > 0
-        ? { tone: "success", title: plural(fresh, "new game"), body: "They're at the top of the list." }
-        : { tone: "success", title: "Up to date", body: "No new games since the last look." },
+      incomplete
+        ? { tone: "error", title: "Part of it didn't load", body: "League's servers are busy. Try again in a minute." }
+        : fresh > 0
+          ? { tone: "success", title: plural(fresh, "new game"), body: "They're at the top of the list." }
+          : { tone: "success", title: "Up to date", body: "No new games since the last look." },
     );
   }
 
