@@ -369,6 +369,10 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* The TopBar sticks to the top: keep focused elements and anchors from landing under it. */
+    scroll-padding-top: 5rem;
+    /* No double-tap zoom delay on taps. */
+    touch-action: manipulation;
   }
 
   body {
