@@ -9,7 +9,7 @@ export default function ChampionIcon({user, matchID, color}) {
             <AccentBorder className="rounded-full w-100 h-100" borderRadius='16px' borderWidth='4px'>
                 <div name="champion-icn" className='h-full w-full rounded-xl'></div>
             </AccentBorder>
-            <AccentBorder className="absolute left-[1.938rem] top-[5rem] h-35 w-35" borderRadius={'9999px'} borderWidth='4px'>
+            <AccentBorder className="absolute left-[1.938rem] top-80 h-35 w-35" borderRadius={'9999px'} borderWidth='4px'>
                 <p name="player-level" className="flex text-center place-items-center justify-center h-full font-bold"></p>
             </AccentBorder>
         </div>)
@@ -39,7 +39,7 @@ export default function ChampionIcon({user, matchID, color}) {
             <AccentBorder className="rounded-full w-100 h-100" borderRadius='16px' borderWidth='4px' color={color}>
                 <div name="champion-icn" className='h-full w-full rounded-xl' style={style.croppedImage} ></div>
             </AccentBorder>
-            <AccentBorder className="absolute left-[1.938rem] top-[5rem] h-35 w-35" borderRadius={'9999px'} borderWidth='4px' color={color}>
+            <AccentBorder className="absolute left-[1.938rem] top-80 h-35 w-35" borderRadius={'9999px'} borderWidth='4px' color={color}>
                 <p name="player-level" className="flex text-center place-items-center justify-center h-full font-bold">{level}</p>
             </AccentBorder>
         </div>

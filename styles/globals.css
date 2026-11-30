@@ -1,24 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap')
+layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
+@theme {
+  --spacing-20: 1.25rem;
+  --spacing-25: 1.563rem;
+  --spacing-30: 1.875rem;
+  --spacing-35: 2.188rem;
+  --spacing-40: 2.5rem;
+  --spacing-45: 2.813rem;
+  --spacing-80: 5rem;
+  --spacing-100: 6.25rem;
+  --spacing-115: 7.188rem;
+  --spacing-150: 9.375rem;
+  --spacing-165: 10.313rem;
+  --spacing-280: 17.5rem;
+  --spacing-300: 18.75rem;
+  --spacing-500: 31.25rem;
+  --spacing-550: 34.375rem;
+  --spacing-600: 37.5rem;
+  --spacing-640: 40rem;
+  --spacing-660: 41.25rem;
+  --spacing-700: 43.75rem;
+  --spacing-1072: 67rem;
+  --spacing-1080: 67.5rem;
+}
 
-@layer components {
-	.icon {
-		@apply relative rounded-full bg-purple-300 border-4 border-purple-400 flex items-center justify-center;
-	}
-	.center {
-		@apply bg-center snap-center self-center text-center items-center origin-center object-center justify-center content-center place-self-center place-items-center justify-self-center place-content-center justify-items-center;
-	}
-	.min-w-1072 {
-		@apply min-w-[67rem];
-	}
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
 
-	.max-w-1072 {
-		@apply max-w-[67rem];
-	}
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility icon {
+  @apply relative rounded-full bg-purple-300 border-4 border-purple-400 flex items-center justify-center;
+}
+
+@utility center {
+  @apply bg-center snap-center self-center text-center items-center origin-center object-center justify-center content-center place-self-center place-items-center justify-self-center place-content-center justify-items-center;
+}
+
+@utility min-w-1072 {
+  @apply min-w-268;
+}
+
+@utility max-w-1072 {
+  @apply max-w-268;
 }
 
 ::-webkit-scrollbar {

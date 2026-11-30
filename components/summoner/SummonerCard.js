@@ -104,12 +104,12 @@ export default function SummonerCardTwo({ region, user, color }) {
 				</div>
 
 				{/* Rank Border, Icon, and Level */}
-				<div name='icon-lvl' className='flex relative w-[20rem] justify-center'>
+				<div name='icon-lvl' className='flex relative w-xs justify-center'>
 					<div className='absolute z-10'>
-						<img className='justify-center object-cover mt-[-13.4rem] h-[29rem]' src={rankedIconBorder}></img>
+						<img className='justify-center object-cover mt-[-13.4rem] h-116' src={rankedIconBorder}></img>
 					</div>
 					<div className='relative'>
-						<AccentBorder name='player-icon' className='flex w-[8rem]' color={color} borderRadius='99999px' borderWidth='4px'>
+						<AccentBorder name='player-icon' className='flex w-32' color={color} borderRadius='99999px' borderWidth='4px'>
 							<img className='object-cover rounded-full' src={icon} alt=''></img>
 						</AccentBorder>
 						<AccentBorder name='player-level' className='absolute h-40 w-40 left-[35%] -bottom-6 z-10' color={color} borderRadius='99999px' borderWidth='4px'>
