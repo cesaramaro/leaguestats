@@ -36,7 +36,7 @@ export default defineConfig({
         "src/lib/riot/types.ts",
         // The root layout renders <html>, which jsdom can't mount, and these are async
         // Server Components, which Vitest can't render (Next's testing guide recommends
-        // E2E for them; see NER-10). What they render is tested on its own.
+        // E2E for them; see e2e/). What they render is tested on its own.
         "src/app/layout.tsx",
         "src/app/[[]region]/layout.tsx",
         "src/app/[[]region]/[[]summoner]/page.tsx",
