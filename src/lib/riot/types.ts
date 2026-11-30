@@ -23,7 +23,7 @@ export interface ChampionMastery {
   championPoints: number;
 }
 
-export interface PerkStyle {
+interface PerkStyle {
   style: number;
   selections: { perk: number }[];
 }
