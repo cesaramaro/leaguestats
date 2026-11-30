@@ -131,30 +131,30 @@ describe("ChampionIcon", () => {
 
 describe("Match", () => {
   it("renders the searched player's game", () => {
-    render(<Match match={match()} user="Capt Tenmo" color="#c4304a" />);
+    render(<Match match={match()} puuid="puuid-ahri" color="#c4304a" />);
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
   });
 
   it("shows the error card when the player isn't in the match", () => {
-    render(<Match match={match()} user="nobody" />);
+    render(<Match match={match()} puuid="nobody" />);
     expect(screen.getByText(/Something went wrong/)).toBeInTheDocument();
   });
 
   it("marks a loss", () => {
     const lost = match({ participants: [participant({ win: false })] });
-    const { container } = render(<Match match={lost} user="Capt Tenmo" />);
+    const { container } = render(<Match match={lost} puuid="puuid-ahri" />);
     expect(container.innerHTML).toMatch(/#ea4c4c66|rgba\(234, 76, 76/);
   });
 });
 
 describe("Matches", () => {
   it("lists every match", () => {
-    render(<Matches matches={[match({}, "A"), match({}, "B")]} user="Capt Tenmo" />);
+    render(<Matches matches={[match({}, "A"), match({}, "B")]} puuid="puuid-ahri" />);
     expect(screen.getAllByText("12/3/9")).toHaveLength(2);
   });
 
   it("shows the error card with no matches", () => {
-    render(<Matches matches={[]} user="Capt Tenmo" />);
+    render(<Matches matches={[]} puuid="puuid-ahri" />);
     expect(screen.getByText(/Something went wrong/)).toBeInTheDocument();
   });
 });

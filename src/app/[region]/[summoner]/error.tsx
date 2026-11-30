@@ -1,7 +1,26 @@
 "use client";
 
-import Loading from "@/components/ui/Loading";
+import { BackgroundSummoner } from "@/components/ui/BackgroundLayer";
+import NavBarWSearch from "@/components/ui/NavBarWSearch";
 
-export default function ProfileError() {
-  return <Loading error />;
+/** Riot was busy or down, or something else broke. Not the same as "no such player". */
+export default function ProfileError({ reset }: { reset: () => void }) {
+  return (
+    <BackgroundSummoner imageSrc="/images/vex.jpg">
+      <div className="flex flex-col w-1072 h-screen m-auto">
+        <NavBarWSearch />
+        <div className="flex flex-col h-full place-content-center gap-6 px-6 font-bold text-gray-300">
+          <p className="text-4xl">We couldn&apos;t load this profile right now.</p>
+          <p className="text-2xl">Riot&apos;s servers may be busy. Wait a moment and try again.</p>
+          <button
+            type="button"
+            onClick={reset}
+            className="self-start rounded-2xl bg-black/80 px-6 py-3 text-xl text-white hover:bg-black"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    </BackgroundSummoner>
+  );
 }

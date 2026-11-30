@@ -9,8 +9,8 @@ import Stats from "./Stats";
 import Time from "./Time";
 import Error from "./Error";
 
-export default function Match({ match, user, color }: { match: MatchData; user: string; color?: string }) {
-  const player = findParticipant(match, user);
+export default function Match({ match, puuid, color }: { match: MatchData; puuid: string; color?: string }) {
+  const player = findParticipant(match, puuid);
   if (!player) {
     return (
       <div>

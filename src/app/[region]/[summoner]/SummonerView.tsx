@@ -10,7 +10,6 @@ import type { Match, SummonerProfile } from "@/lib/riot/types";
 
 /** Client half of the profile page: tints everything with the splash art's dominant colour. */
 export default function SummonerView({ profile, matches }: { profile: SummonerProfile; matches: Match[] }) {
-  const userName = String(profile.summoner.name);
   const highestMasteryID = profile.mastery[0]?.championId ?? 0;
   // TODO(NER-9): Community Dragon -> Data Dragon
   const imageSrc = `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-splashes/uncentered/${highestMasteryID}/${highestMasteryID}000.jpg`;
@@ -31,7 +30,7 @@ export default function SummonerView({ profile, matches }: { profile: SummonerPr
       <div className="flex justify-end w-1080 h-screen m-auto pt-32">
         <div className="overflow-y-auto">
           <div className="mr-5">
-            <Matches matches={matches} user={userName} color={color} />
+            <Matches matches={matches} puuid={profile.account.puuid} color={color} />
           </div>
         </div>
       </div>

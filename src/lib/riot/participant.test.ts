@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { match, participant } from "@/test/fixtures";
+import { match } from "@/test/fixtures";
 import { findParticipant } from "./participant";
 
 describe("findParticipant", () => {
-  it("finds by PUUID first", () => {
-    expect(findParticipant(match(), "nobody", "puuid-other")?.riotIdGameName).toBe("Other");
-  });
-
-  it("falls back to the Riot ID game name or the old summoner name", () => {
-    expect(findParticipant(match(), "Capt Tenmo")?.puuid).toBe("puuid-ahri");
-    const legacy = match({ participants: [participant({ riotIdGameName: undefined })] });
-    expect(findParticipant(legacy, "Capt Tenmo")?.puuid).toBe("puuid-ahri");
+  it("finds the player by PUUID", () => {
+    expect(findParticipant(match(), "puuid-other")?.riotIdGameName).toBe("Other");
   });
 
   it("returns undefined when the player isn't in the match", () => {

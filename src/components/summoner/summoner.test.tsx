@@ -7,7 +7,7 @@ import SummonerCard from "./SummonerCard";
 describe("SummonerCard", () => {
   it("shows rank, LP and win rate for a ranked player", () => {
     render(<SummonerCard profile={profile()} color="#c4304a" />);
-    expect(screen.getByText("Capt Tenmo")).toBeInTheDocument();
+    expect(screen.getByText("Capt Tenmo #7777")).toBeInTheDocument();
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("21 LP")).toBeInTheDocument();
     expect(screen.getByText("55.24% winrate")).toBeInTheDocument();
@@ -17,12 +17,6 @@ describe("SummonerCard", () => {
   it("says Unranked when there's no ranked entry", () => {
     render(<SummonerCard profile={profile({ ranked: [] })} />);
     expect(screen.getByText("Unranked")).toBeInTheDocument();
-  });
-
-  it("falls back when the name is missing", () => {
-    const p = profile();
-    render(<SummonerCard profile={{ ...p, summoner: { ...p.summoner, name: undefined } }} />);
-    expect(screen.getByText("Summoner not found")).toBeInTheDocument();
   });
 });
 

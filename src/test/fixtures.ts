@@ -62,7 +62,8 @@ const RANKED: LeagueEntry = {
 
 export function profile(overrides: Partial<SummonerProfile> = {}): SummonerProfile {
   return {
-    summoner: { id: "summ-id", puuid: "puuid-ahri", name: "Capt Tenmo", profileIconId: 4568, summonerLevel: 412 },
+    account: { puuid: "puuid-ahri", gameName: "Capt Tenmo", tagLine: "7777" },
+    summoner: { puuid: "puuid-ahri", profileIconId: 4568, summonerLevel: 412 },
     mastery: [{ championId: 103, championLevel: 7, championPoints: 412_000 }],
     ranked: [RANKED],
     matches: ["NA1_5123"],

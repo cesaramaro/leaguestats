@@ -1,9 +1,13 @@
 // The parts of Riot's API responses this app reads. Field names match Riot's JSON.
 
-export interface Summoner {
-  id?: string;
+export interface Account {
   puuid: string;
-  name?: string;
+  gameName: string;
+  tagLine: string;
+}
+
+export interface Summoner {
+  puuid: string;
   profileIconId: number;
   summonerLevel: number;
 }
@@ -67,6 +71,7 @@ export interface Match {
 
 /** What /api/region/[summoner] returns for a profile. */
 export interface SummonerProfile {
+  account: Account;
   summoner: Summoner;
   mastery: ChampionMastery[];
   ranked: LeagueEntry[];
