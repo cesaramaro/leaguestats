@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { profile } from "@/test/fixtures";
-import LoadingCard from "./loading-card";
 import SummonerCard from "./summoner-card";
 
 describe("SummonerCard", () => {
@@ -26,12 +25,5 @@ describe("SummonerCard", () => {
     const { container } = render(<SummonerCard profile={profile({ ranked: [] })} />);
     expect(screen.getByText("Unranked")).toBeInTheDocument();
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(/\/img\/profileicon\/4568\.png$/);
-  });
-});
-
-describe("LoadingCard", () => {
-  it("renders a pulsing placeholder", () => {
-    const { container } = render(<LoadingCard />);
-    expect(container.querySelector(".animate-pulse")).toBeInTheDocument();
   });
 });

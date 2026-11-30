@@ -31,6 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: riotId ? `${riotId.gameName} #${riotId.tagLine}` : "Not found" };
 }
 
+/** When this request rendered: the reference for "x mins ago", so the browser shows the same label at first. */
+const renderedAt = () => Date.now();
+
 const SummonerPage = async ({ params }: Props) => {
   const { region, summoner } = await params;
   const riotId = riotIdFrom(region, summoner);
@@ -56,7 +59,16 @@ const SummonerPage = async ({ params }: Props) => {
   // The tint is decoration too: without it the page keeps the default violet.
   const tint = mainKey ? await getChampionTint(mainKey, version).catch(() => null) : null;
 
-  return <SummonerView profile={data.profile} matches={matches} version={version} splash={splash} tint={tint} />;
+  return (
+    <SummonerView
+      profile={data.profile}
+      matches={matches}
+      version={version}
+      splash={splash}
+      tint={tint}
+      now={renderedAt()}
+    />
+  );
 };
 
 export default SummonerPage;

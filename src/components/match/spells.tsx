@@ -2,25 +2,7 @@ import Image from "next/image";
 import { runeStyleIcon } from "@/lib/ddragon/urls";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const Spells = ({ player }: { player?: PlayerSummary }) => {
-  if (!player) {
-    return (
-      <div className="flex 1/6">
-        {/* Summoner Spells */}
-        <div className="flex flex-col justify-center gap-1 w-max">
-          <span className="flex h-[1.875rem] rounded-lg overflow-hidden" />
-          <span className="flex h-[1.875rem] rounded-lg overflow-hidden" />
-        </div>
-
-        {/* Runes */}
-        <div className="flex flex-col justify-center pl-1 w-max">
-          <span className="flex h-[1.25rem] rounded-lg overflow-hidden" />
-          <span className="flex h-[1.25rem] rounded-lg overflow-hidden" />
-        </div>
-      </div>
-    );
-  }
-
+const Spells = ({ player }: { player: PlayerSummary }) => {
   const [primaryStyle, secondaryStyle] = player.runeStyles;
 
   const rune1 = runeStyleIcon(primaryStyle);

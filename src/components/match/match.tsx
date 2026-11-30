@@ -8,7 +8,7 @@ import Stats from "./stats";
 import Time from "./time";
 import Error from "./error";
 
-const Match = ({ match, version }: { match: MatchSummary; version?: string }) => {
+const Match = ({ match, version, now }: { match: MatchSummary; version?: string; now: number }) => {
   const { player } = match;
   if (!player) {
     return (
@@ -37,7 +37,7 @@ const Match = ({ match, version }: { match: MatchSummary; version?: string }) =>
       <Stats player={player} />
 
       {/* Game duration and time ago */}
-      <Time match={match} />
+      <Time match={match} now={now} />
     </Card>
   );
 };

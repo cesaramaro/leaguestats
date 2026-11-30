@@ -17,12 +17,14 @@ interface Props {
   splash: string;
   /** That champion's tint, or null when there's no main (or its art didn't load). */
   tint: ChampionTint | null;
+  /** When the server rendered the page, the reference for "x mins ago". */
+  now: number;
 }
 
 /**
  * The profile page's markup, rendered on the server. Only the search bar runs in the browser.
  */
-const SummonerView = ({ profile, matches, version, splash, tint }: Props) => {
+const SummonerView = ({ profile, matches, version, splash, tint, now }: Props) => {
   return (
     <ProfileTint tint={tint}>
       <BackgroundSummoner imageSrc={splash}>
@@ -38,7 +40,7 @@ const SummonerView = ({ profile, matches, version, splash, tint }: Props) => {
         <div className="flex justify-end w-[67.5rem] h-screen m-auto pt-32">
           <div className="overflow-y-auto">
             <div className="mr-5">
-              <Matches matches={matches} version={version} />
+              <Matches matches={matches} version={version} now={now} />
             </div>
           </div>
         </div>
