@@ -7,8 +7,8 @@
   never turns them into utilities: components can't reach for `neutral-950` or `violet-300`.
 
   Semantic tokens say what a value is for, and each aliases one primitive. Components use these only.
-  Retune a primitive to change the palette; re-point an alias to change a role. The champion tint
-  overrides `--champ` and `--champ-accent` at runtime, on any element, and everything inside follows.
+  Retune a primitive to change the palette; re-point an alias to change a role. Setting `--champ` and
+  `--champ-accent` on an element re-tints everything inside it, which is what a champion tint will do.
 */
 :root {
   /* Primitives */
@@ -65,7 +65,7 @@
   --stat-dmg: var(--orange-400);
   --stat-kp: var(--pink-400);
 
-  /* Chamfer sizes: the 45° cut on every solid control (see the `chamfer` and `cut-*` utilities). */
+  /* Chamfer sizes: how deep the 45° cut on solid controls goes. */
   --cut-xs: 3px;
   --cut-sm: 6px;
   --cut-md: 10px;
