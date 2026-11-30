@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import AtomsSection from "./atoms-section";
 import TokensSection from "./tokens-section";
 import UtilitiesSection from "./utilities-section";
 
@@ -17,5 +19,18 @@ describe("design preview", () => {
     for (const name of ["cut-lg", "text-hollow", "hatch", "mask-slice", "vector-ns", "animate-spin-fast"]) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
+  });
+
+  it("shows every atom, with chips that toggle", async () => {
+    render(<AtomsSection />);
+    for (const heading of ["Icon and Spinner", "Button", "Chip", "Avatar", "GlassCard and Meter", "Skeleton"]) {
+      expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+    }
+    const flex = screen.getByRole("button", { name: "Flex" });
+    const solo = screen.getByRole("button", { name: "Solo/Duo" });
+    await userEvent.click(flex);
+    await userEvent.click(solo);
+    expect(flex).toHaveAttribute("aria-pressed", "true");
+    expect(solo).toHaveAttribute("aria-pressed", "false");
   });
 });

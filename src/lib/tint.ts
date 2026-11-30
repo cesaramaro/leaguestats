@@ -121,6 +121,20 @@ export function accentFor(tint: string): string {
   return toHex(fromHsl({ h: (h + 180) % 360, s: clamp(s, 0.5, 0.85), l: 0.8 }));
 }
 
+/**
+ * Inline style that re-tints a subtree: `--champ` and its `--champ-accent`. Only a hex color is
+ * accepted, so a tint can never smuggle anything else into the style; anything else (or nothing)
+ * leaves the inherited tint alone.
+ */
+export function tintStyle(tint: string | undefined): Record<"--champ" | "--champ-accent", string> | undefined {
+  const rgb = tint ? parseHex(tint) : null;
+  if (!rgb) {
+    return undefined;
+  }
+  const champ = toHex(rgb);
+  return { "--champ": champ, "--champ-accent": accentFor(champ) };
+}
+
 /** WCAG relative luminance. */
 function luminance({ r, g, b }: Rgb): number {
   const [lr, lg, lb] = [r, g, b].map((c) => {

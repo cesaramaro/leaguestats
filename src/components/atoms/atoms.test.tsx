@@ -1,0 +1,274 @@
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import Avatar from "./avatar";
+import Button from "./button";
+import Chip from "./chip";
+import GlassCard from "./glass-card";
+import Icon from "./icon";
+import Meter from "./meter";
+import RelativeTime from "./relative-time";
+import Skeleton from "./skeleton";
+import Spinner from "./spinner";
+import Tooltip from "./tooltip";
+
+describe("Icon", () => {
+  it.each(["clock", "damage", "github", "gold", "home", "info", "kp", "logo", "minion", "search"] as const)(
+    "draws %s",
+    (name) => {
+      const { container } = render(<Icon name={name} />);
+      expect(container.querySelector(`svg[data-icon$="${name}-icon"]`)).toBeInTheDocument();
+    },
+  );
+
+  it("is decoration unless it has a label", () => {
+    const { container } = render(<Icon name="search" />);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    expect(svg).toHaveAttribute("height", "16");
+    render(<Icon name="github" size={18} label="GitHub" />);
+    expect(screen.getByRole("img", { name: "GitHub" })).toHaveAttribute("width", "21");
+  });
+});
+
+describe("Spinner", () => {
+  it("announces what's loading when labeled, and hides otherwise", () => {
+    render(<Spinner label="Refreshing" size={20} />);
+    expect(screen.getByRole("status", { name: "Refreshing" })).toHaveStyle({ width: "20px" });
+    const { container } = render(<Spinner />);
+    expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+describe("Button", () => {
+  it("is a chamfered button that runs its action from the keyboard", async () => {
+    const onClick = vi.fn();
+    render(
+      <Button variant="champ" icon="search" kbd="/" onClick={onClick}>
+        Refresh
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: /Refresh/ });
+    expect(button).toHaveClass("chamfer", "cut-md", "bg-champ");
+    expect(button).toHaveAttribute("type", "button");
+    await userEvent.tab();
+    expect(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("shows a spinner and can't be pressed again while loading", () => {
+    render(<Button loading>Refreshing…</Button>);
+    const button = screen.getByRole("button", { name: /Refreshing/ });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("stays focusable but does nothing when inert, so its title can say why", async () => {
+    const onClick = vi.fn();
+    render(
+      <Button inert title="You can refresh again in 1:42" onClick={onClick}>
+        Up to date
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Up to date" });
+    expect(button).toBeEnabled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("is a link with href, and small with size sm", () => {
+    render(
+      <Button href="/about" size="sm" variant="ghost" block>
+        About
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "About" });
+    expect(link).toHaveAttribute("href", "/about");
+    expect(link).toHaveClass("cut-sm", "w-full");
+  });
+});
+
+describe("Chip", () => {
+  it("is a label by default, in each tone", () => {
+    const { container } = render(
+      <>
+        <Chip tone="win">Victory</Chip>
+        <Chip tone="loss">Defeat</Chip>
+        <Chip tone="remake" icon="clock">
+          Remake
+        </Chip>
+      </>,
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText("Victory")).toHaveClass("bg-champ", "cut-sm");
+    expect(screen.getByText("Defeat").className).toContain("shadow-[inset");
+    expect(container.querySelector(".hatch svg")).toBeInTheDocument();
+  });
+
+  it("is a toggle button with onClick", async () => {
+    const onClick = vi.fn();
+    render(
+      <Chip selected onClick={onClick}>
+        Solo/Duo
+      </Chip>,
+    );
+    const chip = screen.getByRole("button", { name: "Solo/Duo" });
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    chip.focus();
+    await userEvent.keyboard(" ");
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("Avatar", () => {
+  it("frames the art, crops it, and badges the level; the cut grows with size", () => {
+    const { container } = render(
+      <Avatar name="Ahri" src="/ahri.jpg" size={104} level={412} position="60% 20%" zoom={1.5} tint="#ff9a6b" />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.style.getPropertyValue("--acut")).toBe("16px");
+    expect(root.style.getPropertyValue("--champ")).toBe("#ff9a6b");
+    expect(screen.getByRole("img", { name: "Ahri" })).toHaveStyle({ transform: "scale(1.5)" });
+    expect(screen.getByText("412")).toBeInTheDocument();
+    expect(screen.getByText("Level")).toHaveClass("sr-only");
+  });
+
+  it("shows initials without art, and a hairline instead of the frame", () => {
+    const { container, rerender } = render(<Avatar name="Midnights TS" size={32} frame={false} />);
+    expect(screen.getByRole("img", { name: "Midnights TS" })).toHaveTextContent("Mi");
+    expect(container.querySelector(".bg-glass-edge-strong")).toBeInTheDocument();
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--acut")).toBe("6px");
+    rerender(<Avatar name="Ahri" size={56} level={18} frame={false} />);
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--acut")).toBe("10px");
+    rerender(<Avatar name="Ahri" size="fluid" src="/ahri.jpg" />);
+    expect(container.firstElementChild).toHaveClass("size-full");
+  });
+
+  it("ignores a tint that isn't a color", () => {
+    const { container } = render(<Avatar name="x" tint="red; background: url(x)" />);
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--champ")).toBe("");
+  });
+});
+
+describe("GlassCard", () => {
+  it("is glass with a lit edge, as any sectioning element, tinted on request", () => {
+    render(
+      <GlassCard as="section" aria-label="Rank" tint="#6be0ff" interactive>
+        Plat II
+      </GlassCard>,
+    );
+    const card = screen.getByRole("region", { name: "Rank" });
+    expect(card).toHaveClass("glass", "lit-edge", "lit-edge-hover", "p-5");
+    expect(card.style.getPropertyValue("--champ")).toBe("#6be0ff");
+  });
+
+  it("drops its padding when flush", () => {
+    render(<GlassCard flush>row</GlassCard>);
+    expect(screen.getByText("row")).toHaveClass("p-0");
+  });
+});
+
+describe("Meter", () => {
+  it("fills the win side with champ and exposes the value", () => {
+    render(<Meter value={55.4} label="Win rate" />);
+    const meter = screen.getByRole("meter", { name: "Win rate" });
+    expect(meter).toHaveAttribute("aria-valuenow", "55");
+    expect(meter.firstElementChild).toHaveStyle({ width: "55.4%" });
+    expect(meter.className).toContain("inset_0_0_0_1px");
+  });
+
+  it("clamps the value and draws progress on a quiet track", () => {
+    render(<Meter value={140} tone="champ" label="LP" />);
+    const meter = screen.getByRole("meter", { name: "LP" });
+    expect(meter).toHaveAttribute("aria-valuenow", "100");
+    expect(meter).toHaveClass("bg-fill");
+    render(<Meter value={Number.NaN} label="None" />);
+    expect(screen.getByRole("meter", { name: "None" })).toHaveAttribute("aria-valuenow", "0");
+  });
+});
+
+describe("Skeleton", () => {
+  it("draws a labeled loading bar", () => {
+    render(<Skeleton variant="bar" label="Loading the last 20 games" />);
+    expect(screen.getByRole("progressbar", { name: "Loading the last 20 games" })).toBeInTheDocument();
+  });
+
+  it.each(["hero", "card", "chart", "match"] as const)("draws the %s shape, hidden from screen readers", (variant) => {
+    const { container } = render(<Skeleton variant={variant} />);
+    expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelectorAll(".animate-shimmer").length).toBeGreaterThan(1);
+  });
+
+  it("draws a card with a portrait and list rows, and a sized line", () => {
+    const { container } = render(
+      <>
+        <Skeleton variant="card" media rows lines={4} height={200} />
+        <Skeleton width={120} height={20} className="line" />
+        <Skeleton variant="chart" height={90} />
+      </>,
+    );
+    expect(container.querySelector(".cut-lg")).toBeInTheDocument();
+    expect(container.querySelector(".line")).toHaveStyle({ width: "120px", height: "20px" });
+  });
+});
+
+describe("Tooltip", () => {
+  it("opens on focus and closes on Escape and blur", async () => {
+    render(<Tooltip label="Kill participation">KP</Tooltip>);
+    const tooltip = screen.getByRole("tooltip", { hidden: true });
+    expect(tooltip).toHaveClass("hidden");
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "KP" })).toHaveAccessibleDescription("Kill participation");
+    expect(tooltip).not.toHaveClass("hidden");
+    await userEvent.keyboard("{Escape}");
+    expect(tooltip).toHaveClass("hidden");
+    await userEvent.tab();
+    expect(tooltip).toHaveClass("hidden");
+  });
+
+  it("opens on hover and toggles on tap", async () => {
+    render(
+      <Tooltip label="Creep score" side="top" align="end" plain>
+        CS
+      </Tooltip>,
+    );
+    const tooltip = screen.getByRole("tooltip", { hidden: true });
+    const trigger = screen.getByRole("button", { name: "CS" });
+    await userEvent.hover(trigger);
+    expect(tooltip).not.toHaveClass("hidden");
+    await userEvent.unhover(trigger);
+    expect(tooltip).toHaveClass("hidden");
+    // A tap focuses (opens) and clicks (toggles): pointer events are skipped to act like touch.
+    trigger.focus();
+    await userEvent.click(trigger, { skipHover: true });
+    expect(tooltip).toHaveClass("hidden");
+    expect(tooltip).toHaveClass("bottom-[calc(100%+8px)]", "right-0");
+  });
+});
+
+describe("RelativeTime", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const ended = Date.UTC(2026, 10, 30, 10, 0, 0);
+
+  it("renders on the server from the server's clock", () => {
+    const html = renderToString(<RelativeTime time={ended} now={ended + 5 * 60_000} />);
+    expect(html).toContain("5 mins ago");
+    expect(html).toContain('dateTime="2026-11-30T10:00:00.000Z"');
+  });
+
+  it("follows the browser's clock once it's running, minute by minute", () => {
+    vi.useFakeTimers({ now: ended + 2 * 60_000 });
+    render(<RelativeTime time={ended} now={ended} />);
+    expect(screen.getByText("2 mins ago")).toHaveAttribute("title", "2026-11-30 10:00");
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByText("3 mins ago")).toBeInTheDocument();
+  });
+});
