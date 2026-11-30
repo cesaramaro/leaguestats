@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 
-export interface DominantColorState {
+interface DominantColorState {
   data?: string;
   loading: boolean;
   error?: unknown;
@@ -10,8 +10,7 @@ export interface DominantColorState {
 
 /**
  * Average colour of an image, as hex. Replaces color-thief-react (unmaintained since 2022).
- * Keeps its render-prop shape: children({ data, loading, error }).
- * The image host must send CORS headers (Data Dragon does).
+ *  * The image host must send CORS headers (Data Dragon does).
  */
 export function useDominantColor(src?: string): DominantColorState {
   const [state, setState] = useState<DominantColorState>({ data: undefined, loading: Boolean(src), error: undefined });
@@ -78,14 +77,4 @@ export function useDominantColor(src?: string): DominantColorState {
   }, [src]);
 
   return state;
-}
-
-export default function DominantColor({
-  src,
-  children,
-}: {
-  src?: string;
-  children: (state: DominantColorState) => ReactNode;
-}) {
-  return children(useDominantColor(src));
 }

@@ -3,7 +3,7 @@ import { REGIONS, type Region } from "./regions";
 import type { ChampionMastery, LeagueEntry, Match, Summoner, SummonerProfile } from "./types";
 
 /** A Riot response that isn't 2xx. */
-export class RiotError extends Error {
+class RiotError extends Error {
   constructor(
     public status: number,
     url: string,
@@ -40,7 +40,7 @@ async function getSummoner(region: Region, name: string) {
   );
 }
 
-export async function getMatchIds(region: Region, puuid: string, count = 10) {
+async function getMatchIds(region: Region, puuid: string, count = 10) {
   return riot<string[]>(
     `${clusterHost(region)}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=${count}`,
     PROFILE_TTL,
@@ -48,7 +48,7 @@ export async function getMatchIds(region: Region, puuid: string, count = 10) {
 }
 
 /** Finished matches never change, so they are cached for good. */
-export async function getMatch(region: Region, matchId: string) {
+async function getMatch(region: Region, matchId: string) {
   return riot<Match>(`${clusterHost(region)}/lol/match/v5/matches/${matchId}`, false);
 }
 

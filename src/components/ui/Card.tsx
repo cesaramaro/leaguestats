@@ -9,7 +9,7 @@
  */
 import type { ReactNode } from "react";
 
-export type Outcome = "victory" | "defeat" | "remake";
+type Outcome = "victory" | "defeat" | "remake";
 
 interface CardProps {
   children?: ReactNode;
