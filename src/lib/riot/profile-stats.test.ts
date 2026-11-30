@@ -66,6 +66,9 @@ describe("games", () => {
   it("averages KDA, CS per minute and kill participation over the games that count", () => {
     expect(recentAverages([win, loss, remake])).toEqual({ games: 2, kda: "7.0", csPerMinute: "6.8", kp: 98 });
     expect(recentAverages([remake])).toBeNull();
+    const deathless = matchSummary({ participants: [participant({ deaths: 0 })] }, "F");
+    expect(recentAverages([deathless])?.kda).toBe("Perfect");
+    expect(championStats([deathless])[0]?.kda).toBe(Infinity);
   });
 
   it("groups games by champion, most played first", () => {
@@ -77,7 +80,9 @@ describe("games", () => {
   });
 
   it("lists teammates from two or more games together", () => {
-    expect(teammates([win, matchSummary({}, "E")])).toEqual([{ gameName: "Duo", tagLine: "NA1", wins: 2, losses: 0 }]);
+    expect(teammates([win, matchSummary({}, "E")])).toEqual([
+      { puuid: "puuid-mate", gameName: "Duo", tagLine: "NA1", wins: 2, losses: 0 },
+    ]);
     expect(teammates([win])).toEqual([]);
   });
 });

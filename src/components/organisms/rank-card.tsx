@@ -56,7 +56,7 @@ const RankCard = ({ ranked }: { ranked: LeagueEntry[] }) => {
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className={OVERLINE}>Ranked Solo/Duo</span>
+          <h2 className={`m-0 ${OVERLINE}`}>Ranked Solo/Duo</h2>
           <p className="mt-0.5 mb-0 font-display text-[32px] leading-8 font-extrabold tracking-[-.01em] font-narrow">
             {tier}
           </p>

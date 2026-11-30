@@ -67,6 +67,21 @@ describe("summarizeMatch", () => {
     expect(summarizeMatch(carried, "puuid-ahri").verdict).toBeNull(); // a win, but not the top damage
   });
 
+  it("reads Arena's duo as the team, not the whole side", () => {
+    const arena = match({
+      queueId: 1700,
+      gameMode: "CHERRY",
+      participants: [
+        participant({ playerSubteamId: 3 }),
+        participant({ puuid: "partner", riotIdGameName: "Partner", playerSubteamId: 3, kills: 4 }),
+        participant({ puuid: "stranger", riotIdGameName: "Stranger", playerSubteamId: 5, kills: 30 }),
+      ],
+    });
+    const summary = summarizeMatch(arena, "puuid-ahri");
+    expect(summary.allies.map((a) => a.gameName)).toEqual(["Partner"]);
+    expect(summary.player?.kp).toBe(100);
+  });
+
   it("calls a game someone never joined a remake, with no verdict", () => {
     const m = match({ participants: [participant({ gameEndedInEarlySurrender: true })] });
     expect(summarizeMatch(m, "puuid-ahri")).toMatchObject({ remake: true, verdict: null });

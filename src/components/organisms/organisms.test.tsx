@@ -5,6 +5,7 @@ import { matchSummary, participant } from "@/test/fixtures";
 import type { MatchSummary, PlayerSummary } from "@/lib/riot/match-summary";
 import ChampionList from "./champion-list";
 import MatchCard from "./match-card";
+import MiniIdentity from "./mini-identity";
 import ProfileNav from "./profile-nav";
 import RankCard from "./rank-card";
 import RefreshButton from "./refresh-button";
@@ -85,6 +86,7 @@ describe("ChampionList", () => {
         champions={[
           { championId: 103, key: "Ahri", name: "Ahri", wins: 3, losses: 1, kda: 4.25 },
           { championId: 222, key: "Jinx", name: "Jinx", wins: 0, losses: 1, kda: 1 },
+          { championId: 25, key: "Morgana", name: "Morgana", wins: 1, losses: 0, kda: Infinity },
         ]}
         version="16.1.1"
         caption="last 5 games"
@@ -93,7 +95,8 @@ describe("ChampionList", () => {
     expect(screen.getByText("75%")).toHaveClass("text-champ");
     expect(screen.getByText("0%")).toHaveClass("text-ink-faint");
     expect(screen.getByText("4.3")).toBeInTheDocument();
-    expect(screen.getByText("1 game")).toBeInTheDocument();
+    expect(screen.getByText("Perfect")).toBeInTheDocument();
+    expect(screen.getAllByText("1 game")).toHaveLength(2);
   });
 });
 
@@ -104,10 +107,14 @@ describe("ProfileNav", () => {
         sections={[{ label: "Summary", value: "summary", href: "/na/x", count: 3 }]}
         value="summary"
         aside="Updated just now"
-        name="Midnights TS"
-        tag="7777"
-        iconSrc="/icon.png"
-        rank={{ label: "Platinum II", lp: 21, emblemSrc: "/images/rank/platinum.png" }}
+        identity={
+          <MiniIdentity
+            name="Midnights TS"
+            tag="7777"
+            iconSrc="/icon.png"
+            rank={{ label: "Platinum II", lp: 21, emblemSrc: "/images/rank/platinum.png" }}
+          />
+        }
         action={<button type="button">Refresh</button>}
       />,
     );

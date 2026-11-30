@@ -90,7 +90,10 @@ export function summarizeMatch(
   champions: ReadonlyMap<number, Champion> = new Map(),
 ): MatchSummary {
   const p = findParticipant(match, puuid);
-  const team = p ? match.info.participants.filter((q) => q.teamId === p.teamId) : [];
+  // In Arena the 100/200 sides hold several duos; the player's team is their duo.
+  const sameTeam = (q: Participant) =>
+    p?.playerSubteamId ? q.playerSubteamId === p.playerSubteamId : q.teamId === p?.teamId;
+  const team = p ? match.info.participants.filter(sameTeam) : [];
   const remake = match.info.participants.some((q) => q.gameEndedInEarlySurrender === true);
   const teamKills = team.reduce((sum, q) => sum + q.kills, 0);
   const champion = p ? champions.get(p.championId) : undefined;

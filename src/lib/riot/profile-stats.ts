@@ -78,7 +78,7 @@ export function recentAverages(matches: MatchSummary[]) {
   const withKp = games.filter((m) => m.player.kp !== null);
   return {
     games: games.length,
-    kda: (sum((m) => m.player.kills + m.player.assists) / Math.max(1, deaths)).toFixed(1),
+    kda: deaths === 0 ? "Perfect" : (sum((m) => m.player.kills + m.player.assists) / deaths).toFixed(1),
     csPerMinute: minutes > 0 ? (sum((m) => m.player.cs) / minutes).toFixed(1) : "0.0",
     kp: withKp.length > 0 ? Math.round(withKp.reduce((t, m) => t + (m.player.kp ?? 0), 0) / withKp.length) : null,
   };
@@ -90,7 +90,7 @@ export interface ChampionStats {
   name: string;
   wins: number;
   losses: number;
-  /** (kills + assists) / deaths over these games. */
+  /** (kills + assists) / deaths over these games; Infinity without a death. */
   kda: number;
 }
 
@@ -114,11 +114,12 @@ export function championStats(matches: MatchSummary[]): ChampionStats[] {
     byChampion.set(player.championId, stats);
   }
   return [...byChampion.values()]
-    .map(({ takedowns, deaths, ...stats }) => ({ ...stats, kda: takedowns / Math.max(1, deaths) }))
+    .map(({ takedowns, deaths, ...stats }) => ({ ...stats, kda: deaths === 0 ? Infinity : takedowns / deaths }))
     .toSorted((a, b) => b.wins + b.losses - (a.wins + a.losses) || b.wins - a.wins);
 }
 
 export interface Teammate {
+  puuid: string;
   gameName: string;
   tagLine: string;
   wins: number;
@@ -130,7 +131,7 @@ export function teammates(matches: MatchSummary[]): Teammate[] {
   const byPlayer = new Map<string, Teammate>();
   for (const m of played(matches)) {
     for (const ally of m.allies) {
-      const mate = byPlayer.get(ally.puuid) ?? { gameName: ally.gameName, tagLine: ally.tagLine, wins: 0, losses: 0 };
+      const mate = byPlayer.get(ally.puuid) ?? { ...ally, wins: 0, losses: 0 };
       mate[m.player.win ? "wins" : "losses"] += 1;
       byPlayer.set(ally.puuid, mate);
     }

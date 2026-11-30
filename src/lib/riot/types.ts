@@ -36,6 +36,8 @@ export interface Participant {
   puuid: string;
   /** 100 (blue) or 200 (red). */
   teamId: number;
+  /** Arena's duo: there, a team is the players sharing this, not the 100/200 side. */
+  playerSubteamId?: number;
   summonerName?: string;
   riotIdGameName?: string;
   riotIdTagline?: string;

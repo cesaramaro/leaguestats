@@ -394,8 +394,11 @@
 @layer base {
   html {
     color-scheme: dark;
-    /* The TopBar sticks to the top: keep focused elements and anchors from landing under it. */
-    scroll-padding-top: 5rem;
+    /*
+      The TopBar sticks to the top, and on profiles the section tabs stick under it (about 120px in
+      all): keep focused elements and anchors from landing under them.
+    */
+    scroll-padding-top: 8rem;
     /* No double-tap zoom delay on taps. */
     touch-action: manipulation;
   }

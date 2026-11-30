@@ -92,6 +92,12 @@ describe("profile route", () => {
     expect(screen.queryByRole("region", { name: "Form" })).not.toBeInTheDocument();
   });
 
+  it("has no win rate, not 0%, for a rank with no games yet", () => {
+    const entry = { queueType: "RANKED_SOLO_5x5", tier: "SILVER", rank: "IV", leaguePoints: 0, wins: 0, losses: 0 };
+    view({ profile: profile({ ranked: [entry] }) });
+    expect(within(screen.getByRole("region", { name: "Player" })).queryByText("0%")).not.toBeInTheDocument();
+  });
+
   it("has loading, not-found and error states", () => {
     const { container, unmount } = render(<LoadingProfile />);
     expect(container.querySelector(".animate-shimmer")).toBeInTheDocument();

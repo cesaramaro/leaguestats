@@ -9,7 +9,7 @@ import type { ChampionStats } from "@/lib/riot/profile-stats";
 
 const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
 const GRID = "grid grid-cols-[36px_1fr_64px_36px] items-center gap-3";
-const NUMBER = "font-display text-base leading-[18px] font-extrabold font-narrow";
+const NUMBER = "font-display text-base leading-[18px] font-extrabold tabular-nums font-narrow";
 
 interface ChampionListProps {
   champions: ChampionStats[];
@@ -25,7 +25,7 @@ interface ChampionListProps {
 const ChampionList = ({ champions, version, caption, limit = 5 }: ChampionListProps) => (
   <GlassCard as="section" aria-label="Champions" className="flex-col gap-4">
     <div className="flex items-baseline justify-between">
-      <span className={OVERLINE}>Champions</span>
+      <h2 className={`m-0 ${OVERLINE}`}>Champions</h2>
       <span className="font-mono text-data-sm text-ink-faint">{caption}</span>
     </div>
     <div
@@ -60,7 +60,7 @@ const ChampionList = ({ champions, version, caption, limit = 5 }: ChampionListPr
               <Meter value={wr} className="h-[3px]! w-full" label={`${c.name}: ${wr}% win rate`} />
             </div>
             <Tooltip label="KDA: kills plus assists for each death, over these games." align="end" plain>
-              <b className={cx(NUMBER, "text-right")}>{c.kda.toFixed(1)}</b>
+              <b className={cx(NUMBER, "text-right")}>{Number.isFinite(c.kda) ? c.kda.toFixed(1) : "Perfect"}</b>
             </Tooltip>
           </li>
         );

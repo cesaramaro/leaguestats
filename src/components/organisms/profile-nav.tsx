@@ -1,9 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Avatar from "@/components/atoms/avatar";
 import { cx } from "@/lib/cx";
 
 interface Section {
@@ -19,11 +17,8 @@ interface ProfileNavProps {
   value: string;
   /** A mono note at the far right at rest ("Updated 4 mins ago"). */
   aside?: ReactNode;
-  /** The mini identity shown once the bar sticks. */
-  name: string;
-  tag: string;
-  iconSrc: string;
-  rank?: { label: string; lp?: number; emblemSrc?: string };
+  /** Who you're looking at (MiniIdentity), shown once the bar sticks. */
+  identity?: ReactNode;
   /** The page's one champ action, shown once the bar sticks (Refresh). */
   action?: ReactNode;
   /**
@@ -41,7 +36,7 @@ const STICK_AT = 64;
  * hero scrolls away, the bar sticks under the TopBar as a glass pill with a mini identity and the
  * Refresh action, so who you're looking at and the main action never scroll away.
  */
-const ProfileNav = ({ sections, value, aside, name, tag, iconSrc, rank, action, className }: ProfileNavProps) => {
+const ProfileNav = ({ sections, value, aside, identity, action, className }: ProfileNavProps) => {
   const sentinel = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
 
@@ -72,31 +67,11 @@ const ProfileNav = ({ sections, value, aside, name, tag, iconSrc, rank, action, 
             "flex items-center font-sans text-ink transition-[background,box-shadow] duration-200",
             stuck
               ? "h-14 gap-4 rounded-lg bg-ground/90 pr-2 pl-3 shadow-[inset_0_0_0_1px_var(--glass-edge),var(--shadow-card-hover)] backdrop-blur-glass @lg:pr-3 @lg:pl-4 @2xl:gap-5"
-              : "h-[52px] gap-6 shadow-[inset_0_-1px_0_var(--line)]",
+              : // The same height as stuck, so the content below doesn't jump when the bar sticks.
+                "h-14 gap-6 shadow-[inset_0_-1px_0_var(--line)]",
           )}
         >
-          {stuck ? (
-            <div className="flex h-8 shrink-0 items-center gap-3 pr-4 shadow-[inset_-1px_0_0_var(--line)] @2xl:pr-5">
-              <Avatar src={iconSrc} name={`${name}'s icon`} size={32} />
-              <b className="hidden font-display text-[15px] leading-none font-black tracking-[-.02em] whitespace-nowrap font-expanded @2xl:inline">
-                {name}
-                <i className="ml-[3px] font-mono text-[11px] font-medium tracking-normal text-ink-faint not-italic">
-                  #{tag}
-                </i>
-              </b>
-              {rank ? (
-                <span className="hidden items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-ink-muted @4xl:inline-flex">
-                  {rank.emblemSrc ? (
-                    <Image src={rank.emblemSrc} alt="" width={22} height={22} className="size-[22px] object-contain" />
-                  ) : null}
-                  {rank.label}
-                  {rank.lp === undefined ? null : (
-                    <em className="font-mono text-[11px] text-champ not-italic">{rank.lp} LP</em>
-                  )}
-                </span>
-              ) : null}
-            </div>
-          ) : null}
+          {stuck ? identity : null}
           <nav
             aria-label="Profile sections"
             className="flex h-full min-w-0 flex-1 items-stretch gap-5 overflow-x-auto pr-8 scrollbar-none mask-fade-r @2xl:gap-6 @2xl:pr-0"

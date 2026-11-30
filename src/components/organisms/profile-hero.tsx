@@ -50,7 +50,10 @@ const ProfileHero = ({ name, tag, region, level, iconSrc, main, updated, stats, 
             <Avatar src={iconSrc} name={`${name}'s icon`} level={level} size="fluid" />
           </div>
           <div className="flex min-w-0 flex-col gap-2 @2xl:flex-1 @2xl:gap-3 @2xl:pb-1">
-            <h1 className="m-0 overflow-hidden font-display text-[30px] leading-[.95] font-black tracking-[-.03em] text-ellipsis whitespace-nowrap text-shadow-art font-expanded @lg:text-[40px] @2xl:text-hero">
+            <h1
+              translate="no"
+              className="m-0 overflow-hidden font-display text-[30px] leading-[.95] font-black tracking-[-.03em] text-ellipsis whitespace-nowrap text-shadow-art font-expanded @lg:text-[40px] @2xl:text-hero"
+            >
               {name}{" "}
               <span className="align-[.55em] font-mono text-[.36em] font-medium tracking-normal text-ink-muted">
                 #{tag}

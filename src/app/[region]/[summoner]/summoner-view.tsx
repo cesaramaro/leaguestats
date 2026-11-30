@@ -6,6 +6,7 @@ import type { StatItem } from "@/components/molecules/stat-strip";
 import Tabs from "@/components/molecules/tabs";
 import ChampionList from "@/components/organisms/champion-list";
 import MatchCard from "@/components/organisms/match-card";
+import MiniIdentity from "@/components/organisms/mini-identity";
 import ProfileHero from "@/components/organisms/profile-hero";
 import ProfileNav from "@/components/organisms/profile-nav";
 import RankCard from "@/components/organisms/rank-card";
@@ -62,7 +63,8 @@ function heroStats(profile: SummonerProfile, matches: MatchSummary[]): StatItem[
   const solo = soloQueue(profile.ranked);
   const recent = recentAverages(matches);
   const over = recent ? `last ${recent.games} ${recent.games === 1 ? "game" : "games"}` : "no recent games";
-  const wr = solo ? winRate(solo.wins, solo.losses) : null;
+  // A rank with no games yet has no win rate, not 0%.
+  const wr = solo && solo.wins + solo.losses > 0 ? winRate(solo.wins, solo.losses) : null;
   return [
     {
       label: "Rank",
@@ -73,7 +75,7 @@ function heroStats(profile: SummonerProfile, matches: MatchSummary[]): StatItem[
     },
     {
       label: "Win rate",
-      value: wr === null || !solo ? "–" : `${wr}%`,
+      value: wr === null ? "–" : `${wr}%`,
       sub: solo ? `${solo.wins}W ${solo.losses}L` : "no ranked games",
       tone: wr === null ? undefined : wr >= 50 ? "win" : "loss",
       hint: "Win rate: the share of this season's Solo/Duo games you won.",
@@ -108,7 +110,9 @@ const SummonerView = ({ region, profile, matches, version, splash, main, tint, t
   const solo = soloQueue(profile.ranked);
   const icon = profileIcon(version, profile.summoner.profileIconId);
   const games = matches.filter((m): m is MatchSummary & { player: PlayerSummary } => m.player !== null);
-  const over = `last ${games.length} ${games.length === 1 ? "game" : "games"}`;
+  // Remakes don't count, as in the numbers this captions.
+  const counted = recentAverages(games)?.games ?? 0;
+  const over = `last ${counted} ${counted === 1 ? "game" : "games"}`;
   const champions = championStats(games);
   const mates = teammates(games);
 
@@ -147,10 +151,16 @@ const SummonerView = ({ region, profile, matches, version, splash, main, tint, t
           sections={[{ label: "Summary", value: "summary", href: `/${region}/${riotIdSlug(profile.account)}` }]}
           value="summary"
           aside={updated}
-          name={gameName}
-          tag={tagLine}
-          iconSrc={icon}
-          rank={solo ? { label: rankName(solo), lp: solo.leaguePoints, emblemSrc: emblemFor(solo.tier) } : undefined}
+          identity={
+            <MiniIdentity
+              name={gameName}
+              tag={tagLine}
+              iconSrc={icon}
+              rank={
+                solo ? { label: rankName(solo), lp: solo.leaguePoints, emblemSrc: emblemFor(solo.tier) } : undefined
+              }
+            />
+          }
           action={refresh}
         />
         <ProfileLayout

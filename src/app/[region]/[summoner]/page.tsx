@@ -42,6 +42,17 @@ const tintFor = (key: string) =>
     .then((t) => t?.champ)
     .catch(() => undefined);
 
+/** How long the page waits for the match cards' tints. Samples still running finish and are cached for the next view. */
+const CARD_TINT_WAIT_MS = 800;
+
+const withDeadline = <T,>(promise: Promise<T>, ms: number): Promise<T | undefined> =>
+  Promise.race([
+    promise,
+    new Promise<undefined>((resolve) => {
+      setTimeout(resolve, ms);
+    }),
+  ]);
+
 const SummonerPage = async ({ params, searchParams }: Props) => {
   const { region, summoner } = await params;
   const riotId = riotIdFrom(region, summoner);
@@ -72,7 +83,12 @@ const SummonerPage = async ({ params, searchParams }: Props) => {
   // Tints are decoration too: the page's comes from the main, each match card's from the champion in
   // it. They're read at once; without one the page keeps the default violet, and a card the page's tint.
   const keys = [...new Set(matches.flatMap((m) => (m.player ? [m.player.championKey] : [])))];
-  const [tint, ...cardTints] = await Promise.all([main ? tintFor(main.key) : undefined, ...keys.map(tintFor)]);
+  // The page's tint is worth waiting for (up to the download's own timeout); a card's isn't, so the
+  // cards wait briefly and fall back to the page's tint until their champion's sample is cached.
+  const [tint, ...cardTints] = await Promise.all([
+    main ? tintFor(main.key) : undefined,
+    ...keys.map((key) => withDeadline(tintFor(key), CARD_TINT_WAIT_MS)),
+  ]);
   const tints = new Map(keys.map((key, n) => [key, cardTints[n]]));
 
   const { gameName, tagLine } = data.profile.account;
