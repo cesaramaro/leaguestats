@@ -2,7 +2,7 @@ import SummonerCard from '../../components/summoner/SummonerCard'
 import useSWR from 'swr'
 import { useRouter } from 'next/router'
 import NavBarWSearch from "../../components/common/NavBarWSearch"
-import Color from "color-thief-react";
+import Color from "../../components/common/DominantColor";
 import { BackgroundSummoner } from "../../components/common/BackgroundLayer";
 import Loading from '../../components/common/Loading'
 import { shiftColor } from '../../lib/shiftColor'
@@ -30,7 +30,7 @@ export default function Summoner() {
     // * page html becomes children of Color for efficiency and only calculating color once
     // * color is passed on to components with data variable and giving them the prop 'color'
 
-    <Color src={imageSrc} format="hex" crossOrigin="anonymous">
+    <Color src={imageSrc}>
       {({ data, loading, error }) => (
         <BackgroundSummoner color={shiftColor(data)} imageSrc={imageSrc}>
 

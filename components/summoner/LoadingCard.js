@@ -1,5 +1,4 @@
 import { useSummoner } from"../../hooks/helper"
-import Color from "color-thief-react";
 import { brighten, } from "../../lib/shiftColor";
 import AccentBorder from "../common/BorderAccent";
 import Card from "../common/card";
