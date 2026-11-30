@@ -27,7 +27,9 @@ const Loading = () => (
       <div className={`${SHELL} mt-16 mb-5 sm:mt-24 lg:mt-[110px]`}>
         <Skeleton variant="hero" />
       </div>
-      <div className={`${SHELL} h-14 shadow-[inset_0_-1px_0_var(--line)]`} />
+      <div className={SHELL}>
+        <div className="h-14 shadow-[inset_0_-1px_0_var(--line)]" />
+      </div>
       <ProfileLayout
         className="pt-5 pb-12"
         aside={
