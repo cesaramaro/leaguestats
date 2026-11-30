@@ -20,20 +20,20 @@ function IconNavBar(props) {
     return (
         <Card className="flex font-Inter font-black text-2xl h-80 justify-between" color={props.color}>
             < p className="text-white text-center" > nt. </p >
-            <Link href="/">
-                <a className=' text-white'>
-                    <HomeIcon height='2rem' />
-                </a>
+            <Link href="/" className=' text-white'>
+
+                <HomeIcon height='2rem' />
+
             </Link>
-            <Link href="/about">
-                <a className=' text-white'>
-                    <InfoIcon height='2rem' />
-                </a>
+            <Link href="/about" className=' text-white'>
+
+                <InfoIcon height='2rem' />
+
             </Link>
-            <Link href="https://github.com/cesaramaro/leaguestats">
-                <a className="text-white">
-                    <GitHub height='2rem' />
-                </a>
+            <Link href="https://github.com/cesaramaro/leaguestats" className="text-white">
+
+                <GitHub height='2rem' />
+
             </Link>
         </Card>
     );

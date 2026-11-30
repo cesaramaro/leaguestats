@@ -19,16 +19,16 @@ export default function NavBar(props) {
   return (
     <nav className="flex fixed w-full p-6 font-Inter font-semibold text-2xl">
       <Card className="flex items-center h-80 card" color={props.color}>
-        <Link href={'/'}>
-          <a className="h-10">
-            <LogoIcon height='100%' />
-          </a>
+        <Link href={'/'} className="h-10">
+
+          <LogoIcon height='100%' />
+
         </Link>
-        <Link href={'/'}>
-          <a className="px-6"> Home </a>
+        <Link href={'/'} className="px-6">
+           Home 
         </Link>
-        <Link href={'/about'}>
-          <a className="" href="../pages/Home"> About </a>
+        <Link href={'/about'} className="">
+           About 
         </Link>
       </Card>
 
@@ -38,5 +38,5 @@ export default function NavBar(props) {
         </a>
       </div>
     </nav>
-  )
+  );
 }

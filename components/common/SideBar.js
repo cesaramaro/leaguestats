@@ -15,20 +15,19 @@ import Card from './Card'
 export default function SideBar(props) {
 
     return (
-
         <nav className="fixed p-6 font-Inter font-semibold text-2xl">
             <Card className="flex flex-col place-content-center w-80 gap-6" color={props.color}>
                 <p className="text-white text-center"> nt. </p>
-                <Link href={'/'}>
-                    <a className=' text-white'>
-                        <HomeIcon width='2rem' />
-                    </a>
+                <Link href={'/'} className=' text-white'>
+
+                    <HomeIcon width='2rem' />
+
                 </Link>
 
-                <Link href={'/about'}>
-                    <a className=' text-white' href="">
-                        <InfoIcon width='2rem' />
-                    </a>
+                <Link href={'/about'} className=' text-white'>
+
+                    <InfoIcon width='2rem' />
+
                 </Link>
 
                 <a className="text-white" href="https://github.com/cesaramaro/leaguestats">
@@ -36,5 +35,5 @@ export default function SideBar(props) {
                 </a>
             </Card>
         </nav >
-    )
+    );
 }
