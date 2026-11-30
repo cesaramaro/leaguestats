@@ -174,7 +174,7 @@ describe("profile route", () => {
     expect(refresh).toHaveBeenCalledOnce();
     expect(reset).toHaveBeenCalledOnce();
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(31_000);
     });
     expect(refresh).toHaveBeenCalledTimes(2);
     await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));

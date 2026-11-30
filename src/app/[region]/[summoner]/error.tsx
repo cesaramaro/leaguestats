@@ -10,8 +10,10 @@ import Backdrop from "@/components/templates/backdrop";
 import TopBar from "@/components/templates/top-bar";
 
 /** How long before the page tries again by itself, and how many times it does before leaving it to the player. */
-const RETRY_IN_SECONDS = 30;
+const RETRY_IN_MS = 30_000;
 const AUTO_RETRIES = 5;
+
+const inRetryWait = () => Date.now() + RETRY_IN_MS;
 
 /**
  * Riot was busy or down, or something else broke. Not the same as "no such player" (that's
@@ -19,7 +21,10 @@ const AUTO_RETRIES = 5;
  */
 const ProfileError = ({ reset }: { reset: () => void }) => {
   const router = useRouter();
-  const [seconds, setSeconds] = useState(RETRY_IN_SECONDS);
+  // When the next try is due, and the clock the countdown is read from (it ticks once a second).
+  const [due, setDue] = useState(inRetryWait);
+  const [now, setNow] = useState(due - RETRY_IN_MS);
+  const seconds = Math.max(1, Math.ceil((due - now) / 1000));
   const [retries, setRetries] = useState(0);
   const auto = retries < AUTO_RETRIES;
   const [toast, setToast] = useState(true);
@@ -27,31 +32,29 @@ const ProfileError = ({ reset }: { reset: () => void }) => {
   // The error came from the server render, so fetch the page again before re-rendering it.
   const retry = () => {
     // Each try, by hand or by itself, starts the wait over.
-    setSeconds(RETRY_IN_SECONDS);
+    setDue(inRetryWait());
     startTransition(() => {
       router.refresh();
       reset();
     });
   };
 
+  // Once a second: move the countdown, and when the try is due, try again by itself (a few times,
+  // then leave it to the player). It reads the real clock, so a late or batched tick still counts.
+  const tick = useEffectEvent(() => {
+    const time = Date.now();
+    setNow(time);
+    if (auto && time >= due) {
+      setRetries((n) => n + 1);
+      retry();
+    }
+  });
   useEffect(() => {
-    const timer = setInterval(() => {
-      setSeconds((left) => Math.max(0, left - 1));
-    }, 1000);
+    const timer = setInterval(tick, 1000);
     return () => {
       clearInterval(timer);
     };
   }, []);
-
-  const retryNow = useEffectEvent(() => {
-    setRetries((n) => n + 1);
-    retry();
-  });
-  useEffect(() => {
-    if (seconds === 0 && auto) {
-      retryNow();
-    }
-  }, [seconds, auto]);
 
   return (
     <Backdrop src="/images/vex.jpg" muted>
@@ -77,9 +80,7 @@ const ProfileError = ({ reset }: { reset: () => void }) => {
               It&apos;s not you: League&apos;s servers are busy or down, or something broke on our end, so we
               couldn&apos;t read this profile.{" "}
               {/* Not live: a countdown read out every second would drown everything else. */}
-              <span>
-                {auto ? (seconds > 0 ? `We'll try again in ${seconds}s.` : "Trying again…") : "Try again in a bit."}
-              </span>
+              <span>{auto ? `We'll try again in ${seconds}s.` : "Try again in a bit."}</span>
             </p>
           </EmptyState>
         </main>
