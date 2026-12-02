@@ -8,7 +8,12 @@ import Stats from "./stats";
 import Time from "./time";
 import Error from "./error";
 
-const Match = ({ match, color }: { match: MatchSummary; color?: string }) => {
+interface MatchProps {
+  match: MatchSummary;
+  color?: string;
+}
+
+const Match = ({ match, color }: MatchProps) => {
   const { player } = match;
   if (!player) {
     return (

@@ -5,7 +5,12 @@ import { useChampionKey, useDDragonVersion } from "@/components/ui/ddragon-versi
 import { championIcon } from "@/lib/ddragon/urls";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const ChampionIcon = ({ player, color }: { player?: PlayerSummary; color?: string }) => {
+interface ChampionIconProps {
+  player?: PlayerSummary;
+  color?: string;
+}
+
+const ChampionIcon = ({ player, color }: ChampionIconProps) => {
   const version = useDDragonVersion();
   const championKey = useChampionKey(player?.championId ?? -1, player?.championName ?? "");
   if (!player) {

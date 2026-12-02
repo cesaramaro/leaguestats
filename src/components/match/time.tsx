@@ -1,7 +1,11 @@
 import ClockIcon from "@/assets/icons/clock-icon.svg";
 import type { MatchSummary } from "@/lib/riot/match-summary";
 
-const Time = ({ match }: { match?: MatchSummary }) => {
+interface TimeProps {
+  match?: MatchSummary;
+}
+
+const Time = ({ match }: TimeProps) => {
   if (!match) {
     return <div className="flex flex-col place-items-center text-sm w-1/6 gap-1" />;
   }

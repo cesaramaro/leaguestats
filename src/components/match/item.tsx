@@ -5,8 +5,13 @@ import type { CSSProperties } from "react";
 import { useDDragonVersion } from "@/components/ui/ddragon-version";
 import { itemIcon } from "@/lib/ddragon/urls";
 
+interface ItemProps {
+  item?: number;
+  color?: CSSProperties;
+}
+
 /** One item slot. Item 0 means an empty slot. */
-const Item = ({ item, color }: { item?: number; color?: CSSProperties }) => {
+const Item = ({ item, color }: ItemProps) => {
   const version = useDDragonVersion();
   return (
     <div className="flex flex-col items-center">

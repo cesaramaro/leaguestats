@@ -21,7 +21,12 @@ const EMBLEMS = new Set([
   "challenger",
 ]);
 
-const SummonerCard = ({ profile, color }: { profile: SummonerProfile; color?: string }) => {
+interface SummonerCardProps {
+  profile: SummonerProfile;
+  color?: string;
+}
+
+const SummonerCard = ({ profile, color }: SummonerCardProps) => {
   const version = useDDragonVersion();
   const summonerInfo = profile.summoner;
   const rankedInfo = profile.ranked[0];

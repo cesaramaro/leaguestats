@@ -2,7 +2,12 @@ import type { MatchSummary } from "@/lib/riot/match-summary";
 import Match from "./match";
 import Error from "./error";
 
-const Matches = ({ matches, color }: { matches: MatchSummary[]; color?: string }) => {
+interface MatchesProps {
+  matches: MatchSummary[];
+  color?: string;
+}
+
+const Matches = ({ matches, color }: MatchesProps) => {
   if (matches.length === 0) {
     return (
       <div>
