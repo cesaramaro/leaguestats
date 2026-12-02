@@ -65,6 +65,12 @@
   --stat-dmg: var(--orange-400);
   --stat-kp: var(--pink-400);
 
+  /*
+    How much of the champion's color tints the surfaces. Mixed where it's used, since `--champ` is set
+    per page: a color mixed here would keep the default violet.
+  */
+  --champ-wash: 8%;
+
   /* Chamfer sizes: how deep the 45° cut on solid controls goes. */
   --cut-xs: 3px;
   --cut-sm: 6px;
@@ -296,18 +302,28 @@
   @apply font-sans text-overline uppercase text-ink-faint;
 }
 
-/* The one surface: blurred glass with an 8% champ wash and the card shadow. */
+/*
+  The page's ground with the champ wash mixed in, so the splash fades into the champion's color instead
+  of plain black. The Backdrop sets it, so everything on `ground` inside the page takes it too.
+*/
+@utility champ-ground {
+  --ground: color-mix(in srgb, var(--champ) var(--champ-wash), var(--neutral-950));
+}
+
+/* The one surface: blurred glass with the champ wash and the card shadow. */
 @utility glass {
-  background:
-    linear-gradient(color-mix(in srgb, var(--champ) 8%, transparent), color-mix(in srgb, var(--champ) 8%, transparent)),
-    var(--glass);
-  backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  @apply glass-plain;
   box-shadow: var(--shadow-card);
 }
 
-/* Glass without the wash or shadow, for bars and strips. */
+/* Glass without the shadow, for bars and strips. It keeps the wash, so every surface takes the tint. */
 @utility glass-plain {
-  background: var(--glass);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--champ) var(--champ-wash), transparent),
+      color-mix(in srgb, var(--champ) var(--champ-wash), transparent)
+    ),
+    var(--glass);
   backdrop-filter: blur(var(--blur-glass)) saturate(140%);
 }
 
