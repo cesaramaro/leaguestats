@@ -1,6 +1,6 @@
 import NavBar from "@/components/ui/nav-bar";
-import SearchBar from "@/components/molecules/search-bar";
-import Footer from "@/components/molecules/footer";
+import SearchBar from "@/components/search/search-bar";
+import Footer from "@/components/layout/footer";
 import { BackgroundHome } from "@/components/ui/background-layer";
 
 const Home = () => {

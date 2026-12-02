@@ -1,4 +1,4 @@
-import Skeleton from "@/components/atoms/skeleton";
+import Skeleton from "./skeleton";
 import NavBarWSearch from "@/components/ui/nav-bar-with-search";
 import { BackgroundSummoner } from "@/components/ui/background-layer";
 

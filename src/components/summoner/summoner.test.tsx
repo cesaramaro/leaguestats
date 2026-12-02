@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { profile } from "@/test/fixtures";
-import RememberSearch from "./remember-search";
 import SummonerCard from "./summoner-card";
 
 describe("SummonerCard", () => {
@@ -26,15 +25,5 @@ describe("SummonerCard", () => {
     const { container } = render(<SummonerCard profile={profile({ ranked: [] })} />);
     expect(screen.getByText("Unranked")).toBeInTheDocument();
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(/\/img\/profileicon\/4568\.png$/);
-  });
-});
-
-describe("RememberSearch", () => {
-  it("adds the profile on screen to the recent searches", () => {
-    localStorage.clear();
-    render(<RememberSearch riotId="Midnights TS#7777" region="na" />);
-    expect(JSON.parse(localStorage.getItem("nt-recent-searches") ?? "[]")).toEqual([
-      { riotId: "Midnights TS#7777", region: "na" },
-    ]);
   });
 });

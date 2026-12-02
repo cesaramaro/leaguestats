@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import NavBar from "@/components/ui/nav-bar";
-import Footer from "@/components/molecules/footer";
+import Footer from "@/components/layout/footer";
 import { BackgroundHome } from "@/components/ui/background-layer";
 
 export const metadata: Metadata = { title: "About" };

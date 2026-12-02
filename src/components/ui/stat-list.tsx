@@ -1,4 +1,4 @@
-import Icon, { type IconName } from "@/components/atoms/icon";
+import Icon, { type IconName } from "./icon";
 import { cx } from "@/lib/cx";
 import { compact } from "@/lib/format";
 

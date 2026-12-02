@@ -1,4 +1,4 @@
-import SearchBar from "@/components/molecules/search-bar";
+import SearchBar from "@/components/search/search-bar";
 import GitHub from "@/assets/icons/github-icon.svg";
 import HomeIcon from "@/assets/icons/home-icon.svg";
 import InfoIcon from "@/assets/icons/info-icon.svg";

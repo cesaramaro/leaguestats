@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import HistoryFilters from "@/components/molecules/history-filters";
-import Notice from "@/components/molecules/notice";
+import HistoryFilters from "@/components/match-history/history-filters";
+import Notice from "@/components/ui/notice";
 
 /** HistoryFilters with live state, as a page would wire it to the URL. */
 export const FiltersDemo = () => {

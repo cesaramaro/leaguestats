@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useActionState, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
-import Icon from "@/components/atoms/icon";
-import Spinner from "@/components/atoms/spinner";
+import Icon from "@/components/ui/icon";
+import Spinner from "@/components/ui/spinner";
 import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
