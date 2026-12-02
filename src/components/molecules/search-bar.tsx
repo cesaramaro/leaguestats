@@ -107,13 +107,6 @@ const SearchBar = ({
     }
   }
 
-  // …and the cursor goes back to the field to fix it.
-  useEffect(() => {
-    if (state.error) {
-      input.current?.focus();
-    }
-  }, [state]);
-
   useEffect(() => {
     if (!shortcut) {
       return;
@@ -222,7 +215,11 @@ const SearchBar = ({
         }
       >
         <Icon name="search" size={small ? 15 : 18} className="text-ink-faint" />
+        {/* Keyed by the count of searches that came back, so the field remounts after each one and,
+            when it couldn't go anywhere, takes focus to be fixed (server-rendered too, without JS). */}
         <input
+          key={state.attempt}
+          autoFocus={Boolean(state.error)}
           ref={input}
           id={`${id}-input`}
           name="summoner"

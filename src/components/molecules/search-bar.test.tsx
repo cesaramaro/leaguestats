@@ -43,7 +43,12 @@ describe("SearchBar", () => {
   });
 
   it("keeps the input and says why when a search can't go anywhere", async () => {
-    search.action.mockResolvedValue({ summoner: "Faker#", region: "kr", error: "Enter a Riot ID, like Name#NA1." });
+    search.action.mockResolvedValue({
+      summoner: "Faker#",
+      region: "kr",
+      attempt: 1,
+      error: "Enter a Riot ID, like Name#NA1.",
+    });
     render(<SearchBar />);
     await userEvent.type(riotId(), "Faker#");
     await userEvent.selectOptions(region(), "kr");
@@ -53,6 +58,27 @@ describe("SearchBar", () => {
     expect(riotId()).toHaveAttribute("aria-invalid", "true");
     expect(riotId()).toHaveFocus();
     expect(region().value).toBe("kr");
+  });
+
+  it("focuses the field again after each search that can't go anywhere", async () => {
+    const error = "Enter a Riot ID, like Name#NA1.";
+    search.action
+      .mockResolvedValueOnce({ summoner: "Faker#", region: "kr", attempt: 1, error })
+      .mockResolvedValueOnce({ summoner: "Faker#", region: "kr", attempt: 2, error });
+    render(<SearchBar />);
+    await userEvent.type(riotId(), "Faker#");
+    const button = screen.getByRole("button", { name: "Search" });
+    await userEvent.click(button);
+    await waitFor(() => {
+      expect(riotId()).toHaveFocus();
+    });
+    await userEvent.click(button);
+    await waitFor(() => {
+      expect(search.action).toHaveBeenCalledTimes(2);
+    });
+    await waitFor(() => {
+      expect(riotId()).toHaveFocus();
+    });
   });
 
   it("shows a spinner and can't be submitted twice while the search is on its way", async () => {
