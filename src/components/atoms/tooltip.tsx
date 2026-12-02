@@ -71,7 +71,7 @@ const Tooltip = ({
         id={id}
         role="tooltip"
         className={cx(
-          "pointer-events-none absolute z-40 w-max max-w-60 rounded-md bg-surface px-2.5 py-2 text-left font-sans text-xs/4 font-[450] tracking-normal whitespace-normal normal-case text-ink shadow-[inset_0_0_0_1px_var(--glass-edge-strong),var(--shadow-card-hover)]",
+          "pointer-events-none absolute z-40 w-max max-w-60 rounded-md bg-surface px-2.5 py-2 text-left font-sans text-xs/4 font-book tracking-normal whitespace-normal normal-case text-ink inset-ring inset-ring-glass-edge-strong shadow-card-hover",
           side === "top" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
           align === "end" ? "right-0" : "left-0",
           open ? "animate-fade [animation-duration:.15s]" : "hidden",
