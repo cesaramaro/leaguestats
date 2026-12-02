@@ -47,8 +47,13 @@ const VERDICT = {
   },
 } as const;
 
+interface ItemsProps {
+  items: PlayerSummary["items"];
+  version: string;
+}
+
 /** Seven well slots, the trinket round; empty slots stay as wells. */
-const Items = ({ items, version }: { items: PlayerSummary["items"]; version: string }) => (
+const Items = ({ items, version }: ItemsProps) => (
   <ul
     aria-label="Items"
     className="col-span-2 col-start-2 row-start-2 m-0 grid list-none grid-cols-[repeat(7,24px)] gap-[3px] p-0 @2xl:col-span-1 @2xl:col-start-auto @2xl:row-start-auto @2xl:grid-cols-[repeat(4,24px)]"

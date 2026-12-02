@@ -2,9 +2,11 @@ import Section from "./section";
 
 const CUTS = ["cut-xs", "cut-sm", "cut-md", "cut-lg"] as const;
 
-const Label = ({ children }: { children: string }) => (
-  <span className="font-mono text-data-sm text-ink-faint">{children}</span>
-);
+interface LabelProps {
+  children: string;
+}
+
+const Label = ({ children }: LabelProps) => <span className="font-mono text-data-sm text-ink-faint">{children}</span>;
 
 /** The signature utilities, each on its own, over a strip of champ so the glass has something to blur. */
 const UtilitiesSection = () => (

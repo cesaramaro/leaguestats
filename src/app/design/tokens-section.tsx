@@ -43,7 +43,11 @@ const TYPE = [
 /** Every class here is spelled out in full so Tailwind finds it. */
 const SWATCH_ROW = "grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7";
 
-const Swatch = ({ name }: { name: string }) => (
+interface SwatchProps {
+  name: string;
+}
+
+const Swatch = ({ name }: SwatchProps) => (
   <figure className="m-0 flex flex-col gap-1.5">
     <span
       className="block h-12 rounded-md shadow-[inset_0_0_0_1px_var(--line)]"

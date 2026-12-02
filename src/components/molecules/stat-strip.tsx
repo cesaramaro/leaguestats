@@ -23,11 +23,16 @@ const TONE: Record<NonNullable<StatItem["tone"]>, string> = {
 
 const LABEL = "font-sans text-overline uppercase text-ink-faint";
 
+interface StatStripProps {
+  items: StatItem[];
+  className?: string;
+}
+
 /**
  * The answer first: rank, win rate and form in one strip of big condensed numbers. Two columns in a
  * narrow container, three from `@xl`, five from `@3xl`.
  */
-const StatStrip = ({ items, className }: { items: StatItem[]; className?: string }) => (
+const StatStrip = ({ items, className }: StatStripProps) => (
   <div className={cx("@container", className)}>
     <dl className="glass-plain lit-edge relative m-0 grid grid-cols-2 rounded-lg shadow-card @xl:grid-cols-3 @3xl:grid-cols-5">
       {items.map((item, n) => (
