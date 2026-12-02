@@ -9,11 +9,16 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
+interface PinOnScrollProps {
+  children: ReactNode;
+  className?: string;
+}
+
 /**
  * Keeps its children stuck to the top of the viewport and marks them `data-scrolled` once the page
  * has scrolled, so the bar inside can pin flat (`group-data-scrolled:` styles).
  */
-const PinOnScroll = ({ children, className }: { children: ReactNode; className?: string }) => {
+const PinOnScroll = ({ children, className }: PinOnScrollProps) => {
   const scrolled = useSyncExternalStore(
     subscribe,
     () => window.scrollY > 0,
