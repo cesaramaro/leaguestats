@@ -56,7 +56,7 @@ CI (`.github/workflows/ci.yml`) runs all of these, plus `npm audit`, a secret sc
 - **Primitives** (`--violet-300`…) are plain custom properties.
 - **Semantic tokens** (`--champ`, `--ink`, `--glass`…) alias primitives. Only the semantic tokens become Tailwind utilities, and `src/app/theme.test.ts` enforces that.
 - **Theme scales:** the type scale (`text-label`, `text-display-lg`…), tracking/leading tokens and `max-w-page` live in `@theme`.
-- **Custom utilities:** `chamfer`, `cut-*`, `glass`, `eyebrow` and `page-column`.
+- **Custom utilities:** `chamfer`, `cut-*`, `glass`, `champ-ground`, `eyebrow` and `page-column`. `glass` and `champ-ground` mix in the champion's color by `--champ-wash`.
 - Never hardcode a token's value elsewhere: the TypeScript tint code, for example, has no hex fallback for the default violet.
 
 **End-to-end mock.** `e2e/mock-riot.mjs` stands in for Riot and Data Dragon. The server reaches it through `RIOT_API_ORIGIN` and `DDRAGON_ORIGIN`, which `src/lib/test-origin.ts` only accepts on loopback, so the key can't leak elsewhere.
