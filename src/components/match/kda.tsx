@@ -8,7 +8,7 @@ interface KDAProps {
 const KDA = ({ player, gameMode }: KDAProps) => {
   if (!player) {
     return (
-      <div className="flex w-2/6 flex-col justify-center center">
+      <div className="flex flex-1 md:flex-initial md:w-2/6 flex-col justify-center center">
         <p className="" />
         <p className="flex mb-1 text-2xl font-bold"> </p>
         <p className="flex mb-1 text-1xl" />
@@ -20,7 +20,7 @@ const KDA = ({ player, gameMode }: KDAProps) => {
   const kda = deaths === 0 ? "Perfect" : ((kills + assists) / deaths).toFixed(1);
 
   return (
-    <div className="flex w-2/6 flex-col justify-center center">
+    <div className="flex flex-1 md:flex-initial md:w-2/6 flex-col justify-center center">
       <p className="">{gameMode}</p>
       <p className="flex mb-1 text-2xl font-bold">
         {kills}/{deaths}/{assists}
