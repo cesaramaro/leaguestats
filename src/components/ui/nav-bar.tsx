@@ -18,7 +18,7 @@ import Card from "./card";
 const NavBar = () => {
   return (
     <nav className="flex fixed w-full p-6 font-semibold text-2xl">
-      <Card className="flex items-center h-[5rem] card">
+      <Card className="flex items-center h-20">
         <Link href={"/"} className="h-10">
           <LogoIcon height="100%" />
         </Link>
@@ -31,7 +31,7 @@ const NavBar = () => {
       </Card>
 
       <div className="flex items-center p-6 justify-end ml-auto">
-        <a className=" text-white w-[2.5rem]" href="https://github.com/cesaramaro/leaguestats">
+        <a className="text-white w-10" href="https://github.com/cesaramaro/leaguestats">
           <GitHub height="100%" />
         </a>
       </div>
