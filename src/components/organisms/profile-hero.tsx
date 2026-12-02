@@ -52,7 +52,7 @@ const ProfileHero = ({ name, tag, region, level, iconSrc, main, updated, stats, 
           <div className="flex min-w-0 flex-col gap-2 @2xl:flex-1 @2xl:gap-3 @2xl:pb-1">
             <h1
               translate="no"
-              className="m-0 truncate font-display text-numeral leading-none font-black tracking-display text-shadow-art font-expanded @lg:text-display-sm @4xl:text-hero"
+              className="m-0 font-display text-numeral leading-none text-balance wrap-break-word font-black tracking-display text-shadow-art font-expanded @lg:text-display-sm @4xl:text-hero"
             >
               {name}{" "}
               <span className="align-[.55em] font-mono text-[.36em] font-medium tracking-normal text-ink-muted">
