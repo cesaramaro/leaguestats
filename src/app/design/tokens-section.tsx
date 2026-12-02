@@ -41,7 +41,7 @@ const TYPE = [
 ] as const;
 
 /** Every class here is spelled out in full so Tailwind finds it. */
-const SWATCH_ROW = "grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7";
+const SWATCH_ROW_CLASSES = "grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7";
 
 interface SwatchProps {
   name: string;
@@ -61,7 +61,7 @@ const Swatch = ({ name }: SwatchProps) => (
 const TokensSection = () => (
   <>
     <Section title="Colors" id="colors">
-      <div className={SWATCH_ROW}>
+      <div className={SWATCH_ROW_CLASSES}>
         {COLORS.map((name) => (
           <Swatch key={name} name={name} />
         ))}

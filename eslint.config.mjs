@@ -75,7 +75,18 @@ const eslintConfig = defineConfig([
   {
     files: ["**/*.{ts,tsx}"],
     plugins: { "better-tailwindcss": betterTailwind },
-    settings: { "better-tailwindcss": { entryPoint: "src/app/globals.css", rootFontSize: 16 } },
+    settings: {
+      "better-tailwindcss": {
+        entryPoint: "src/app/globals.css",
+        rootFontSize: 16,
+        // Class strings kept in constants are named *_CLASSES, so they're linted like className.
+        selectors: {
+          extends: [
+            { kind: "variable", name: "^[A-Z0-9_]*_CLASSES$", match: [{ type: "strings" }, { type: "objectValues" }] },
+          ],
+        },
+      },
+    },
     rules: {
       "better-tailwindcss/enforce-canonical-classes": "error",
       "better-tailwindcss/no-duplicate-classes": "error",
