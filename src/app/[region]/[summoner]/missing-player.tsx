@@ -7,8 +7,8 @@ import EmptyState from "@/components/organisms/empty-state";
 import { REGIONS, type Region } from "@/lib/riot/regions";
 import { riotIdFromPath, riotIdSlug } from "@/lib/riot/riot-id";
 
-const CHIP =
-  "chamfer cut-sm inline-flex h-[22px] items-center bg-fill px-2 font-sans text-[11px] leading-none font-semibold tracking-[.1em] text-ink-muted uppercase no-underline hover:bg-fill-hover hover:text-ink focus-visible:shadow-[inset_0_0_0_2px_var(--champ)] focus-visible:outline-none pointer-coarse:h-8";
+const CHIP_CLASSES =
+  "chamfer cut-sm inline-flex h-6 items-center bg-fill px-2 font-sans text-overline leading-none text-ink-muted uppercase no-underline hover:bg-fill-hover hover:text-ink focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-8";
 
 /** Puts the cursor in the TopBar's search, with what was searched selected, to fix it. */
 const searchAgain = () => {
@@ -47,9 +47,9 @@ const MissingPlayer = () => {
       <p className="m-0">Check the spelling and the tag after the #, or try another region.</p>
       {found ? (
         <nav aria-label="Try in another region" className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-sans text-overline text-ink-faint uppercase">Try in</span>
+          <span className="mr-1 eyebrow">Try in</span>
           {others.map((r) => (
-            <Link key={r} href={`/${r}/${riotIdSlug(found.riotId)}`} title={REGIONS[r].name} className={CHIP}>
+            <Link key={r} href={`/${r}/${riotIdSlug(found.riotId)}`} title={REGIONS[r].name} className={CHIP_CLASSES}>
               {r}
             </Link>
           ))}

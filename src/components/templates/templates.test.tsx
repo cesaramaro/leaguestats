@@ -49,7 +49,7 @@ describe("ProfileLayout", () => {
     expect(aside.nextElementSibling).toBe(main);
     expect(main).toHaveClass("order-1", "md:order-0");
     expect(aside).toHaveClass("order-2", "md:order-0");
-    expect(main.parentElement).toHaveClass("max-w-page", "px-4", "sm:px-6", "lg:grid-cols-[320px_minmax(0,1fr)]");
+    expect(main.parentElement).toHaveClass("page-column", "lg:grid-cols-[320px_minmax(0,1fr)]");
   });
 });
 

@@ -22,25 +22,23 @@ const EmptyState = ({ code, title, children, actions, compact = false, className
     aria-label={title}
     className={cx(
       "flex-col items-start gap-3 overflow-hidden",
-      compact ? "self-stretch p-6" : "w-full max-w-[600px] p-6 sm:p-8",
+      compact ? "self-stretch p-6" : "w-full max-w-150 p-6 sm:p-8",
       className,
     )}
   >
     <p
       aria-hidden
       className={cx(
-        "pointer-events-none absolute -right-2 m-0 font-display leading-none font-black tracking-[-.06em] text-transparent select-none [-webkit-text-stroke:1px_var(--glass-edge-strong)] font-expanded",
-        compact ? "-top-4 text-[96px]" : "-top-5 text-[112px] sm:-top-7 sm:text-[160px]",
+        "pointer-events-none absolute -right-2 m-0 font-display leading-none font-black tracking-tighter text-transparent select-none [-webkit-text-stroke:1px_var(--glass-edge-strong)] font-expanded",
+        compact ? "-top-4 text-display-lg" : "-top-5 text-display-xl sm:-top-7 sm:text-wordmark",
       )}
     >
       {code}
     </p>
     <h2
       className={cx(
-        "relative mb-0 max-w-[480px] font-display font-extrabold tracking-[-.02em] text-balance font-wide",
-        compact
-          ? "mt-7 text-[24px] leading-7 sm:text-[26px] sm:leading-[30px]"
-          : "mt-10 text-[28px] leading-8 sm:mt-12 sm:text-title",
+        "relative mb-0 max-w-120 font-display font-extrabold text-balance font-wide",
+        compact ? "mt-7 text-stat-lg sm:text-result" : "mt-10 text-result/8 sm:mt-12 sm:text-title",
       )}
     >
       {title}

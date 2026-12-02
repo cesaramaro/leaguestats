@@ -6,7 +6,7 @@ import TopBar from "@/components/templates/top-bar";
 const NotFound = () => {
   return (
     <Backdrop src="/images/morgana.jpg" muted>
-      <div className="mx-auto flex min-h-screen max-w-page flex-col px-4 sm:px-6">
+      <div className="page-column flex min-h-screen flex-col">
         <TopBar />
         <main
           id="main"

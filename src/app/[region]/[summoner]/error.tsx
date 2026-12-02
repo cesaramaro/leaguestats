@@ -62,7 +62,7 @@ const ProfileError = ({ reset }: ProfileErrorProps) => {
 
   return (
     <Backdrop src="/images/vex.jpg" muted>
-      <div className="mx-auto flex min-h-screen max-w-page flex-col px-4 sm:px-6">
+      <div className="page-column flex min-h-screen flex-col">
         <TopBar search={{ keepFromPath: true }} />
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col justify-center py-12 outline-none">
           <h1 className="sr-only">This profile didn&apos;t load</h1>
