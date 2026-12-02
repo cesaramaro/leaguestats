@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { REGIONS } from "@/lib/riot/regions";
-import { searchSummoner, type SearchState } from "@/lib/search-action";
+import { searchSummoner } from "@/lib/search-action";
+import type { SearchState } from "@/lib/search";
 import Card from "./card";
 import SearchButton from "./search-button";
 
@@ -14,20 +15,16 @@ const INITIAL: SearchState = { summoner: "", region: "na" };
  */
 const SearchBar = () => {
   const [state, action] = useActionState(searchSummoner, INITIAL);
-  const input = useRef<HTMLInputElement>(null);
-
-  // After a search that can't go anywhere, put the cursor back in the field to fix it.
-  useEffect(() => {
-    if (state.error) {
-      input.current?.focus();
-    }
-  }, [state]);
 
   return (
     <form action={action} className="relative flex font-Inter text-2xl justify-center">
       <Card className="flex flex-row place-items-center w-full h-80 gap-6 focus-within:ring-2 focus-within:ring-white/80">
+        {/* Each search that comes back remounts the field (it's keyed by the attempt), and after one
+            that can't go anywhere it takes focus so the input can be fixed. Without JavaScript the
+            server-rendered autofocus does the same. */}
         <input
-          ref={input}
+          key={state.attempt}
+          autoFocus={Boolean(state.error)}
           className="focus-visible:outline-hidden w-5/6 bg-transparent font-semibold placeholder:font-normal placeholder:text-white placeholder:opacity-50"
           id="summoner"
           name="summoner"
