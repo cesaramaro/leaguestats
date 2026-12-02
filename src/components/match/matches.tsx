@@ -2,7 +2,13 @@ import type { Match as MatchData } from "@/lib/riot/types";
 import Match from "./match";
 import Error from "./error";
 
-const Matches = ({ matches, puuid, color }: { matches: MatchData[]; puuid: string; color?: string }) => {
+interface MatchesProps {
+  matches: MatchData[];
+  puuid: string;
+  color?: string;
+}
+
+const Matches = ({ matches, puuid, color }: MatchesProps) => {
   if (matches.length === 0) {
     return (
       <div>

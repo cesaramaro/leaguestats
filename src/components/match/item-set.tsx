@@ -2,7 +2,12 @@ import { darken } from "@/lib/color";
 import type { Participant } from "@/lib/riot/types";
 import Item from "./item";
 
-const ItemSet = ({ player, color }: { player?: Participant; color?: string }) => {
+interface ItemSetProps {
+  player?: Participant;
+  color?: string;
+}
+
+const ItemSet = ({ player, color }: ItemSetProps) => {
   if (!player) {
     return (
       <div className="animate-pulse">

@@ -4,7 +4,11 @@ import DamageIcon from "@/assets/icons/damage-icon.svg";
 import KpIcon from "@/assets/icons/kp-icon.svg";
 import type { Participant } from "@/lib/riot/types";
 
-const Stats = ({ player }: { player?: Participant }) => {
+interface StatsProps {
+  player?: Participant;
+}
+
+const Stats = ({ player }: StatsProps) => {
   if (!player) {
     return (
       <div className="flex flex-col justify-center text-xs w-1/6">
