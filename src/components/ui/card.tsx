@@ -15,8 +15,8 @@ const OUTCOME_GRADIENT: Record<Outcome, string> = {
   remake: "linear-gradient(90deg, #89867f66 0%, #ffffff00 25%)",
 };
 
-/** Tinted glass: the page tint (`--tint`, set by ProfileTint) at 80%, or black outside a profile. */
-const GLASS_CLASSES = "bg-(--tint,#000000)/80";
+/** Tinted glass: the page tint (`--tint`, set by ProfileTint) at 80%; black outside a profile (the default in globals.css). */
+const GLASS_CLASSES = "bg-(--tint)/80";
 
 /**
  * Wraps children in a rounded card. A match card also gets its result's color.
