@@ -96,7 +96,7 @@ describe("FormGuide", () => {
     render(<FormGuide results={["W", "W", "W", "L", "R"]} />);
     const squares = within(screen.getByRole("list", { name: "Results, newest first" })).getAllByRole("listitem");
     expect(squares[0]).toHaveClass("bg-champ");
-    expect(squares[3]?.className).toContain("shadow-[inset");
+    expect(squares[3]).toHaveClass("inset-ring-2", "inset-ring-ink-faint");
     expect(squares[4]).toHaveClass("hatch");
     expect(squares[4]).toHaveTextContent("Remake");
     expect(screen.getByText("Last 5")).toBeInTheDocument();

@@ -144,7 +144,7 @@ describe("Chip", () => {
     );
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText("Victory")).toHaveClass("bg-champ", "cut-sm");
-    expect(screen.getByText("Defeat").className).toContain("shadow-[inset");
+    expect(screen.getByText("Defeat")).toHaveClass("inset-ring-2", "inset-ring-ink-faint");
     expect(container.querySelector(".hatch svg")).toBeInTheDocument();
   });
 
@@ -217,7 +217,7 @@ describe("Meter", () => {
     const meter = screen.getByRole("meter", { name: "Win rate" });
     expect(meter).toHaveAttribute("aria-valuenow", "55");
     expect(meter.firstElementChild).toHaveStyle({ width: "55.4%" });
-    expect(meter.className).toContain("inset_0_0_0_1px");
+    expect(meter).toHaveClass("inset-ring", "inset-ring-ink-faint");
   });
 
   it("clamps the value and draws progress on a quiet track", () => {
@@ -246,12 +246,12 @@ describe("Skeleton", () => {
     const { container } = render(
       <>
         <Skeleton variant="card" media rows lines={4} height={200} />
-        <Skeleton width={120} height={20} className="line" />
+        <Skeleton width={120} height={20} className="opacity-50" />
         <Skeleton variant="chart" height={90} />
       </>,
     );
     expect(container.querySelector(".cut-lg")).toBeInTheDocument();
-    expect(container.querySelector(".line")).toHaveStyle({ width: "120px", height: "20px" });
+    expect(container.querySelector(".opacity-50")).toHaveStyle({ width: "120px", height: "20px" });
   });
 });
 

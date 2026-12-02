@@ -9,7 +9,7 @@ const Loading = () => {
   return (
     <Backdrop fade>
       <Skeleton variant="bar" label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
-      <TopBar search={{ keepFromPath: true }} className="mx-auto max-w-[1160px] px-4 sm:px-6" />
+      <TopBar search={{ keepFromPath: true }} className="mx-auto max-w-page px-4 sm:px-6" />
       <ProfileLayout
         className="pt-8 pb-12"
         aside={<Skeleton variant="card" media lines={2} />}

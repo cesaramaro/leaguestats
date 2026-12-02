@@ -86,8 +86,8 @@ const SplashPicker = ({
                 pick(i);
               }}
               className={cx(
-                "chamfer cut-sm h-[38px] w-[60px] border-0 p-0.5 transition sm:h-11 sm:w-[72px]",
-                on ? "-translate-y-[3px] bg-champ opacity-100" : "bg-glass-edge-strong opacity-60 hover:opacity-100",
+                "chamfer cut-sm h-10 w-15 border-0 p-0.5 transition sm:h-11 sm:w-18",
+                on ? "-translate-y-1 bg-champ opacity-100" : "bg-glass-edge-strong opacity-60 hover:opacity-100",
                 "focus-visible:bg-ink focus-visible:opacity-100",
               )}
             >

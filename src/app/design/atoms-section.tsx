@@ -96,7 +96,7 @@ const AtomsSection = ({ now }: AtomsSectionProps) => (
         <GlassCard interactive className="flex-col gap-3">
           <a
             href="#card"
-            className="font-sans text-label text-ink after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-champ"
+            className="font-sans text-label text-ink after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champ"
           >
             Interactive: the whole card is this link
           </a>

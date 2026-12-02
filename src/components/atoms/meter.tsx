@@ -26,7 +26,7 @@ const Meter = ({ value, label, tone = "split", className }: MeterProps) => {
       aria-valuemax={100}
       className={cx(
         "flex h-1 overflow-hidden rounded-full",
-        split ? "shadow-[inset_0_0_0_1px_var(--ink-faint)]" : "bg-fill",
+        split ? "inset-ring inset-ring-ink-faint" : "bg-fill",
         className,
       )}
     >

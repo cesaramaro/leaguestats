@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import betterTailwind from "eslint-plugin-better-tailwindcss";
 import prettier from "eslint-config-prettier/flat";
 import unicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
@@ -65,6 +66,61 @@ const eslintConfig = defineConfig([
       "react/function-component-definition": [
         "error",
         { namedComponents: "arrow-function", unnamedComponents: "arrow-function" },
+      ],
+    },
+  },
+
+  // Tailwind classes come from the design system: the spacing scale (N × 4px) and the theme's tokens.
+  // Bracket values are for one-off compositions (grid templates, gradients), never plain lengths.
+  {
+    files: ["**/*.{ts,tsx}"],
+    plugins: { "better-tailwindcss": betterTailwind },
+    settings: {
+      "better-tailwindcss": {
+        entryPoint: "src/app/globals.css",
+        rootFontSize: 16,
+        // Class strings kept in constants are named *_CLASSES, so they're linted like className.
+        selectors: {
+          extends: [
+            { kind: "variable", name: "^[A-Z0-9_]*_CLASSES$", match: [{ type: "strings" }, { type: "objectValues" }] },
+          ],
+        },
+      },
+    },
+    rules: {
+      "better-tailwindcss/enforce-canonical-classes": "error",
+      "better-tailwindcss/no-duplicate-classes": "error",
+      "better-tailwindcss/no-deprecated-classes": "error",
+      "better-tailwindcss/no-conflicting-classes": "error",
+      "better-tailwindcss/no-unknown-classes": "error",
+      "better-tailwindcss/no-unnecessary-whitespace": "error",
+      "better-tailwindcss/no-restricted-classes": [
+        "error",
+        {
+          restrict: [
+            {
+              pattern: String.raw`^(?:[\w-]+:)*-?[a-z-]+-\[-?[\d.]+(?:px|rem)\]$`,
+              message: "$0 is a raw length: use the spacing scale (N × 4px) or a theme token.",
+            },
+            {
+              // Whole steps keep the 4px grid; only the small half steps (2, 6, 10, 14px) are allowed.
+              pattern: String.raw`^(?:[\w-]+:)*-?[a-z-]+-(?!(?:0|1|2|3)\.5$)\d+\.\d+$`,
+              message: "$0 is off the 4px grid: use a whole step.",
+            },
+            {
+              pattern: String.raw`^(?:[\w-]+:)*-?(?:tracking|leading)-\[-?[\d.]+(?:em)?\]$`,
+              message: "$0 is a one-off: use the type scale's text-* token, or a tracking-* or leading-* token.",
+            },
+            {
+              pattern: String.raw`^(?:[\w-]+:)*font-\[\d+\]$`,
+              message: "$0 is a raw weight: use a font-* weight token.",
+            },
+            {
+              pattern: String.raw`^(?:[\w-]+:)*shadow-\[(?:inset_)?0_0_0_[^\]]+\]$`,
+              message: "$0 is a ring: use ring-* or inset-ring-* with a color token.",
+            },
+          ],
+        },
       ],
     },
   },
