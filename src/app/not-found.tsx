@@ -5,7 +5,7 @@ import { BackgroundHome } from "@/components/ui/background-layer";
 const NotFound = () => {
   return (
     <BackgroundHome imageSrc="/images/morgana.jpg">
-      <div className="flex flex-col h-screen w-screen">
+      <div className="flex flex-col min-h-screen w-full">
         <NavBar />
         <div className="flex flex-col flex-1 justify-center items-center gap-6 text-white">
           <p className="text-8xl font-black">404</p>
