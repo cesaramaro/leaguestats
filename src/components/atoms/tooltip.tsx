@@ -61,7 +61,7 @@ const Tooltip = ({
           }
         }}
         className={cx(
-          "cursor-help rounded-sm border-0 bg-transparent p-0 text-inherit [font:inherit] tracking-[inherit] focus-visible:shadow-[0_0_0_2px_var(--champ)] focus-visible:outline-none",
+          "cursor-help rounded-sm border-0 bg-transparent p-0 text-inherit [font:inherit] tracking-[inherit] focus-visible:ring-2 focus-visible:ring-champ focus-visible:outline-none",
           !plain && "underline decoration-ink-faint decoration-dotted underline-offset-3",
         )}
       >

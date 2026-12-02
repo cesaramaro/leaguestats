@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { cx } from "@/lib/cx";
 import GlassCard from "./glass-card";
 
-const BLOCK =
+const BLOCK_CLASSES =
   "block shrink-0 rounded-sm bg-[linear-gradient(90deg,var(--fill)_0%,var(--fill-hover)_40%,var(--fill)_80%)] bg-size-[300%_100%] animate-shimmer";
 
 interface BlockProps {
@@ -10,15 +10,15 @@ interface BlockProps {
   style?: CSSProperties;
 }
 
-const Block = ({ className, style }: BlockProps) => <span className={cx(BLOCK, className)} style={style} />;
+const Block = ({ className, style }: BlockProps) => <span className={cx(BLOCK_CLASSES, className)} style={style} />;
 
 /** The match row's grid, so the skeleton holds the same layout as the real card. */
-const MATCH_GRID =
-  "grid grid-cols-[48px_88px_minmax(0,1fr)_36px] items-center gap-x-3 gap-y-2 @2xl:min-h-[96px] @2xl:grid-cols-[60px_128px_minmax(150px,1fr)_105px_212px_44px] @2xl:gap-x-5";
+const MATCH_GRID_CLASSES =
+  "grid grid-cols-[48px_88px_minmax(0,1fr)_36px] items-center gap-x-3 gap-y-2 @2xl:min-h-24 @2xl:grid-cols-[60px_128px_minmax(150px,1fr)_105px_212px_44px] @2xl:gap-x-5";
 
 const MatchSkeleton = () => (
   <GlassCard flush className="@container w-full flex-col overflow-hidden">
-    <div className={MATCH_GRID}>
+    <div className={MATCH_GRID_CLASSES}>
       <div className="row-span-3 flex flex-col items-center justify-center gap-1.5 self-stretch bg-fill @2xl:row-span-1">
         <Block style={{ width: 22, height: 24 }} />
         <Block style={{ width: 30, height: 9 }} />
@@ -112,7 +112,7 @@ const Skeleton = ({
       <div role="progressbar" aria-label={label} className={cx("h-0.5 overflow-hidden bg-champ/20", className)}>
         {/* The track positions the moving part, so the bar itself can be fixed or absolute. */}
         <div className="relative size-full">
-          <span className="absolute inset-y-0 left-[-40%] w-[40%] animate-load bg-champ shadow-[0_0_12px_var(--champ)] motion-reduce:left-0 motion-reduce:w-full motion-reduce:opacity-60" />
+          <span className="absolute inset-y-0 -left-2/5 w-2/5 animate-load bg-champ shadow-[0_0_12px_var(--champ)] motion-reduce:left-0 motion-reduce:w-full motion-reduce:opacity-60" />
         </div>
       </div>
     );

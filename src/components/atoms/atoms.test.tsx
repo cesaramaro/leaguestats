@@ -133,7 +133,7 @@ describe("Chip", () => {
     );
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText("Victory")).toHaveClass("bg-champ", "cut-sm");
-    expect(screen.getByText("Defeat").className).toContain("shadow-[inset");
+    expect(screen.getByText("Defeat")).toHaveClass("inset-ring-2", "inset-ring-ink-faint");
     expect(container.querySelector(".hatch svg")).toBeInTheDocument();
   });
 
@@ -206,7 +206,7 @@ describe("Meter", () => {
     const meter = screen.getByRole("meter", { name: "Win rate" });
     expect(meter).toHaveAttribute("aria-valuenow", "55");
     expect(meter.firstElementChild).toHaveStyle({ width: "55.4%" });
-    expect(meter.className).toContain("inset_0_0_0_1px");
+    expect(meter).toHaveClass("inset-ring", "inset-ring-ink-faint");
   });
 
   it("clamps the value and draws progress on a quiet track", () => {
