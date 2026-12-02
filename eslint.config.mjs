@@ -96,6 +96,10 @@ const eslintConfig = defineConfig([
               pattern: String.raw`^(?:[\w-]+:)*-?[a-z-]+-(?!(?:0|1|2|3)\.5$)\d+\.\d+$`,
               message: "$0 is off the 4px grid: use a whole step.",
             },
+            {
+              pattern: String.raw`^(?:[\w-]+:)*-?(?:tracking|leading)-\[-?[\d.]+(?:em)?\]$`,
+              message: "$0 is a one-off: use the type scale's text-* token, or a tracking-* or leading-* token.",
+            },
           ],
         },
       ],
