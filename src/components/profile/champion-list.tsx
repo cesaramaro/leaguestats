@@ -1,7 +1,7 @@
-import Avatar from "@/components/atoms/avatar";
-import GlassCard from "@/components/atoms/glass-card";
-import Meter from "@/components/atoms/meter";
-import Tooltip from "@/components/atoms/tooltip";
+import Avatar from "@/components/ui/avatar";
+import GlassCard from "@/components/ui/glass-card";
+import Meter from "@/components/ui/meter";
+import Tooltip from "@/components/ui/tooltip";
 import { cx } from "@/lib/cx";
 import { championIcon } from "@/lib/ddragon/urls";
 import { winRate } from "@/lib/format";

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Button from "@/components/atoms/button";
-import EmptyState from "@/components/organisms/empty-state";
+import Button from "@/components/ui/button";
+import EmptyState from "@/components/ui/empty-state";
 import { REGIONS, type Region } from "@/lib/riot/regions";
 import { riotIdFromPath, riotIdSlug } from "@/lib/riot/riot-id";
 

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Avatar from "@/components/atoms/avatar";
+import Avatar from "@/components/ui/avatar";
 
 interface MiniIdentityProps {
   name: string;

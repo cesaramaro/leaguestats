@@ -1,12 +1,36 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import Footer from "./footer";
 import Backdrop from "./backdrop";
 import ProfileLayout from "./profile-layout";
 import TopBar from "./top-bar";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/euw/Caps-EUW" }));
+
 vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
+
+describe("Footer", () => {
+  it("keeps Riot's legal line verbatim, with About, GitHub and the patch", () => {
+    render(<Footer patch="16.23.1" align="left" />);
+    expect(
+      screen.getByText(
+        "nerf this. isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/cesaramaro/leaguestats",
+    );
+    expect(screen.getByText("Patch 16.23.1")).toBeInTheDocument();
+  });
+
+  it("leaves the patch out when there isn't one", () => {
+    render(<Footer />);
+    expect(screen.queryByText(/Patch/)).not.toBeInTheDocument();
+  });
+});
 
 describe("Backdrop", () => {
   it("puts the splash behind the page as a preloaded, full-bleed image that fades in", () => {

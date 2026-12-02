@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, use, useState, type ReactNode } from "react";
-import SplashPicker from "@/components/molecules/splash-picker";
-import Backdrop from "@/components/templates/backdrop";
+import SplashPicker from "@/components/home/splash-picker";
+import Backdrop from "@/components/layout/backdrop";
 import type { Featured } from "./featured";
 
 interface FeaturedState {

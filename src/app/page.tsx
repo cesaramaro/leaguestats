@@ -1,7 +1,7 @@
-import Footer from "@/components/molecules/footer";
-import RecentChips from "@/components/molecules/recent-chips";
-import SearchBar from "@/components/molecules/search-bar";
-import TopBar from "@/components/templates/top-bar";
+import Footer from "@/components/layout/footer";
+import RecentChips from "@/components/search/recent-chips";
+import SearchBar from "@/components/search/search-bar";
+import TopBar from "@/components/layout/top-bar";
 import { getFeatured } from "./featured";
 import { FeaturedPicker, FeaturedSplash } from "./featured-splash";
 

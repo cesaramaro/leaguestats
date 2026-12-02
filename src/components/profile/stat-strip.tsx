@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Tooltip from "@/components/atoms/tooltip";
+import Tooltip from "@/components/ui/tooltip";
 import { cx } from "@/lib/cx";
 
 export interface StatItem {

@@ -1,5 +1,5 @@
-import Avatar from "@/components/atoms/avatar";
-import GlassCard from "@/components/atoms/glass-card";
+import Avatar from "@/components/ui/avatar";
+import GlassCard from "@/components/ui/glass-card";
 import { cx } from "@/lib/cx";
 import { winRate } from "@/lib/format";
 import type { Teammate } from "@/lib/riot/profile-stats";
