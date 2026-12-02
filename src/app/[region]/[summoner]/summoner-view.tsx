@@ -30,18 +30,18 @@ const SummonerView = ({ profile, matches, version, championKeys, splash }: Props
   return (
     <DDragonVersion version={version} championKeys={championKeys}>
       <BackgroundSummoner color={color} imageSrc={splash}>
-        <div className="w-1072 m-auto overflow-hidden">
-          <div className="fixed">
+        <div className="w-full max-w-1072 m-auto xl:overflow-hidden">
+          <div className="px-4 xl:fixed xl:px-0">
             <NavBarWSearch color={color} />
-            <div className="pl-6">
+            <div className="flex justify-center xl:block xl:pl-6">
               <SummonerCard profile={profile} color={color} />
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end w-1080 h-screen m-auto pt-32">
-          <div className="overflow-y-auto">
-            <div className="mr-5">
+        <div className="flex justify-center xl:justify-end w-full max-w-1080 xl:h-screen m-auto py-6 xl:pb-0 xl:pt-32">
+          <div className="w-full xl:w-auto xl:overflow-y-auto">
+            <div className="px-4 xl:px-0 xl:mr-5">
               <Matches matches={matches} color={color} />
             </div>
           </div>
