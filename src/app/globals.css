@@ -519,7 +519,7 @@
 }
 
 @utility center {
-  @apply bg-center snap-center self-center text-center items-center origin-center object-center justify-center content-center place-self-center place-items-center justify-self-center place-content-center justify-items-center;
+  @apply bg-center snap-center self-center text-center items-center origin-center object-center justify-center content-center place-items-center place-content-center justify-items-center;
 }
 
 ::-webkit-scrollbar {
