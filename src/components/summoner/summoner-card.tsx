@@ -18,7 +18,12 @@ const EMBLEMS = new Set([
   "challenger",
 ]);
 
-const SummonerCard = ({ profile, version = FALLBACK_VERSION }: { profile: SummonerProfile; version?: string }) => {
+interface SummonerCardProps {
+  profile: SummonerProfile;
+  version?: string;
+}
+
+const SummonerCard = ({ profile, version = FALLBACK_VERSION }: SummonerCardProps) => {
   const summonerInfo = profile.summoner;
   const rankedInfo = profile.ranked[0];
   const name = `${profile.account.gameName} #${profile.account.tagLine}`;

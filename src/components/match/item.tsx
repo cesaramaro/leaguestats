@@ -2,16 +2,14 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { FALLBACK_VERSION, itemIcon } from "@/lib/ddragon/urls";
 
-/** One item slot. Item 0 means an empty slot. */
-const Item = ({
-  item,
-  version = FALLBACK_VERSION,
-  style,
-}: {
+interface ItemProps {
   item?: number;
   version?: string;
   style?: CSSProperties;
-}) => {
+}
+
+/** One item slot. Item 0 means an empty slot. */
+const Item = ({ item, version = FALLBACK_VERSION, style }: ItemProps) => {
   return (
     <div className="flex flex-col items-center">
       <span className="h-40 w-40 rounded-lg overflow-hidden flex" style={style}>
