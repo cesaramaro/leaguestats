@@ -30,7 +30,7 @@ const Tabs = ({ label, items, value, param = "queue", query = {} }: TabsProps) =
   return (
     <nav
       aria-label={label}
-      className="glass-plain scrollbar-none inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md p-[3px] shadow-[inset_0_0_0_1px_var(--glass-edge)]"
+      className="glass-plain scrollbar-none inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md p-1 inset-ring inset-ring-glass-edge"
     >
       {items.map((item) => {
         const on = item.value === selected;
@@ -47,7 +47,7 @@ const Tabs = ({ label, items, value, param = "queue", query = {} }: TabsProps) =
           >
             {item.label}
             {item.count === undefined ? null : (
-              <span className={cx("font-mono text-[11px] leading-none", on ? "text-champ" : "text-ink-faint")}>
+              <span className={cx("font-mono text-data-sm leading-none", on ? "text-champ" : "text-ink-faint")}>
                 {item.count}
               </span>
             )}

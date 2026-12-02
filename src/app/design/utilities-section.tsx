@@ -1,6 +1,6 @@
 import Section from "./section";
 
-const CUTS = ["cut-xs", "cut-sm", "cut-md", "cut-lg"] as const;
+const CUT_CLASSES = ["cut-xs", "cut-sm", "cut-md", "cut-lg"] as const;
 
 interface LabelProps {
   children: string;
@@ -13,7 +13,7 @@ const UtilitiesSection = () => (
   <>
     <Section title="Chamfer" id="chamfer">
       <div className="flex flex-wrap items-end gap-5">
-        {CUTS.map((cut) => (
+        {CUT_CLASSES.map((cut) => (
           <div key={cut} className="flex flex-col gap-2">
             <span className={`chamfer ${cut} block size-20 bg-champ`} />
             <Label>{cut}</Label>

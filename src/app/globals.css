@@ -139,6 +139,7 @@
   --text-result--font-weight: var(--font-weight-black);
   --text-stat-lg: 24px;
   --text-stat-lg--line-height: 28px;
+  --text-stat-lg--letter-spacing: -0.01em;
   --text-stat-lg--font-weight: var(--font-weight-extrabold);
   --text-search: 18px;
   --text-search--line-height: 24px;

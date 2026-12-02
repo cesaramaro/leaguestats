@@ -15,12 +15,12 @@ import Link from "next/link";
 
 const IconNavBar = () => {
   return (
-    <Card className="flex font-black text-2xl h-[5rem] justify-between">
+    <Card className="flex font-black text-2xl h-20 justify-between">
       <p className="text-white text-center"> nt. </p>
-      <Link href="/" className=" text-white">
+      <Link href="/" className="text-white">
         <HomeIcon height="2rem" />
       </Link>
-      <Link href="/about" className=" text-white">
+      <Link href="/about" className="text-white">
         <InfoIcon height="2rem" />
       </Link>
       <Link href="https://github.com/cesaramaro/leaguestats" className="text-white">
@@ -32,11 +32,11 @@ const IconNavBar = () => {
 
 const NavBarWSearch = () => {
   return (
-    <nav className="flex place-content-center py-6 gap-6 w-[67rem] z-10">
-      <div className="w-[18.75rem]">
+    <nav className="flex place-content-center py-6 gap-6 w-268 z-10">
+      <div className="w-75">
         <IconNavBar />
       </div>
-      <div className="w-[43.75rem]">
+      <div className="w-175">
         <SearchBar size="sm" keepFromPath />
       </div>
     </nav>
