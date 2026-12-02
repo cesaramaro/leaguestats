@@ -9,7 +9,8 @@ import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
 import { parseRiotId, regionFromTag } from "@/lib/riot/riot-id";
-import { searchSummoner, type SearchState } from "@/lib/search-action";
+import type { SearchState } from "@/lib/search";
+import { searchSummoner } from "@/lib/search-action";
 import { tintStyle } from "@/lib/tint";
 
 const OVERLINE = "font-sans text-overline uppercase text-ink-faint";

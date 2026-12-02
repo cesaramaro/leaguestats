@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { SearchState } from "@/lib/search-action";
+import type { SearchState } from "@/lib/search";
 import SearchBar from "./search-bar";
 
 const search = vi.hoisted(() => ({
