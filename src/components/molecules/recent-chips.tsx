@@ -5,8 +5,8 @@ import { useSyncExternalStore } from "react";
 import { readRecentSearches } from "@/lib/recent-searches";
 import { parseRiotId, riotIdSlug } from "@/lib/riot/riot-id";
 
-const CHIP =
-  "chamfer cut-sm inline-flex h-7 items-center gap-1.5 bg-fill px-2.5 font-sans text-xs font-semibold text-ink-muted no-underline backdrop-blur-glass hover:bg-fill-hover hover:text-ink focus-visible:shadow-[inset_0_0_0_2px_var(--champ)] focus-visible:outline-none pointer-coarse:h-9";
+const CHIP_CLASSES =
+  "chamfer cut-sm inline-flex h-7 items-center gap-1.5 bg-fill px-2.5 font-sans text-xs font-semibold text-ink-muted no-underline backdrop-blur-glass hover:bg-fill-hover hover:text-ink focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-9";
 
 /** Re-reads when another tab changes the list. */
 const subscribe = (onChange: () => void) => {
@@ -36,7 +36,7 @@ const RecentChips = ({ className }: RecentChipsProps) => {
   return (
     <nav aria-label="Recent searches" className={className}>
       <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
-        <li className="mr-1 font-sans text-overline text-ink-faint uppercase text-shadow-art">Recent</li>
+        <li className="mr-1 eyebrow text-shadow-art">Recent</li>
         {recents.map(({ riotId, region }) => {
           const id = parseRiotId(riotId, region);
           if (!id) {
@@ -44,9 +44,9 @@ const RecentChips = ({ className }: RecentChipsProps) => {
           }
           return (
             <li key={`${region}/${riotId}`}>
-              <Link href={`/${region}/${riotIdSlug(id)}`} className={CHIP}>
+              <Link href={`/${region}/${riotIdSlug(id)}`} className={CHIP_CLASSES}>
                 <span translate="no">{id.gameName}</span>
-                <span className="font-mono text-[11px] font-medium text-ink-faint">#{id.tagLine}</span>
+                <span className="font-mono text-data-sm text-ink-faint">#{id.tagLine}</span>
               </Link>
             </li>
           );
