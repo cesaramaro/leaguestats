@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TokensSection from "./tokens-section";
-import AtomsSection from "./atoms-section";
-import MoleculesSection from "./molecules-section";
+import PrimitivesSection from "./primitives-section";
+import ComponentsSection from "./components-section";
 import UtilitiesSection from "./utilities-section";
 
 /** When this request rendered, so the time samples read the same on every visit. */
@@ -31,11 +31,11 @@ const DesignPage = async () => {
       <div id="utilities" className="flex flex-col gap-12">
         <UtilitiesSection />
       </div>
-      <div id="atoms" className="flex flex-col gap-12">
-        <AtomsSection now={renderedAt()} />
+      <div id="primitives" className="flex flex-col gap-12">
+        <PrimitivesSection now={renderedAt()} />
       </div>
-      <div id="molecules" className="flex flex-col gap-12">
-        <MoleculesSection />
+      <div id="components" className="flex flex-col gap-12">
+        <ComponentsSection />
       </div>
     </main>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Footer from "@/components/molecules/footer";
-import Backdrop from "@/components/templates/backdrop";
-import TopBar from "@/components/templates/top-bar";
+import Footer from "@/components/layout/footer";
+import Backdrop from "@/components/layout/backdrop";
+import TopBar from "@/components/layout/top-bar";
 
 export const metadata: Metadata = { title: "About" };
 

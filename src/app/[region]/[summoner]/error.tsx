@@ -2,10 +2,10 @@
 
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
-import Button from "@/components/atoms/button";
-import Footer from "@/components/molecules/footer";
-import Backdrop from "@/components/templates/backdrop";
-import TopBar from "@/components/templates/top-bar";
+import Button from "@/components/ui/button";
+import Footer from "@/components/layout/footer";
+import Backdrop from "@/components/layout/backdrop";
+import TopBar from "@/components/layout/top-bar";
 
 interface ProfileErrorProps {
   reset: () => void;

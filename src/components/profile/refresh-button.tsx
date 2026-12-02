@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import Button from "@/components/atoms/button";
+import Button from "@/components/ui/button";
 
 interface RefreshButtonProps {
   className?: string;

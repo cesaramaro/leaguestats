@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
-import Avatar from "@/components/atoms/avatar";
-import Chip from "@/components/atoms/chip";
-import StatStrip, { type StatItem } from "@/components/molecules/stat-strip";
+import Avatar from "@/components/ui/avatar";
+import Chip from "@/components/ui/chip";
+import StatStrip, { type StatItem } from "./stat-strip";
 
 interface ProfileHeroProps {
   name: string;
