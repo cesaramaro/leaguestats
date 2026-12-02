@@ -99,24 +99,24 @@ const eslintConfig = defineConfig([
         {
           restrict: [
             {
-              pattern: String.raw`^(?:[\w-]+:)*-?[a-z-]+-\[-?[\d.]+(?:px|rem)\]$`,
+              pattern: String.raw`^(?:[^:\s]+:)*-?[a-z-]+-\[-?[\d.]+(?:px|rem)\](?:\/\S+)?$`,
               message: "$0 is a raw length: use the spacing scale (N × 4px) or a theme token.",
             },
             {
               // Whole steps keep the 4px grid; only the small half steps (2, 6, 10, 14px) are allowed.
-              pattern: String.raw`^(?:[\w-]+:)*-?[a-z-]+-(?!(?:0|1|2|3)\.5$)\d+\.\d+$`,
+              pattern: String.raw`^(?:[^:\s]+:)*-?[a-z-]+-(?!(?:0|1|2|3)\.5$)\d+\.\d+$`,
               message: "$0 is off the 4px grid: use a whole step.",
             },
             {
-              pattern: String.raw`^(?:[\w-]+:)*-?(?:tracking|leading)-\[-?[\d.]+(?:em)?\]$`,
+              pattern: String.raw`^(?:[^:\s]+:)*-?(?:tracking|leading)-\[-?[\d.]+(?:em)?\]$`,
               message: "$0 is a one-off: use the type scale's text-* token, or a tracking-* or leading-* token.",
             },
             {
-              pattern: String.raw`^(?:[\w-]+:)*font-\[\d+\]$`,
+              pattern: String.raw`^(?:[^:\s]+:)*font-\[\d+\]$`,
               message: "$0 is a raw weight: use a font-* weight token.",
             },
             {
-              pattern: String.raw`^(?:[\w-]+:)*shadow-\[(?:inset_)?0_0_0_[^\]]+\]$`,
+              pattern: String.raw`^(?:[^:\s]+:)*shadow-\[(?:inset_)?0_0_0_[^\]]+\]$`,
               message: "$0 is a ring: use ring-* or inset-ring-* with a color token.",
             },
           ],
