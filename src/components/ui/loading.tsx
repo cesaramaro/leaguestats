@@ -7,7 +7,7 @@ import { BackgroundSummoner } from "@/components/ui/background-layer";
 const Loading = () => {
   return (
     <BackgroundSummoner>
-      <div className="w-[67rem] m-auto">
+      <div className="w-268 m-auto">
         <NavBarWSearch />
         <div className="flex flex-row justify-center gap-6">
           <LoadingCard />
