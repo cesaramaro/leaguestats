@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, useState, useTransition, type ReactNode } from "react";
-import Button from "@/components/atoms/button";
-import Notice from "@/components/molecules/notice";
+import Button from "@/components/ui/button";
+import Notice from "@/components/ui/notice";
 
 interface Toast {
   tone: "success" | "error";

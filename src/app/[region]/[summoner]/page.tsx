@@ -9,7 +9,7 @@ import { getProfile } from "@/lib/riot/client";
 import { summarizeMatch } from "@/lib/riot/match-summary";
 import { isRegion, type Region } from "@/lib/riot/regions";
 import { parseRiotId, type RiotId } from "@/lib/riot/riot-id";
-import RememberSearch from "@/components/summoner/remember-search";
+import RememberSearch from "@/components/search/remember-search";
 import SummonerView from "./summoner-view";
 
 interface Props {

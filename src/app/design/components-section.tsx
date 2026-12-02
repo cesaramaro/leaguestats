@@ -1,19 +1,19 @@
-import GlassCard from "@/components/atoms/glass-card";
-import Footer from "@/components/molecules/footer";
-import FormGuide from "@/components/molecules/form-guide";
-import KDA from "@/components/molecules/kda";
-import Notice from "@/components/molecules/notice";
-import SearchBar from "@/components/molecules/search-bar";
-import ShareMenu from "@/components/molecules/share-menu";
-import SplashPicker from "@/components/molecules/splash-picker";
-import StatList from "@/components/molecules/stat-list";
-import StatStrip from "@/components/molecules/stat-strip";
-import Tabs from "@/components/molecules/tabs";
-import { FiltersDemo, ToastDemo } from "./molecule-demos";
+import GlassCard from "@/components/ui/glass-card";
+import Footer from "@/components/layout/footer";
+import FormGuide from "@/components/profile/form-guide";
+import KDA from "@/components/match-history/kda";
+import Notice from "@/components/ui/notice";
+import SearchBar from "@/components/search/search-bar";
+import ShareMenu from "@/components/profile/share-menu";
+import SplashPicker from "@/components/home/splash-picker";
+import StatList from "@/components/ui/stat-list";
+import StatStrip from "@/components/profile/stat-strip";
+import Tabs from "@/components/ui/tabs";
+import { FiltersDemo, ToastDemo } from "./component-demos";
 import Section from "./section";
 
-/** Every molecule, as it sits on a page. */
-const MoleculesSection = () => (
+/** Every component, as it sits on a page. */
+const ComponentsSection = () => (
   <>
     <Section title="SearchBar" id="search">
       <SearchBar shortcut={false} />
@@ -97,4 +97,4 @@ const MoleculesSection = () => (
   </>
 );
 
-export default MoleculesSection;
+export default ComponentsSection;

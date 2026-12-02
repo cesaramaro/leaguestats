@@ -1,7 +1,7 @@
 import Image from "next/image";
-import GlassCard from "@/components/atoms/glass-card";
-import Meter from "@/components/atoms/meter";
-import Tooltip from "@/components/atoms/tooltip";
+import GlassCard from "@/components/ui/glass-card";
+import Meter from "@/components/ui/meter";
+import Tooltip from "@/components/ui/tooltip";
 import { cx } from "@/lib/cx";
 import { winRate } from "@/lib/format";
 import { emblemFor, flexQueue, nextDivision, rankName, soloQueue } from "@/lib/riot/profile-stats";

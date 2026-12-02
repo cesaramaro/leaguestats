@@ -1,9 +1,9 @@
-import Skeleton from "@/components/atoms/skeleton";
-import Footer from "@/components/molecules/footer";
-import Notice from "@/components/molecules/notice";
-import Backdrop from "@/components/templates/backdrop";
-import ProfileLayout from "@/components/templates/profile-layout";
-import TopBar from "@/components/templates/top-bar";
+import Skeleton from "./skeleton";
+import Footer from "@/components/layout/footer";
+import Notice from "./notice";
+import Backdrop from "@/components/layout/backdrop";
+import ProfileLayout from "@/components/layout/profile-layout";
+import TopBar from "@/components/layout/top-bar";
 
 /**
  * The profile in skeletons while it loads, in the Summary's own layout: the hero and its strip, the

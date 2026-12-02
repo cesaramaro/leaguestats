@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import GlassCard from "@/components/atoms/glass-card";
+import GlassCard from "./glass-card";
 import { cx } from "@/lib/cx";
 
 interface EmptyStateProps {

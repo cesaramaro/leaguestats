@@ -1,6 +1,6 @@
-import Footer from "@/components/molecules/footer";
-import Backdrop from "@/components/templates/backdrop";
-import TopBar from "@/components/templates/top-bar";
+import Footer from "@/components/layout/footer";
+import Backdrop from "@/components/layout/backdrop";
+import TopBar from "@/components/layout/top-bar";
 import MissingPlayer from "./missing-player";
 
 /** No player with that Riot ID on that server. The search keeps what was typed, to fix it. */

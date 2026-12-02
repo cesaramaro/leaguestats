@@ -2,12 +2,12 @@
 
 import { startTransition, useEffect, useEffectEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import Button from "@/components/atoms/button";
-import Footer from "@/components/molecules/footer";
-import Notice from "@/components/molecules/notice";
-import EmptyState from "@/components/organisms/empty-state";
-import Backdrop from "@/components/templates/backdrop";
-import TopBar from "@/components/templates/top-bar";
+import Button from "@/components/ui/button";
+import Footer from "@/components/layout/footer";
+import Notice from "@/components/ui/notice";
+import EmptyState from "@/components/ui/empty-state";
+import Backdrop from "@/components/layout/backdrop";
+import TopBar from "@/components/layout/top-bar";
 
 /** How long before the page tries again by itself, and how many times it does before leaving it to the player. */
 const RETRY_IN_MS = 30_000;

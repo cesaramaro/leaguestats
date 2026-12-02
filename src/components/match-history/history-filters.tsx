@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
-import Avatar from "@/components/atoms/avatar";
-import Button from "@/components/atoms/button";
-import Icon from "@/components/atoms/icon";
+import Avatar from "@/components/ui/avatar";
+import Button from "@/components/ui/button";
+import Icon from "@/components/ui/icon";
 import { cx } from "@/lib/cx";
-import { useDismiss } from "./use-dismiss";
+import { useDismiss } from "@/components/ui/use-dismiss";
 
 interface FilterOption {
   value: string;

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import Button from "@/components/atoms/button";
-import Icon, { type IconName } from "@/components/atoms/icon";
-import Spinner from "@/components/atoms/spinner";
+import Button from "./button";
+import Icon, { type IconName } from "./icon";
+import Spinner from "./spinner";
 import { cx } from "@/lib/cx";
 
 type Tone = "info" | "update" | "success" | "warn" | "error";

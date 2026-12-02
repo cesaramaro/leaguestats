@@ -1,9 +1,9 @@
 import Image from "next/image";
-import GlassCard from "@/components/atoms/glass-card";
-import RelativeTime from "@/components/atoms/relative-time";
-import Tooltip from "@/components/atoms/tooltip";
-import KDA from "@/components/molecules/kda";
-import StatList from "@/components/molecules/stat-list";
+import GlassCard from "@/components/ui/glass-card";
+import RelativeTime from "@/components/ui/relative-time";
+import Tooltip from "@/components/ui/tooltip";
+import KDA from "./kda";
+import StatList from "@/components/ui/stat-list";
 import { cx } from "@/lib/cx";
 import { championSplash, itemIcon } from "@/lib/ddragon/urls";
 import type { MatchSummary, PlayerSummary } from "@/lib/riot/match-summary";

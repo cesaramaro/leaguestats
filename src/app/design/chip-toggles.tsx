@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Chip from "@/components/atoms/chip";
+import Chip from "@/components/ui/chip";
 
 const QUEUES = ["Solo/Duo", "Flex", "ARAM"];
 
