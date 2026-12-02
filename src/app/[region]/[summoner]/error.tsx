@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 import { BackgroundSummoner } from "@/components/ui/background-layer";
 import NavBarWSearch from "@/components/ui/nav-bar-with-search";
 
+interface ProfileErrorProps {
+  reset: () => void;
+}
+
 /** Riot was busy or down, or something else broke. Not the same as "no such player". */
-const ProfileError = ({ reset }: { reset: () => void }) => {
+const ProfileError = ({ reset }: ProfileErrorProps) => {
   const router = useRouter();
   // The error came from the server render, so fetch the page again before re-rendering it.
   const retry = () => {
