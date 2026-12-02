@@ -56,7 +56,7 @@ interface Props {
 /** "Ranked Solo" as a query value: `ranked-solo`. */
 const queueSlug = (match: MatchSummary) => queueName(match).toLowerCase().replaceAll(" ", "-");
 
-const SHELL = "mx-auto w-full max-w-[1160px] px-4 sm:px-6";
+const SHELL_CLASSES = "mx-auto w-full max-w-page px-4 sm:px-6";
 
 /** The StatStrip: rank, win rate and form first, each explained in a tooltip. */
 function heroStats(profile: SummonerProfile, matches: MatchSummary[]): StatItem[] {
@@ -130,10 +130,10 @@ const SummonerView = ({ region, profile, matches, version, splash, main, tint, t
 
   return (
     <Backdrop src={splash} tint={tint} fade>
-      <TopBar search={{ keepFromPath: true }} patch={version} className={SHELL} />
+      <TopBar search={{ keepFromPath: true }} patch={version} className={SHELL_CLASSES} />
       {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
       <div>
-        <div className={`${SHELL} mt-16 mb-5 sm:mt-24 lg:mt-[110px]`}>
+        <div className={`${SHELL_CLASSES} mt-16 mb-5 sm:mt-24 lg:mt-28`}>
           <ProfileHero
             name={gameName}
             tag={tagLine}
@@ -147,7 +147,7 @@ const SummonerView = ({ region, profile, matches, version, splash, main, tint, t
           />
         </div>
         <ProfileNav
-          className={SHELL}
+          className={SHELL_CLASSES}
           sections={[{ label: "Summary", value: "summary", href: `/${region}/${riotIdSlug(profile.account)}` }]}
           value="summary"
           aside={updated}

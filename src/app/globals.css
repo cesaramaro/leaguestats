@@ -291,6 +291,11 @@
   --cut: var(--cut-lg);
 }
 
+/* A small all-caps label over a section or a value: "RANKED SOLO/DUO", "WIN RATE". */
+@utility eyebrow {
+  @apply font-sans text-overline uppercase text-ink-faint;
+}
+
 /* The one surface: blurred glass with an 8% champ wash and the card shadow. */
 @utility glass {
   background:

@@ -14,16 +14,16 @@ const MiniIdentity = ({ name, tag, iconSrc, rank }: MiniIdentityProps) => (
     <Avatar src={iconSrc} name={`${name}'s icon`} size={32} />
     <b
       translate="no"
-      className="hidden font-display text-[15px] leading-none font-black tracking-[-.02em] whitespace-nowrap font-expanded @2xl:inline"
+      className="hidden font-display text-body leading-none font-black tracking-display whitespace-nowrap font-expanded @2xl:inline"
     >
       {name}
-      <i className="ml-[3px] font-mono text-[11px] font-medium tracking-normal text-ink-faint not-italic">#{tag}</i>
+      <i className="ml-1 font-mono text-data-sm tracking-normal text-ink-faint not-italic">#{tag}</i>
     </b>
     {rank ? (
       <span className="hidden items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-ink-muted @4xl:inline-flex">
-        <Image src={rank.emblemSrc} alt="" width={22} height={22} className="size-[22px] object-contain" />
+        <Image src={rank.emblemSrc} alt="" width={24} height={24} className="size-6 object-contain" />
         {rank.label}
-        <em className="font-mono text-[11px] text-champ not-italic">{rank.lp} LP</em>
+        <em className="font-mono text-data-sm text-champ not-italic">{rank.lp} LP</em>
       </span>
     ) : null}
   </div>

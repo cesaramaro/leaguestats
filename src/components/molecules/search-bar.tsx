@@ -13,8 +13,6 @@ import type { SearchState } from "@/lib/search";
 import { searchSummoner } from "@/lib/search-action";
 import { tintStyle } from "@/lib/tint";
 
-const OVERLINE_CLASSES = "font-sans text-overline uppercase text-ink-faint";
-
 /** The Riot ID and region in a profile URL (`/euw/Name-TAG`), to keep the query on a not-found page. */
 function searchFromPath(path: string): SearchState | null {
   const [, region, slug] = path.split("/");
@@ -307,7 +305,7 @@ const SearchBar = ({
           className="absolute top-[calc(100%+8px)] inset-x-0 z-30 m-0 list-none rounded-lg bg-surface p-1.5 inset-ring inset-ring-glass-edge shadow-card-hover animate-rise"
         >
           {suggestions.length > 0 ? (
-            <li role="presentation" className={cx(OVERLINE_CLASSES, "px-3 pt-1.5 pb-1")}>
+            <li role="presentation" className="eyebrow px-3 pt-1.5 pb-1">
               {needle ? "Matches" : "Recent"}
             </li>
           ) : null}

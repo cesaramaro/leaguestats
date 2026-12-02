@@ -4,8 +4,6 @@ import { cx } from "@/lib/cx";
 import { winRate } from "@/lib/format";
 import type { Teammate } from "@/lib/riot/profile-stats";
 
-const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
-
 interface TeammatesProps {
   players: Teammate[];
   /** What the numbers cover ("last 10 games"). */
@@ -17,7 +15,7 @@ interface TeammatesProps {
 const Teammates = ({ players, caption, limit = 4 }: TeammatesProps) => (
   <GlassCard as="section" aria-label="Played with" className="flex-col gap-4">
     <div className="flex items-baseline justify-between">
-      <h2 className={`m-0 ${OVERLINE}`}>Played with</h2>
+      <h2 className="m-0 eyebrow">Played with</h2>
       <span className="font-mono text-data-sm text-ink-faint">{caption}</span>
     </div>
     <ol className="m-0 flex list-none flex-col gap-3 p-0">
@@ -28,14 +26,9 @@ const Teammates = ({ players, caption, limit = 4 }: TeammatesProps) => (
           <li key={m.puuid} className="grid grid-cols-[32px_1fr_auto_40px] items-center gap-3">
             <Avatar name={m.gameName} size={32} frame={false} />
             <div className="flex min-w-0 flex-col gap-px">
-              <b
-                translate="no"
-                className="overflow-hidden text-sm leading-[18px] font-semibold text-ellipsis whitespace-nowrap"
-              >
+              <b translate="no" className="truncate text-sm/4.5 font-semibold">
                 {m.gameName}
-                {m.tagLine ? (
-                  <span className="ml-1 font-mono text-[11px] font-medium text-ink-faint">#{m.tagLine}</span>
-                ) : null}
+                {m.tagLine ? <span className="ml-1 font-mono text-data-sm text-ink-faint">#{m.tagLine}</span> : null}
               </b>
               <span className="font-mono text-data-sm text-ink-faint">{games} games</span>
             </div>
@@ -45,7 +38,7 @@ const Teammates = ({ players, caption, limit = 4 }: TeammatesProps) => (
             </span>
             <b
               className={cx(
-                "text-right font-display text-base leading-[18px] font-extrabold tabular-nums font-narrow",
+                "text-right font-display text-base/4.5 font-extrabold tabular-nums font-narrow",
                 wr >= 50 ? "text-champ" : "text-ink-faint",
               )}
             >

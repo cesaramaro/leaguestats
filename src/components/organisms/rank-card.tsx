@@ -7,8 +7,6 @@ import { winRate } from "@/lib/format";
 import { emblemFor, flexQueue, nextDivision, rankName, soloQueue } from "@/lib/riot/profile-stats";
 import type { LeagueEntry } from "@/lib/riot/types";
 
-const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
-
 interface MinorQueueProps {
   label: string;
   entry: LeagueEntry;
@@ -21,8 +19,8 @@ const MinorQueue = ({ label, entry }: MinorQueueProps) => {
     <div className="grid grid-cols-[32px_1fr_auto] items-center gap-x-3 pt-4 shadow-[inset_0_1px_0_var(--line)]">
       <Image src={emblemFor(entry.tier)} alt="" width={32} height={32} className="size-8 object-contain" />
       <div className="flex flex-col">
-        <span className={OVERLINE}>{label}</span>
-        <b className="text-sm leading-[18px] font-bold">{rankName(entry)}</b>
+        <span className="eyebrow">{label}</span>
+        <b className="text-sm/4.5 font-bold">{rankName(entry)}</b>
       </div>
       <span className="flex flex-col items-end font-mono text-data-sm text-ink-faint">
         <b className="font-mono text-data font-semibold text-ink">{entry.leaguePoints} LP</b>
@@ -52,7 +50,7 @@ const RankCard = ({ ranked }: RankCardProps) => {
   return (
     <GlassCard as="section" aria-label="Rank" className="flex-col gap-4">
       <div className="flex items-center gap-4">
-        <div className="chamfer grid size-[88px] shrink-0 place-items-center bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--champ)_26%,transparent),transparent),var(--fill)] cut-lg">
+        <div className="chamfer grid size-22 shrink-0 place-items-center bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--champ)_26%,transparent),transparent),var(--fill)] cut-lg">
           <Image
             src={emblemFor(solo?.tier)}
             alt={`${tier} emblem`}
@@ -65,10 +63,8 @@ const RankCard = ({ ranked }: RankCardProps) => {
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className={`m-0 ${OVERLINE}`}>Ranked Solo/Duo</h2>
-          <p className="mt-0.5 mb-0 font-display text-[32px] leading-8 font-extrabold tracking-[-.01em] font-narrow">
-            {tier}
-          </p>
+          <h2 className="m-0 eyebrow">Ranked Solo/Duo</h2>
+          <p className="mt-0.5 mb-0 font-display text-numeral font-narrow">{tier}</p>
           <p className="m-0 font-mono text-data text-ink-muted">
             {solo ? (
               <>
@@ -104,7 +100,7 @@ const RankCard = ({ ranked }: RankCardProps) => {
           </span>
           <Meter value={wr} label={`${wr}% win rate`} />
           <Tooltip label="Win rate: the share of this season's Solo/Duo games you won." align="end" plain>
-            <b className="font-display text-base leading-[18px] font-extrabold font-narrow">{wr}%</b>
+            <b className="font-display text-base/4.5 font-extrabold font-narrow">{wr}%</b>
           </Tooltip>
         </div>
       ) : null}

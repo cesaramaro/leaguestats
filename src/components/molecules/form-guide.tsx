@@ -29,7 +29,7 @@ const FormGuide = ({ results, label }: FormGuideProps) => {
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <span className="font-sans text-overline text-ink-faint uppercase">{label ?? `Last ${results.length}`}</span>
+        <span className="eyebrow">{label ?? `Last ${results.length}`}</span>
         <span className="font-mono text-data text-ink-muted">
           <b className="font-semibold text-champ">{wins}W</b> <b className="font-semibold text-ink-faint">{losses}L</b>{" "}
           · {winRate(wins, losses)}%

@@ -31,8 +31,8 @@ const OUTCOME = {
   },
 } as const;
 
-const GRID =
-  "grid grid-cols-[48px_88px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 @2xl:min-h-[96px] @2xl:grid-cols-[60px_128px_minmax(150px,1fr)_105px_212px] @2xl:gap-x-5";
+const GRID_CLASSES =
+  "grid grid-cols-[48px_88px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 @2xl:min-h-24 @2xl:grid-cols-[60px_128px_minmax(150px,1fr)_105px_212px] @2xl:gap-x-5";
 
 const VERDICT = {
   nerf: {
@@ -43,7 +43,7 @@ const VERDICT = {
   buff: {
     text: "buff me.",
     hint: "buff me.: played well (top two on the team for damage and KDA) and still lost.",
-    className: "text-ink shadow-[inset_0_0_0_1.5px_var(--ink-muted)]",
+    className: "text-ink inset-ring-2 inset-ring-ink-muted",
   },
 } as const;
 
@@ -56,14 +56,14 @@ interface ItemsProps {
 const Items = ({ items, version }: ItemsProps) => (
   <ul
     aria-label="Items"
-    className="col-span-2 col-start-2 row-start-2 m-0 grid list-none grid-cols-[repeat(7,24px)] gap-[3px] p-0 @2xl:col-span-1 @2xl:col-start-auto @2xl:row-start-auto @2xl:grid-cols-[repeat(4,24px)]"
+    className="col-span-2 col-start-2 row-start-2 m-0 grid list-none grid-cols-[repeat(7,24px)] gap-1 p-0 @2xl:col-span-1 @2xl:col-start-auto @2xl:row-start-auto @2xl:grid-cols-[repeat(4,24px)]"
   >
     {items.map((id, n) => (
       <li
         // Slots are positions: the same item can sit in two of them.
         key={n}
         className={cx(
-          "relative block size-6 overflow-hidden bg-well shadow-[inset_0_0_0_1px_var(--line)]",
+          "relative block size-6 overflow-hidden bg-well inset-ring inset-ring-line",
           n === 6 ? "rounded-full" : "rounded-sm",
         )}
       >
@@ -101,7 +101,7 @@ const MatchCard = ({ match, tint, version, now }: MatchCardProps) => {
       aria-label={`${outcome.word} as ${player.championName}`}
       className="group @container w-full flex-col overflow-hidden"
     >
-      <div className={GRID}>
+      <div className={GRID_CLASSES}>
         <div
           className={cx(
             "row-span-3 flex flex-col items-center justify-center gap-1 self-stretch @2xl:row-span-1",
@@ -110,15 +110,15 @@ const MatchCard = ({ match, tint, version, now }: MatchCardProps) => {
         >
           <b
             aria-hidden
-            className={cx("font-display text-[22px] leading-[22px] font-black @2xl:text-result", outcome.letter)}
+            className={cx("font-display text-stat-lg leading-none font-black @2xl:text-result", outcome.letter)}
           >
             {result}
           </b>
-          <span className="font-mono text-[11px] leading-[14px] text-ink-faint">
+          <span className="font-mono text-overline/3.5 text-ink-faint">
             {Math.floor(minutes)}:{String(match.duration % 60).padStart(2, "0")}
           </span>
         </div>
-        <div className="relative -ml-3 h-[76px] self-start overflow-hidden bg-well mask-slice @2xl:-ml-5 @2xl:h-auto @2xl:self-stretch">
+        <div className="relative -ml-3 h-19 self-start overflow-hidden bg-well mask-slice @2xl:-ml-5 @2xl:h-auto @2xl:self-stretch">
           <Image
             src={championSplash(player.championKey)}
             alt=""
@@ -134,15 +134,15 @@ const MatchCard = ({ match, tint, version, now }: MatchCardProps) => {
               <span
                 // D and F: the order is the meaning.
                 key={n}
-                className="relative block size-[22px] overflow-hidden rounded-sm bg-well shadow-[0_0_0_1.5px_var(--ground)]"
+                className="relative block size-6 overflow-hidden rounded-sm bg-well ring-2 ring-ground"
               >
                 <Image src={`/images/spell/summoner${spell}.png`} alt="" fill sizes="22px" />
               </span>
             ))}
           </div>
-          <span className="absolute bottom-[7px] left-2 inline-flex items-center gap-1.5 font-display text-[11px] leading-none font-extrabold [text-shadow:0_1px_8px_rgba(0,0,0,.9)] font-wide @2xl:bottom-[9px] @2xl:left-2.5 @2xl:text-[13px]">
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 font-display text-data-sm leading-none font-extrabold [text-shadow:0_1px_8px_rgba(0,0,0,.9)] font-wide @2xl:bottom-2 @2xl:left-2.5 @2xl:text-label">
             {player.championName}
-            <i className="bg-champ px-1 py-0.5 font-mono text-[10px] leading-none font-semibold text-champ-ink not-italic">
+            <i className="bg-champ px-1 py-0.5 font-mono text-data-sm leading-none font-semibold text-champ-ink not-italic">
               <span className="sr-only">Level </span>
               {player.champLevel}
             </i>
@@ -161,7 +161,7 @@ const MatchCard = ({ match, tint, version, now }: MatchCardProps) => {
               <Tooltip label={verdict.hint} plain>
                 <span
                   className={cx(
-                    "chamfer inline-flex h-5 items-center px-[7px] font-display text-xs leading-none font-black tracking-[-.03em] whitespace-nowrap cut-xs font-expanded",
+                    "chamfer inline-flex h-5 items-center px-2 font-display text-xs leading-none font-black tracking-display whitespace-nowrap cut-xs font-expanded",
                     verdict.className,
                   )}
                 >
