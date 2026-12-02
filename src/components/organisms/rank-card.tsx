@@ -9,8 +9,13 @@ import type { LeagueEntry } from "@/lib/riot/types";
 
 const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
 
+interface MinorQueueProps {
+  label: string;
+  entry: LeagueEntry;
+}
+
 /** Flex, under the main queue: a small emblem, the tier, and LP with win rate on the right. */
-const MinorQueue = ({ label, entry }: { label: string; entry: LeagueEntry }) => {
+const MinorQueue = ({ label, entry }: MinorQueueProps) => {
   const games = entry.wins + entry.losses;
   return (
     <div className="grid grid-cols-[32px_1fr_auto] items-center gap-x-3 pt-4 shadow-[inset_0_1px_0_var(--line)]">
@@ -29,11 +34,15 @@ const MinorQueue = ({ label, entry }: { label: string; entry: LeagueEntry }) => 
   );
 };
 
+interface RankCardProps {
+  ranked: LeagueEntry[];
+}
+
 /**
  * Ranked standing: Solo/Duo large (found by its queue, never by position), Flex as a row under it.
  * Unranked players get a dimmed emblem and "Play ranked to get placed".
  */
-const RankCard = ({ ranked }: { ranked: LeagueEntry[] }) => {
+const RankCard = ({ ranked }: RankCardProps) => {
   const solo = soloQueue(ranked);
   const flex = flexQueue(ranked);
   const tier = solo ? rankName(solo) : "Unranked";

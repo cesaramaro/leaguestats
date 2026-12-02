@@ -4,11 +4,15 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import Button from "@/components/atoms/button";
 
+interface RefreshButtonProps {
+  className?: string;
+}
+
 /**
  * Reads the profile again: the page re-renders on the server with the newest data there is. While
  * it works it says "Refreshing…" and can't be pressed again.
  */
-const RefreshButton = ({ className }: { className?: string }) => {
+const RefreshButton = ({ className }: RefreshButtonProps) => {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
