@@ -82,7 +82,8 @@ const MoleculesSection = () => (
         <SplashPicker
           items={[
             { name: "Ahri", skin: "Spirit Blossom", src: "/images/ahri.jpg", tint: "#e38c9c" },
-            { name: "Morgana", src: "/images/morgana.jpg", tint: "#b49cff" },
+            // No tint: Morgana keeps the default violet from the design tokens.
+            { name: "Morgana", src: "/images/morgana.jpg" },
             { name: "Vex", src: "/images/vex.jpg", tint: "#9fd0ff" },
           ]}
         />
