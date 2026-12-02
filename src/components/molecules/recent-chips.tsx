@@ -19,11 +19,15 @@ const subscribe = (onChange: () => void) => {
 /** The list as stored: a string, so the snapshot only changes when the list does. */
 const snapshot = () => JSON.stringify(readRecentSearches());
 
+interface RecentChipsProps {
+  className?: string;
+}
+
 /**
  * The profiles this browser looked at last, one tap away. They live in the browser, so the server
  * renders none and they appear once the page runs; with none, nothing shows.
  */
-const RecentChips = ({ className }: { className?: string }) => {
+const RecentChips = ({ className }: RecentChipsProps) => {
   const stored = useSyncExternalStore(subscribe, snapshot, () => "[]");
   const recents = JSON.parse(stored) as ReturnType<typeof readRecentSearches>;
   if (recents.length === 0) {

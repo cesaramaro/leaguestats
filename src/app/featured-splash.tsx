@@ -21,11 +21,16 @@ const useFeatured = () => {
   return state;
 };
 
+interface FeaturedSplashProps {
+  items: Featured[];
+  children: ReactNode;
+}
+
 /**
  * The home page's featured splash: the Backdrop shows the chosen art and takes its tint, so picking
  * a splash swaps the art and re-tints the page. Its pickers (FeaturedPicker) can sit anywhere inside.
  */
-export const FeaturedSplash = ({ items, children }: { items: Featured[]; children: ReactNode }) => {
+export const FeaturedSplash = ({ items, children }: FeaturedSplashProps) => {
   const [current, setCurrent] = useState(0);
   const featured = items[current];
   return (
@@ -37,8 +42,13 @@ export const FeaturedSplash = ({ items, children }: { items: Featured[]; childre
   );
 };
 
+interface FeaturedPickerProps {
+  align?: "start" | "end";
+  className?: string;
+}
+
 /** Chooses the featured splash. Names the featured champion (and skin), so it's also the art's credit. */
-export const FeaturedPicker = ({ align, className }: { align?: "start" | "end"; className?: string }) => {
+export const FeaturedPicker = ({ align, className }: FeaturedPickerProps) => {
   const { items, current, pick } = useFeatured();
   return <SplashPicker items={items} value={current} onChange={pick} align={align} className={className} />;
 };
