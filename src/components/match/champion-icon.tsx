@@ -2,7 +2,12 @@ import AccentBorder from "@/components/ui/accent-border";
 import { FALLBACK_VERSION, championIcon } from "@/lib/ddragon/urls";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const ChampionIcon = ({ player, version = FALLBACK_VERSION }: { player: PlayerSummary; version?: string }) => {
+interface ChampionIconProps {
+  player: PlayerSummary;
+  version?: string;
+}
+
+const ChampionIcon = ({ player, version = FALLBACK_VERSION }: ChampionIconProps) => {
   const croppedImage = {
     backgroundImage: `url(${championIcon(version, player.championKey)})`,
     backgroundPosition: "center",

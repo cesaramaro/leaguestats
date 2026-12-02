@@ -1,7 +1,12 @@
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 import Item from "./item";
 
-const ItemSet = ({ player, version }: { player: PlayerSummary; version?: string }) => {
+interface ItemSetProps {
+  player: PlayerSummary;
+  version?: string;
+}
+
+const ItemSet = ({ player, version }: ItemSetProps) => {
   // one background for all six slots: the page tint, darker (set by ProfileTint)
   const style = { backgroundColor: "var(--tint-dark, #000000)" };
 
