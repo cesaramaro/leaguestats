@@ -2,7 +2,12 @@ import AccentBorder from "@/components/ui/accent-border";
 import { FALLBACK_VERSION, championIcon } from "@/lib/ddragon/urls";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const ChampionIcon = ({ player, version = FALLBACK_VERSION }: { player?: PlayerSummary; version?: string }) => {
+interface ChampionIconProps {
+  player?: PlayerSummary;
+  version?: string;
+}
+
+const ChampionIcon = ({ player, version = FALLBACK_VERSION }: ChampionIconProps) => {
   if (!player) {
     return (
       <div data-name="left-side-icons" className="h-[6.25rem] w-1/6 relative animate-pulse">
