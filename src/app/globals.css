@@ -76,6 +76,19 @@
 }
 
 /*
+  The current cards' tint defaults outside a profile (Home, About, and the profile's loading, error
+  and not-found screens): black glass, a gray backdrop and gray accent borders. On a profile,
+  ProfileTint sets each of these from the main champion's splash.
+*/
+:root {
+  --tint: #000000;
+  --tint-dark: #666666;
+  --tint-accent: #999999;
+  --tint-accent-bg: #b2b2b2;
+  --tint-text: #4d4d4d;
+}
+
+/*
   The semantic colors as utilities (`bg-champ`, `text-ink-muted`, `bg-champ/15`). `inline` makes each
   utility read the token variable itself, so a `--champ` set on an element re-tints its subtree.
 */
