@@ -1,6 +1,11 @@
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const KDA = ({ player, gameMode }: { player?: PlayerSummary; gameMode?: string }) => {
+interface KDAProps {
+  player?: PlayerSummary;
+  gameMode?: string;
+}
+
+const KDA = ({ player, gameMode }: KDAProps) => {
   if (!player) {
     return (
       <div className="flex w-2/6 flex-col justify-center center">
