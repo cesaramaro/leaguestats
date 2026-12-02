@@ -56,6 +56,7 @@ describe("signature utilities", () => {
     "cut-lg",
     "glass",
     "glass-plain",
+    "champ-ground",
     "lit-edge",
     "lit-edge-hover",
     "text-hollow",
@@ -66,6 +67,13 @@ describe("signature utilities", () => {
     "vector-ns",
   ])("defines %s", (name) => {
     expect(css).toContain(`@utility ${name} {`);
+  });
+
+  it("tints both glass surfaces with the one champ wash", () => {
+    expect(css).toMatch(/--champ-wash: \d+%;/);
+    const plain = /@utility glass-plain \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(plain).toContain("color-mix(in srgb, var(--champ) var(--champ-wash), transparent)");
+    expect(css).toMatch(/@utility glass \{\s*@apply glass-plain;/);
   });
 
   it.each(["shimmer", "load", "rise", "fade", "spin-fast"])("defines animate-%s", (name) => {
