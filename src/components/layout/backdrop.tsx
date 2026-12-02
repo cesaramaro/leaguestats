@@ -23,7 +23,7 @@ interface BackdropProps {
 /**
  * Every page starts here: the champion's splash, fixed and full-bleed, fading in over 500ms (at once
  * with reduced motion), under a veil and a vignette. The splash is the page's Largest Contentful
- * Paint, so it's preloaded.
+ * Paint, so it's preloaded. The ground under it takes the champion's wash (`champ-ground`).
  */
 const Backdrop = ({
   children,
@@ -35,7 +35,10 @@ const Backdrop = ({
   credit,
   className,
 }: BackdropProps) => (
-  <div className={cx("relative isolate min-h-screen bg-ground font-sans text-ink", className)} style={tintStyle(tint)}>
+  <div
+    className={cx("champ-ground relative isolate min-h-screen bg-ground font-sans text-ink", className)}
+    style={tintStyle(tint)}
+  >
     {src ? (
       <div
         aria-hidden

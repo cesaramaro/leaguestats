@@ -323,6 +323,14 @@
   --tint-text: hsl(from var(--tint) h s calc(l - 20));
 }
 
+/*
+  The page's ground with the champ wash mixed in, so the splash fades into the champion's color instead
+  of plain black. The Backdrop sets it, so everything on `ground` inside the page takes it too.
+*/
+@utility champ-ground {
+  --ground: color-mix(in srgb, var(--champ) var(--champ-wash), var(--neutral-950));
+}
+
 /* The one surface: blurred glass with the champ wash and the card shadow. */
 @utility glass {
   @apply glass-plain;
