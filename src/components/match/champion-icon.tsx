@@ -10,7 +10,7 @@ interface ChampionIconProps {
 const ChampionIcon = ({ player, version = FALLBACK_VERSION }: ChampionIconProps) => {
   if (!player) {
     return (
-      <div data-name="left-side-icons" className="h-100 w-1/6 relative animate-pulse">
+      <div data-name="left-side-icons" className="h-100 w-100 shrink-0 md:w-1/6 md:shrink relative animate-pulse">
         <AccentBorder className="rounded-full w-100 h-100" borderRadius="16px" borderWidth="4px">
           <div data-name="champion-icn" className="h-full w-full rounded-xl" />
         </AccentBorder>
@@ -27,7 +27,7 @@ const ChampionIcon = ({ player, version = FALLBACK_VERSION }: ChampionIconProps)
     backgroundSize: "6.50rem",
   };
   return (
-    <div data-name="left-side-icons" className="h-100 w-1/6 relative">
+    <div data-name="left-side-icons" className="h-100 w-100 shrink-0 md:w-1/6 md:shrink relative">
       <AccentBorder className="rounded-full w-100 h-100" borderRadius="16px" borderWidth="4px">
         <div data-name="champion-icn" className="h-full w-full rounded-xl" style={croppedImage} />
       </AccentBorder>

@@ -8,7 +8,7 @@ import Time from "./time";
 
 const LoadingMatch = () => {
   return (
-    <Card className="flex h-150 w-700 center gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl animate-pulse">
+    <Card className="flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-3 w-full md:h-150 md:w-700 center md:gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl animate-pulse">
       <ChampionIcon />
       <Spells />
       <KDA />
