@@ -6,7 +6,8 @@ test("home searches a Riot ID and opens the profile", async ({ page }) => {
   await page.getByLabel("Riot ID").fill("Midnights TS#7777");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777$/);
-  await expect(page.getByText("Midnights TS #7777", { exact: true })).toBeVisible();
+  // After a client-side navigation, Next's route announcer also reads out the title, unseen.
+  await expect(page.getByText("Midnights TS #7777", { exact: true }).filter({ visible: true })).toBeVisible();
 });
 
 test("home is a launcher: picking a splash swaps the art and re-tints the page", async ({ page }) => {
