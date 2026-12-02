@@ -22,7 +22,7 @@ const NavBar = () => {
         <Link href={"/"} className="h-10">
           <LogoIcon height="100%" />
         </Link>
-        <Link href={"/"} className="px-6">
+        <Link href={"/"} className="px-3 sm:px-6">
           Home
         </Link>
         <Link href={"/about"} className="">
