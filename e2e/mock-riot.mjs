@@ -115,12 +115,12 @@ const routes = [
   [/^\/americas\/lol\/match\/v5\/matches\/(NA1_\d)$/, ([, id]) => match(id)],
 ];
 
-// Splash art, which the server reads to tint the page and the match cards. Ahri's, Vex's and
-// Morgana's are in public/; any other is missing.
+// Splash art, which the server reads to tint the page and the match cards: Data Dragon's own _0
+// splashes, the art the page shows behind each tint. Any other champion's is missing.
 const SPLASHES = Object.fromEntries(
   ["Ahri", "Vex", "Morgana"].map((c) => [
     `/cdn/img/champion/splash/${c}_0.jpg`,
-    readFileSync(new URL(`../public/images/${c.toLowerCase()}.jpg`, import.meta.url)),
+    readFileSync(new URL(`fixtures/${c.toLowerCase()}-splash.jpg`, import.meta.url)),
   ]),
 );
 

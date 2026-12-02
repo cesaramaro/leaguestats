@@ -8,7 +8,7 @@
 
   Semantic tokens say what a value is for, and each aliases one primitive. Components use these only.
   Retune a primitive to change the palette; re-point an alias to change a role. Setting `--champ` and
-  `--champ-accent` on an element re-tints everything inside it; ProfileTint does this per champion.
+  `--champ-accent` on an element re-tints everything inside it; `tintStyle` does this per champion.
 */
 :root {
   /* Primitives */
