@@ -43,9 +43,12 @@ CI (`.github/workflows/ci.yml`) runs all of these, plus `npm audit`, a secret sc
 
 **Search.** It's a form posting to a server action (`src/lib/search-action.ts`), so it works without JavaScript. The validation is a plain function, `resolveSearch` in `src/lib/search.ts`.
 
-**Components** follow atomic design:
+**Components** are grouped by purpose in `src/components/`:
 
-- The layers are `atoms/`, `molecules/`, `organisms/` and `templates/` (Backdrop, TopBar, ProfileLayout). `ui/` and `summoner/` hold the few older pieces left.
+- `ui/`: generic building blocks with no app knowledge (Button, Chip, GlassCard, Tabs, Notice, EmptyState…).
+- `layout/`: the page frame (Backdrop, TopBar, ProfileLayout, Footer).
+- `search/`, `profile/`, `match-history/` and `home/`: the pieces of one feature each.
+- Each folder keeps its tests in one or two `*.test.tsx` files next to the components.
 - `/design` is a preview of the whole system. It only exists with `DESIGN_PREVIEW=1`, which the end-to-end tests set.
 
 **Design system.** `src/app/globals.css` is the only place colors and other design values are defined.
