@@ -30,7 +30,7 @@ const NavBar = () => {
         </Link>
       </Card>
 
-      <div className="flex items-center p-6 justify-end ml-auto">
+      <div className="flex items-center p-2 sm:p-6 justify-end ml-auto">
         <a className="text-white w-10" href="https://github.com/cesaramaro/leaguestats">
           <GitHub height="100%" />
         </a>
