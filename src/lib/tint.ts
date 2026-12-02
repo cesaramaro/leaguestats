@@ -148,55 +148,21 @@ export function contrast(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** Lightness outside this band is shadow or highlight, not the art's color. */
-const MIN_LIGHTNESS = 0.12;
-const MAX_LIGHTNESS = 0.9;
-/** Greys and near-greys say nothing about the champion. */
-const MIN_SATURATION = 0.2;
-/** 30° hue bands centered on 0°, 30°, 60°…: a "region" is every pixel in one band. */
-const BANDS = 12;
-const BAND_WIDTH = 360 / BANDS;
-/** A band must hold this share of the image to count as a large region, not a stray highlight. */
-const MIN_REGION = 0.04;
-
 /**
- * The splash art's color: the most saturated large region, not the average (which turns muddy).
- * Pixels are grouped into hue bands, each weighted by saturation; the heaviest band that covers
- * enough of the image wins, and its saturation-weighted mean is the color. Art with no such band
- * (a grey splash) falls back to the plain average.
+ * The splash art's color: the average of every pixel, the same color the profile has always used.
+ * Its lightness carries the art's mood (a dark splash gives dark cards), which the tint steps keep.
  *
  * @param pixels - RGB or RGBA bytes, row by row
  * @param channels - 3 for RGB, 4 for RGBA (alpha is ignored)
  */
-export function dominantColor(pixels: ArrayLike<number>, channels: 3 | 4 = 3): string {
+export function averageColor(pixels: ArrayLike<number>, channels: 3 | 4 = 3): string {
   const count = Math.floor(pixels.length / channels);
-  const bands = Array.from({ length: BANDS }, () => ({ weight: 0, pixels: 0, r: 0, g: 0, b: 0 }));
   const total = { r: 0, g: 0, b: 0 };
   for (let i = 0; i < count * channels; i += channels) {
-    const rgb = { r: pixels[i] ?? 0, g: pixels[i + 1] ?? 0, b: pixels[i + 2] ?? 0 };
-    total.r += rgb.r;
-    total.g += rgb.g;
-    total.b += rgb.b;
-    const { h, s, l } = toHsl(rgb);
-    if (s < MIN_SATURATION || l < MIN_LIGHTNESS || l > MAX_LIGHTNESS) {
-      continue;
-    }
-    // Centered bands keep reds together: 355° and 5° are one region, not two halves of one.
-    const band = bands[Math.floor((h + BAND_WIDTH / 2) / BAND_WIDTH) % BANDS];
-    if (band) {
-      band.weight += s;
-      band.pixels += 1;
-      band.r += rgb.r * s;
-      band.g += rgb.g * s;
-      band.b += rgb.b * s;
-    }
+    total.r += pixels[i] ?? 0;
+    total.g += pixels[i + 1] ?? 0;
+    total.b += pixels[i + 2] ?? 0;
   }
-  const best = bands
-    .filter((band) => band.pixels > 0 && band.pixels >= count * MIN_REGION)
-    .reduce<(typeof bands)[number] | undefined>((a, b) => (!a || b.weight > a.weight ? b : a), undefined);
-  if (!best) {
-    const n = Math.max(count, 1);
-    return toHex({ r: total.r / n, g: total.g / n, b: total.b / n });
-  }
-  return toHex({ r: best.r / best.weight, g: best.g / best.weight, b: best.b / best.weight });
+  const n = Math.max(count, 1);
+  return toHex({ r: total.r / n, g: total.g / n, b: total.b / n });
 }

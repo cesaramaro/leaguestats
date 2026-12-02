@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MIN_CONTRAST, WORST_GLASS, accentFor, champTint, contrast, dominantColor, parseHex, toHex } from "./tint";
+import { MIN_CONTRAST, WORST_GLASS, accentFor, champTint, averageColor, contrast, parseHex, toHex } from "./tint";
 
 /** A primitive's value from the design tokens, the one place the palette is defined. */
 const token = (name: string) => {
@@ -81,33 +81,19 @@ describe("contrast", () => {
   });
 });
 
-describe("dominantColor", () => {
+describe("averageColor", () => {
   const image = (...regions: [rgb: [number, number, number], pixels: number][]) =>
     regions.flatMap(([rgb, n]) => Array.from({ length: n }, () => rgb).flat());
 
-  it("picks the most saturated large region, not the average", () => {
-    // Mostly dark grey, a large red cape and a little blue: the average would be a muddy brown.
-    const pixels = image([[40, 40, 44], 60], [[200, 30, 50], 30], [[40, 80, 220], 10]);
-    expect(dominantColor(pixels)).toBe("#c81e32");
-  });
-
-  it("keeps reds on both sides of 0° in one region", () => {
-    // Two reds (one a little blue, one a little orange) outweigh a smaller orange area together.
-    const pixels = image([[200, 30, 40], 12], [[200, 40, 30], 12], [[200, 140, 30], 20], [[128, 128, 128], 56]);
-    expect(dominantColor(pixels)).toBe("#c82323");
-  });
-
-  it("ignores a saturated highlight too small to be a region", () => {
-    const pixels = image([[60, 120, 60], 97], [[255, 0, 255], 3]);
-    expect(dominantColor(pixels)).toBe("#3c783c");
+  it("averages every pixel, so a dark splash stays dark", () => {
+    expect(averageColor(image([[200, 30, 50], 20], [[40, 40, 60], 80]))).toBe("#48263a");
   });
 
   it("reads RGBA, ignoring alpha", () => {
-    expect(dominantColor([200, 30, 50, 0, 200, 30, 50, 255], 4)).toBe("#c81e32");
+    expect(averageColor([200, 30, 50, 0, 100, 30, 50, 255], 4)).toBe("#961e32");
   });
 
-  it("falls back to the average when nothing is saturated", () => {
-    expect(dominantColor(image([[20, 20, 20], 50], [[220, 220, 220], 50]))).toBe("#787878");
-    expect(dominantColor([])).toBe("#000000");
+  it("is black for an empty image", () => {
+    expect(averageColor([])).toBe("#000000");
   });
 });
