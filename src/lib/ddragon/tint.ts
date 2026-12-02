@@ -2,11 +2,11 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import sharp from "sharp";
 import { testOrigin } from "@/lib/test-origin";
-import { accentFor, champTint, dominantColor } from "@/lib/tint";
+import { accentFor, champTint, averageColor } from "@/lib/tint";
 
 /** A champion's page tint, read from its splash art. */
 export interface ChampionTint {
-  /** The splash's own color (the most saturated large region). */
+  /** The splash's own color (the average of its pixels). */
   sampled: string;
   /** `--champ`: the sampled color as a tint that reads on glass. */
   champ: string;
@@ -30,7 +30,7 @@ const REVALIDATE_SECONDS = 86_400;
 /** The tint for any splash image (JPEG, PNG or WebP bytes). */
 export async function tintFromImage(image: Buffer): Promise<ChampionTint> {
   const pixels = await sharp(image).resize(SAMPLE_WIDTH, SAMPLE_HEIGHT, { fit: "fill" }).removeAlpha().raw().toBuffer();
-  const sampled = dominantColor(pixels, 3);
+  const sampled = averageColor(pixels, 3);
   const champ = champTint(sampled);
   return { sampled, champ, accent: accentFor(champ) };
 }

@@ -24,7 +24,7 @@ describe("getChampionTint", () => {
     fetchMock.mockReset();
   });
 
-  it("samples the splash's most saturated region and turns it into the tint", async () => {
+  it("samples the splash's average color and turns it into the tint", async () => {
     fetchMock.mockResolvedValue(new Response(new Uint8Array(await splash())));
     const tint = await getChampionTint("Ahri");
     expect(fetchMock.mock.lastCall?.[0]).toBe("https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg");
@@ -32,8 +32,10 @@ describe("getChampionTint", () => {
     if (!tint) {
       throw new Error("expected a tint");
     }
-    const sampled = Number.parseInt(tint.sampled.slice(1, 3), 16);
-    expect(sampled).toBeGreaterThan(150); // red, not the grey average
+    // A third red over dark grey averages to a dark red: the art's mood, not its brightest patch.
+    const [r, g] = [1, 3].map((i) => Number.parseInt(tint.sampled.slice(i, i + 2), 16)) as [number, number];
+    expect(r).toBeGreaterThan(g);
+    expect(r).toBeLessThan(120);
     expect(tint.champ).toMatch(/^#[\da-f]{6}$/);
     expect(tint.accent).toMatch(/^#[\da-f]{6}$/);
     expect(tint.champ).not.toBe(tint.accent);
