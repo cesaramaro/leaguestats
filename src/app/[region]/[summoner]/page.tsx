@@ -55,8 +55,14 @@ const withDeadline = <T,>(promise: Promise<T>, ms: number): Promise<T | undefine
     }),
   ]);
 
+interface ProfileProps {
+  region: Region;
+  riotId: RiotId;
+  queue?: string;
+}
+
 /** The profile itself: everything that waits for Riot and Data Dragon. */
-const Profile = async ({ region, riotId, queue }: { region: Region; riotId: RiotId; queue?: string }) => {
+const Profile = async ({ region, riotId, queue }: ProfileProps) => {
   // Art is decoration: if Data Dragon is down, the profile still renders with the pinned patch.
   // The champion list only needs the patch, so it loads while Riot answers.
   const versionPromise = getVersion().catch(() => FALLBACK_VERSION);

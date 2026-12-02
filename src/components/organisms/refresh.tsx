@@ -103,8 +103,12 @@ export const RefreshProvider = ({ games, incomplete = false, children }: Refresh
   );
 };
 
+interface RefreshButtonProps {
+  className?: string;
+}
+
 /** Reads the profile again; "Refreshing…" while it works. Use inside a RefreshProvider. */
-export const RefreshButton = ({ className }: { className?: string }) => {
+export const RefreshButton = ({ className }: RefreshButtonProps) => {
   const state = use(RefreshContext);
   if (!state) {
     throw new Error("RefreshButton needs a RefreshProvider");
