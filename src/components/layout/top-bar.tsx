@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Icon from "@/components/atoms/icon";
-import SearchBar from "@/components/molecules/search-bar";
+import Icon from "@/components/ui/icon";
+import SearchBar from "@/components/search/search-bar";
 import { cx } from "@/lib/cx";
 import { tintStyle } from "@/lib/tint";
 import PinOnScroll from "./pin-on-scroll";

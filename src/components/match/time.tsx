@@ -1,5 +1,5 @@
 import ClockIcon from "@/assets/icons/clock-icon.svg";
-import RelativeTime from "@/components/atoms/relative-time";
+import RelativeTime from "@/components/ui/relative-time";
 import type { MatchSummary } from "@/lib/riot/match-summary";
 
 interface TimeProps {

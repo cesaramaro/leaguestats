@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import AtomsSection from "./atoms-section";
-import MoleculesSection from "./molecules-section";
+import PrimitivesSection from "./primitives-section";
+import ComponentsSection from "./components-section";
 import TokensSection from "./tokens-section";
 import UtilitiesSection from "./utilities-section";
 
@@ -25,8 +25,8 @@ describe("design preview", () => {
     }
   });
 
-  it("shows every molecule, with working filters and a dismissible toast", async () => {
-    render(<MoleculesSection />);
+  it("shows every component, with working filters and a dismissible toast", async () => {
+    render(<ComponentsSection />);
     expect(screen.getAllByRole("search")).toHaveLength(3);
     await userEvent.click(screen.getByRole("button", { name: "Remove Ahri filter" }));
     expect(screen.queryByRole("button", { name: "Remove Ahri filter" })).not.toBeInTheDocument();
@@ -39,8 +39,8 @@ describe("design preview", () => {
     expect(screen.queryByText("Couldn't refresh")).not.toBeInTheDocument();
   });
 
-  it("shows every atom, with chips that toggle", async () => {
-    render(<AtomsSection now={Date.UTC(2026, 10, 30, 12, 0, 0)} />);
+  it("shows every primitive, with chips that toggle", async () => {
+    render(<PrimitivesSection now={Date.UTC(2026, 10, 30, 12, 0, 0)} />);
     for (const heading of ["Icon and Spinner", "Button", "Chip", "Avatar", "GlassCard and Meter", "Skeleton"]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }

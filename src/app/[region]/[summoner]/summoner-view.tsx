@@ -1,9 +1,9 @@
 import SummonerCard from "@/components/summoner/summoner-card";
 import ProfileTint from "@/components/summoner/profile-tint";
-import Backdrop from "@/components/templates/backdrop";
-import ProfileLayout from "@/components/templates/profile-layout";
-import TopBar from "@/components/templates/top-bar";
-import Footer from "@/components/molecules/footer";
+import Backdrop from "@/components/layout/backdrop";
+import ProfileLayout from "@/components/layout/profile-layout";
+import TopBar from "@/components/layout/top-bar";
+import Footer from "@/components/layout/footer";
 import Matches from "@/components/match/matches";
 import type { ChampionTint } from "@/lib/ddragon/tint";
 import type { MatchSummary } from "@/lib/riot/match-summary";

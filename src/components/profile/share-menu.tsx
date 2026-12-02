@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
-import Button from "@/components/atoms/button";
-import { useDismiss } from "./use-dismiss";
+import Button from "@/components/ui/button";
+import { useDismiss } from "@/components/ui/use-dismiss";
 
 interface ShareMenuProps {
   /** The link to share. */

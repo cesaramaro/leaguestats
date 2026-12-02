@@ -1,8 +1,8 @@
-import Skeleton from "@/components/atoms/skeleton";
-import Footer from "@/components/molecules/footer";
-import Backdrop from "@/components/templates/backdrop";
-import ProfileLayout from "@/components/templates/profile-layout";
-import TopBar from "@/components/templates/top-bar";
+import Skeleton from "./skeleton";
+import Footer from "@/components/layout/footer";
+import Backdrop from "@/components/layout/backdrop";
+import ProfileLayout from "@/components/layout/profile-layout";
+import TopBar from "@/components/layout/top-bar";
 
 /** The profile in skeletons while it loads. The not-found screen is its own page (not-found.tsx). */
 const Loading = () => {

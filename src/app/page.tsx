@@ -1,7 +1,7 @@
-import Footer from "@/components/molecules/footer";
-import SearchBar from "@/components/molecules/search-bar";
-import Backdrop from "@/components/templates/backdrop";
-import TopBar from "@/components/templates/top-bar";
+import Footer from "@/components/layout/footer";
+import SearchBar from "@/components/search/search-bar";
+import Backdrop from "@/components/layout/backdrop";
+import TopBar from "@/components/layout/top-bar";
 
 const Home = () => {
   return (
