@@ -15,11 +15,15 @@ const AUTO_RETRIES = 5;
 
 const inRetryWait = () => Date.now() + RETRY_IN_MS;
 
+interface ProfileErrorProps {
+  reset: () => void;
+}
+
 /**
  * Riot was busy or down, or something else broke. Not the same as "no such player" (that's
  * not-found.tsx): this says it's on League's side, and tries again by itself.
  */
-const ProfileError = ({ reset }: { reset: () => void }) => {
+const ProfileError = ({ reset }: ProfileErrorProps) => {
   const router = useRouter();
   // When the next try is due, and the clock the countdown is read from (it ticks once a second).
   const [due, setDue] = useState(inRetryWait);

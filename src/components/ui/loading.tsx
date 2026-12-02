@@ -19,7 +19,11 @@ const SHELL = "mx-auto w-full max-w-[1160px] px-4 sm:px-6";
 const escapeAttribute = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-const Loading = ({ reload = "?nojs" }: { reload?: string }) => (
+interface LoadingProps {
+  reload?: string;
+}
+
+const Loading = ({ reload = "?nojs" }: LoadingProps) => (
   <>
     {/* `reload` comes from the URL, so it's escaped for the attribute it goes into. */}
     <noscript

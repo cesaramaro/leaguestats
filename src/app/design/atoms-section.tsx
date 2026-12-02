@@ -13,12 +13,20 @@ import Section from "./section";
 
 const ICONS: IconName[] = ["search", "home", "info", "github", "clock", "minion", "gold", "damage", "kp", "logo"];
 
-const Caption = ({ children }: { children: string }) => (
+interface CaptionProps {
+  children: string;
+}
+
+const Caption = ({ children }: CaptionProps) => (
   <span className="font-mono text-data-sm text-ink-faint">{children}</span>
 );
 
+interface AtomsSectionProps {
+  now: number;
+}
+
 /** Every atom, in its variants, on the page's backdrop. */
-const AtomsSection = ({ now }: { now: number }) => (
+const AtomsSection = ({ now }: AtomsSectionProps) => (
   <>
     <Section title="Icon and Spinner" id="icon">
       <div className="flex flex-wrap items-center gap-5 text-ink-muted">
