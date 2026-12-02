@@ -5,10 +5,10 @@ import { cx } from "@/lib/cx";
 import { tintStyle } from "@/lib/tint";
 import PinOnScroll from "./pin-on-scroll";
 
-const FOCUS_OUT = "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-champ";
+const FOCUS_OUT_CLASSES = "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champ";
 
 /** The pinned look: flat to the top edge, solid enough to read over cards. */
-const PINNED = "rounded-t-none bg-ground/90 shadow-[inset_0_-1px_0_var(--line),var(--shadow-card-hover)]";
+const PINNED_CLASSES = "rounded-t-none bg-ground/90 shadow-[inset_0_-1px_0_var(--line),var(--shadow-card-hover)]";
 
 interface TopBarLink {
   label: string;
@@ -66,15 +66,14 @@ const TopBar = ({
       </a>
       <header
         className={cx(
-          "grid h-14 items-center gap-3 rounded-lg font-sans text-ink transition-[background,box-shadow] duration-200 @3xl:h-[60px] @3xl:gap-6",
+          "grid h-14 items-center gap-3 rounded-lg font-sans text-ink transition-[background,box-shadow] duration-200 @3xl:h-15 @3xl:gap-6",
           search
             ? "grid-cols-[auto_minmax(0,1fr)] @3xl:grid-cols-[auto_minmax(0,1fr)_auto]"
             : "grid-cols-[auto_1fr_auto]",
           // Transparent sets no background, so the pinned one below is the only one.
-          !transparent &&
-            "glass-plain pr-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--glass-edge),var(--shadow-card)] @3xl:pr-3 @3xl:pl-5",
+          !transparent && "glass-plain pr-1.5 pl-4 inset-ring inset-ring-glass-edge shadow-card @3xl:pr-3 @3xl:pl-5",
           scrolled
-            ? PINNED
+            ? PINNED_CLASSES
             : "group-data-scrolled:rounded-t-none group-data-scrolled:bg-ground/90 group-data-scrolled:shadow-[inset_0_-1px_0_var(--line),var(--shadow-card-hover)]",
         )}
       >
@@ -83,26 +82,26 @@ const TopBar = ({
           aria-label="nerf this. home"
           className={cx(
             "inline-flex items-center gap-2.5 whitespace-nowrap text-ink no-underline text-shadow-art",
-            FOCUS_OUT,
+            FOCUS_OUT_CLASSES,
           )}
         >
           <Icon name="logo" size={22} />
           <span
             className={cx(
-              "font-display text-[17px] leading-none font-black tracking-[-.04em] font-expanded",
+              "font-display text-search leading-none font-black tracking-display font-expanded",
               search ? "hidden @xl:inline" : "inline",
             )}
           >
             nerf this.
           </span>
           {badge ? (
-            <span className="chamfer cut-xs bg-champ px-1.5 py-[5px] font-mono text-[10px] leading-none font-semibold tracking-[.12em] text-champ-ink uppercase [text-shadow:none]">
+            <span className="chamfer cut-xs bg-champ px-1.5 py-1 font-mono text-overline leading-none text-champ-ink uppercase text-shadow-none">
               {badge}
             </span>
           ) : null}
         </Link>
         {search ? (
-          <div className="w-full max-w-[560px] justify-self-stretch @3xl:justify-self-center">
+          <div className="w-full max-w-140 justify-self-stretch @3xl:justify-self-center">
             <SearchBar inline keepFromPath={typeof search === "object" && search.keepFromPath} />
           </div>
         ) : (
@@ -115,14 +114,14 @@ const TopBar = ({
               href={link.href}
               aria-current={link.active ? "page" : undefined}
               className={cx(
-                "relative inline-flex h-14 items-center text-[13px] leading-none font-semibold no-underline transition-colors duration-150 text-shadow-art hover:text-ink @3xl:h-[60px]",
+                "relative inline-flex h-14 items-center text-label leading-none no-underline transition-colors duration-150 text-shadow-art hover:text-ink @3xl:h-15",
                 link.active
                   ? cx(
                       "text-ink after:absolute after:inset-x-0 after:h-0.5 after:bg-champ",
                       transparent ? "after:bottom-3.5" : "after:bottom-0",
                     )
                   : "text-ink-muted",
-                FOCUS_OUT,
+                FOCUS_OUT_CLASSES,
               )}
             >
               {link.label}
@@ -131,14 +130,14 @@ const TopBar = ({
           <a
             href={github}
             aria-label="GitHub"
-            className={cx("inline-flex items-center text-ink-muted text-shadow-art hover:text-ink", FOCUS_OUT)}
+            className={cx("inline-flex items-center text-ink-muted text-shadow-art hover:text-ink", FOCUS_OUT_CLASSES)}
           >
             <Icon name="github" size={18} />
           </a>
           {patch ? (
             <span
               title={`Data current to patch ${patch}`}
-              className="chamfer cut-xs hidden bg-fill px-[7px] py-[5px] font-mono text-[11px] leading-none text-ink-faint @xl:inline"
+              className="chamfer cut-xs hidden bg-fill px-2 py-1 font-mono text-data-sm leading-none text-ink-faint @xl:inline"
             >
               {patch}
             </span>

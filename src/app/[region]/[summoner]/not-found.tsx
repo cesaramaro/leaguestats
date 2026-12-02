@@ -7,7 +7,7 @@ import { REGIONS } from "@/lib/riot/regions";
 const SummonerNotFound = () => {
   return (
     <Backdrop src="/images/vex.jpg" muted>
-      <div className="mx-auto flex min-h-screen max-w-[1160px] flex-col px-4 sm:px-6">
+      <div className="mx-auto flex min-h-screen max-w-page flex-col px-4 sm:px-6">
         <TopBar search={{ keepFromPath: true }} />
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col justify-center gap-4 py-12 outline-none">
           <h1 className="m-0 font-display text-title font-expanded">We couldn&apos;t find that summoner</h1>
