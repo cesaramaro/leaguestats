@@ -261,6 +261,19 @@
   --cut: var(--cut-lg);
 }
 
+/*
+  The current cards' tint when no champion is known, derived from the default `--champ`. ProfileTint
+  sets these inline from the splash otherwise. The steps match src/lib/color.ts: saturation and
+  lightness clamped to 25–75%, darker by 10 and 20 lightness points, brighter by 25 per channel.
+*/
+@utility profile-tint {
+  --tint: hsl(from var(--champ) h clamp(25, s, 75) clamp(25, l, 75));
+  --tint-dark: hsl(from var(--tint) h s calc(l - 10));
+  --tint-accent: rgb(from var(--tint) calc(r + 25) calc(g + 25) calc(b + 25));
+  --tint-accent-bg: rgb(from var(--tint-accent) calc(r + 25) calc(g + 25) calc(b + 25));
+  --tint-text: hsl(from var(--tint) h s calc(l - 20));
+}
+
 /* The one surface: blurred glass with an 8% champ wash and the card shadow. */
 @utility glass {
   background:

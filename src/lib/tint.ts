@@ -19,9 +19,6 @@ interface Hsl {
   l: number;
 }
 
-/** The tokens' default violet and its accent, for pages where no champion is known. */
-export const DEFAULT_TINT = { champ: "#b49cff", accent: "#e2f7a1" } as const;
-
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** `#rgb` or `#rrggbb` to RGB (0–255), or null for anything else. */
@@ -94,17 +91,22 @@ export const WORST_GLASS = "#212026";
 /** The contrast every tint keeps on the worst-case glass. */
 export const MIN_CONTRAST = 6.8;
 
+/** Parses a hex color the tint math needs, or throws: the callers only pass colors they computed. */
+function requireHex(color: string): Rgb {
+  const rgb = parseHex(color);
+  if (!rgb) {
+    throw new TypeError(`Not a hex color: ${JSON.stringify(color)}`);
+  }
+  return rgb;
+}
+
 /**
  * A sampled splash color as the page tint: the same hue, lightness 72% and saturation clamped to
  * 35–70%. Blues and violets are darker to the eye at the same lightness, so for those the lightness
- * rises until the tint reaches 6.8:1 on the worst-case glass. Invalid input gets the default.
+ * rises until the tint reaches 6.8:1 on the worst-case glass.
  */
 export function champTint(sampled: string): string {
-  const rgb = parseHex(sampled);
-  if (!rgb) {
-    return DEFAULT_TINT.champ;
-  }
-  const { h, s } = toHsl(rgb);
+  const { h, s } = toHsl(requireHex(sampled));
   const saturation = clamp(s, 0.35, 0.7);
   let tint = toHex(fromHsl({ h, s: saturation, l: 0.72 }));
   for (let l = 0.73; l <= 0.9 && contrast(tint, WORST_GLASS) < MIN_CONTRAST; l += 0.01) {
@@ -115,11 +117,7 @@ export function champTint(sampled: string): string {
 
 /** The tint's complement for selected states: the hue rotated 180°, saturation 50–85%, lightness 80%. */
 export function accentFor(tint: string): string {
-  const rgb = parseHex(tint);
-  if (!rgb) {
-    return DEFAULT_TINT.accent;
-  }
-  const { h, s } = toHsl(rgb);
+  const { h, s } = toHsl(requireHex(tint));
   return toHex(fromHsl({ h: (h + 180) % 360, s: clamp(s, 0.5, 0.85), l: 0.8 }));
 }
 

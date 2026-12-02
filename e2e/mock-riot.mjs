@@ -72,8 +72,9 @@ const routes = [
   [/^\/americas\/lol\/match\/v5\/matches\/(NA1_\d)$/, ([, id]) => match(id, id === "NA1_1" ? 30 : 300)],
 ];
 
-// Splash art, which the server reads to tint the page: Ahri's is in public/, any other is missing.
-const AHRI_SPLASH = readFileSync(new URL("../public/images/ahri.jpg", import.meta.url));
+// Splash art, which the server reads to tint the page. Ahri's is Data Dragon's own Ahri_0.jpg, the
+// art the profile shows behind the tint; any other is missing.
+const AHRI_SPLASH = readFileSync(new URL("fixtures/ahri-splash.jpg", import.meta.url));
 
 const server = createServer((req, res) => {
   const path = new URL(req.url ?? "/", "http://localhost").pathname;
