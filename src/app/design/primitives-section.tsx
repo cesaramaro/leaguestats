@@ -1,13 +1,13 @@
-import Avatar from "@/components/atoms/avatar";
-import Button from "@/components/atoms/button";
-import Chip from "@/components/atoms/chip";
-import GlassCard from "@/components/atoms/glass-card";
-import Icon, { type IconName } from "@/components/atoms/icon";
-import Meter from "@/components/atoms/meter";
-import RelativeTime from "@/components/atoms/relative-time";
-import Skeleton from "@/components/atoms/skeleton";
-import Spinner from "@/components/atoms/spinner";
-import Tooltip from "@/components/atoms/tooltip";
+import Avatar from "@/components/ui/avatar";
+import Button from "@/components/ui/button";
+import Chip from "@/components/ui/chip";
+import GlassCard from "@/components/ui/glass-card";
+import Icon, { type IconName } from "@/components/ui/icon";
+import Meter from "@/components/ui/meter";
+import RelativeTime from "@/components/ui/relative-time";
+import Skeleton from "@/components/ui/skeleton";
+import Spinner from "@/components/ui/spinner";
+import Tooltip from "@/components/ui/tooltip";
 import ChipToggles from "./chip-toggles";
 import Section from "./section";
 
@@ -21,12 +21,12 @@ const Caption = ({ children }: CaptionProps) => (
   <span className="font-mono text-data-sm text-ink-faint">{children}</span>
 );
 
-interface AtomsSectionProps {
+interface PrimitivesSectionProps {
   now: number;
 }
 
-/** Every atom, in its variants, on the page's backdrop. */
-const AtomsSection = ({ now }: AtomsSectionProps) => (
+/** Every primitive, in its variants, on the page's backdrop. */
+const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
   <>
     <Section title="Icon and Spinner" id="icon">
       <div className="flex flex-wrap items-center gap-5 text-ink-muted">
@@ -143,4 +143,4 @@ const AtomsSection = ({ now }: AtomsSectionProps) => (
   </>
 );
 
-export default AtomsSection;
+export default PrimitivesSection;

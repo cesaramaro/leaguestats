@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import AtomsSection from "./atoms-section";
+import PrimitivesSection from "./primitives-section";
 import TokensSection from "./tokens-section";
 import UtilitiesSection from "./utilities-section";
 
@@ -21,8 +21,8 @@ describe("design preview", () => {
     }
   });
 
-  it("shows every atom, with chips that toggle", async () => {
-    render(<AtomsSection now={Date.UTC(2026, 10, 30, 12, 0, 0)} />);
+  it("shows every primitive, with chips that toggle", async () => {
+    render(<PrimitivesSection now={Date.UTC(2026, 10, 30, 12, 0, 0)} />);
     for (const heading of ["Icon and Spinner", "Button", "Chip", "Avatar", "GlassCard and Meter", "Skeleton"]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
