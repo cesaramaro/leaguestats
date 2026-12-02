@@ -15,7 +15,7 @@ const KDA = ({ player, gameMode }: KDAProps) => {
       <p className="flex mb-1 text-2xl font-bold">
         {kills}/{deaths}/{assists}
       </p>
-      <p className="flex mb-1 text-1xl">{kda} KDA</p>
+      <p className="flex mb-1">{kda} KDA</p>
     </div>
   );
 };

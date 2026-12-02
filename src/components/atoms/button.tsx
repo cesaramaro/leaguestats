@@ -73,7 +73,7 @@ const Button = ({
       {loading ? <Spinner size={sm ? 12 : 14} /> : icon ? <Icon name={icon} size={sm ? 13 : 15} /> : null}
       {children}
       {kbd ? (
-        <kbd className="chamfer cut-xs ml-1 inline-grid h-[22px] min-w-[22px] place-items-center bg-current/14 px-1.5 font-mono text-xs leading-none">
+        <kbd className="chamfer cut-xs ml-1 inline-grid h-5 min-w-5 place-items-center bg-current/14 px-1.5 font-mono text-xs leading-none">
           {kbd}
         </kbd>
       ) : null}

@@ -235,12 +235,12 @@ describe("Skeleton", () => {
     const { container } = render(
       <>
         <Skeleton variant="card" media rows lines={4} height={200} />
-        <Skeleton width={120} height={20} className="line" />
+        <Skeleton width={120} height={20} className="opacity-50" />
         <Skeleton variant="chart" height={90} />
       </>,
     );
     expect(container.querySelector(".cut-lg")).toBeInTheDocument();
-    expect(container.querySelector(".line")).toHaveStyle({ width: "120px", height: "20px" });
+    expect(container.querySelector(".opacity-50")).toHaveStyle({ width: "120px", height: "20px" });
   });
 });
 

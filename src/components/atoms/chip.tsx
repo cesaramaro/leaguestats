@@ -26,7 +26,7 @@ interface ChipProps {
 /** A small chamfered label (`cut-sm`), or a toggle when it has `onClick`. */
 const Chip = ({ children, tone = "neutral", icon, selected = false, onClick, title, className }: ChipProps) => {
   const classes = cx(
-    "chamfer cut-sm inline-flex h-[22px] items-center gap-1 box-border border-0 px-2 font-sans text-[11px] leading-none font-semibold tracking-[.1em] uppercase whitespace-nowrap",
+    "chamfer cut-sm inline-flex h-6 items-center gap-1 box-border border-0 px-2 font-sans text-overline leading-none uppercase whitespace-nowrap",
     TONES[tone],
     onClick && "cursor-pointer hover:bg-fill-hover hover:text-ink pointer-coarse:h-8 pointer-coarse:px-3",
     selected && "bg-champ-accent! text-champ-ink!",

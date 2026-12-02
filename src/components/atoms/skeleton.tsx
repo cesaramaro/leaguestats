@@ -23,12 +23,12 @@ const MatchSkeleton = () => (
         <Block style={{ width: 22, height: 24 }} />
         <Block style={{ width: 30, height: 9 }} />
       </div>
-      <div className="relative -ml-3 h-[76px] self-start bg-fill @2xl:-ml-5 @2xl:h-auto @2xl:self-stretch" />
+      <div className="relative -ml-3 h-19 self-start bg-fill @2xl:-ml-5 @2xl:h-auto @2xl:self-stretch" />
       <div className="flex min-w-0 flex-col gap-2 py-3">
         <Block style={{ width: "70%", height: 10 }} />
         <Block style={{ width: "55%", height: 20 }} />
       </div>
-      <div className="col-span-3 col-start-2 row-start-2 grid grid-cols-[repeat(7,24px)] gap-[3px] @2xl:col-span-1 @2xl:col-start-auto @2xl:row-start-auto @2xl:grid-cols-[repeat(4,24px)]">
+      <div className="col-span-3 col-start-2 row-start-2 grid grid-cols-[repeat(7,24px)] gap-1 @2xl:col-span-1 @2xl:col-start-auto @2xl:row-start-auto @2xl:grid-cols-[repeat(4,24px)]">
         {Array.from({ length: 7 }, (_, n) => (
           <Block key={n} className="size-6" />
         ))}
@@ -47,9 +47,9 @@ const HeroSkeleton = () => (
   <div className="@container">
     <div className="flex flex-col gap-4 @2xl:gap-5">
       <div className="flex items-end gap-4 @2xl:gap-6 @2xl:pt-8">
-        <Block className="chamfer cut-lg size-[72px] @2xl:size-[104px]" />
+        <Block className="chamfer cut-lg size-18 @2xl:size-26" />
         <div className="flex flex-1 flex-col gap-3">
-          <Block className="h-8 w-3/4 max-w-[320px] @2xl:h-11" />
+          <Block className="h-8 w-3/4 max-w-80 @2xl:h-11" />
           <Block style={{ width: "45%", height: 12 }} />
         </div>
       </div>
@@ -112,7 +112,7 @@ const Skeleton = ({
       <div role="progressbar" aria-label={label} className={cx("h-0.5 overflow-hidden bg-champ/20", className)}>
         {/* The track positions the moving part, so the bar itself can be fixed or absolute. */}
         <div className="relative size-full">
-          <span className="absolute inset-y-0 -left-[40%] w-[40%] animate-load bg-champ shadow-[0_0_12px_var(--champ)] motion-reduce:left-0 motion-reduce:w-full motion-reduce:opacity-60" />
+          <span className="absolute inset-y-0 left-[-40%] w-[40%] animate-load bg-champ shadow-[0_0_12px_var(--champ)] motion-reduce:left-0 motion-reduce:w-full motion-reduce:opacity-60" />
         </div>
       </div>
     );
@@ -129,7 +129,7 @@ const Skeleton = ({
           <Block style={{ width: 90, height: 10 }} />
           {media ? (
             <div className="flex items-center gap-4">
-              <Block className="chamfer cut-lg size-[88px]" />
+              <Block className="chamfer cut-lg size-22" />
               <div className="flex flex-1 flex-col gap-2.5">
                 <Block style={{ width: "70%", height: 26 }} />
                 <Block style={{ width: "40%", height: 10 }} />
