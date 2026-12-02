@@ -42,7 +42,7 @@ const Backdrop = ({
         data-testid="backdrop-art"
         className={cx(
           "fixed inset-0 -z-20 overflow-hidden",
-          muted && "scale-[1.06] blur-[10px] brightness-[.72] grayscale",
+          muted && "scale-[1.06] blur-md brightness-[.72] grayscale",
         )}
       >
         <Image

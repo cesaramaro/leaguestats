@@ -5,8 +5,6 @@ import Backdrop from "@/components/templates/backdrop";
 import ProfileLayout from "@/components/templates/profile-layout";
 import TopBar from "@/components/templates/top-bar";
 
-const SHELL = "mx-auto w-full max-w-[1160px] px-4 sm:px-6";
-
 /**
  * The profile in skeletons while it loads, in the Summary's own layout: the hero and its strip, the
  * section tabs, the side cards and three match rows, with the loading bar on top and a notice that
@@ -31,11 +29,11 @@ const Loading = ({ reload = "?nojs" }: LoadingProps) => (
     />
     <Backdrop fade>
       <Skeleton variant="bar" label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
-      <TopBar search={{ keepFromPath: true }} className={SHELL} />
-      <div className={`${SHELL} mt-16 mb-5 sm:mt-24 lg:mt-[110px]`}>
+      <TopBar search={{ keepFromPath: true }} className="page-column" />
+      <div className={"page-column mt-16 mb-5 sm:mt-24 lg:mt-28"}>
         <Skeleton variant="hero" />
       </div>
-      <div className={SHELL}>
+      <div className="page-column">
         <div className="h-14 shadow-[inset_0_-1px_0_var(--line)]" />
       </div>
       <ProfileLayout

@@ -66,7 +66,7 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
           id={id}
           role="dialog"
           aria-label="Share this game"
-          className="absolute top-[calc(100%+8px)] right-0 z-30 flex w-[min(22rem,calc(100vw-2rem))] animate-rise flex-col gap-3 rounded-lg bg-surface p-3 shadow-[inset_0_0_0_1px_var(--glass-edge),var(--shadow-card-hover)]"
+          className="absolute top-[calc(100%+8px)] right-0 z-30 flex w-[min(22rem,calc(100vw-2rem))] animate-rise flex-col gap-3 rounded-lg bg-surface p-3 inset-ring inset-ring-glass-edge shadow-card-hover"
         >
           {card}
           <div className="flex items-center gap-2">
@@ -77,13 +77,13 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
               onFocus={(event) => {
                 event.target.select();
               }}
-              className="h-9 min-w-0 flex-1 rounded-md border-0 bg-fill px-2.5 font-mono text-xs text-ink-muted outline-none focus:shadow-[0_0_0_2px_var(--champ)]"
+              className="h-9 min-w-0 flex-1 rounded-md border-0 bg-fill px-2.5 font-mono text-xs text-ink-muted outline-none focus:ring-2 focus:ring-champ"
             />
             <Button size="sm" variant="champ" icon={copied ? "check" : undefined} onClick={() => void copy()}>
               {copied ? "Copied" : "Copy link"}
             </Button>
           </div>
-          <p className="m-0 font-sans text-xs leading-4 text-ink-faint">
+          <p className="m-0 font-sans text-xs/4 text-ink-faint">
             Anyone with the link sees this game&apos;s scoreboard, plus the card above when it&apos;s pasted in Discord
             or on socials.
           </p>

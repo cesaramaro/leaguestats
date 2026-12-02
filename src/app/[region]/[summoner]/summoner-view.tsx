@@ -65,8 +65,6 @@ const slugOf = (match: MatchSummary) => queueSlug(queueName(match));
 /** Said where a part of the profile would be when League's servers didn't send it. */
 const BUSY = "League's servers are busy. Refresh in a minute to try again.";
 
-const SHELL = "mx-auto w-full max-w-[1160px] px-4 sm:px-6";
-
 /** The StatStrip: rank, win rate and form first, each explained in a tooltip. */
 function heroStats(profile: SummonerProfile, matches: MatchSummary[]): StatItem[] {
   const solo = soloQueue(profile.ranked ?? []);
@@ -158,10 +156,10 @@ const SummonerView = ({
   return (
     <RefreshProvider games={matches.map((m) => m.id)} incomplete={missingMatches > 0 || profile.ranked === null}>
       <Backdrop src={splash} tint={tint} fade>
-        <TopBar search={{ keepFromPath: true }} patch={version} className={SHELL} />
+        <TopBar search={{ keepFromPath: true }} patch={version} className="page-column" />
         {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
         <div>
-          <div className={`${SHELL} mt-16 mb-5 sm:mt-24 lg:mt-[110px]`}>
+          <div className={"page-column mt-16 mb-5 sm:mt-24 lg:mt-28"}>
             <ProfileHero
               name={gameName}
               tag={tagLine}
@@ -175,7 +173,7 @@ const SummonerView = ({
             />
           </div>
           <ProfileNav
-            className={SHELL}
+            className="page-column"
             sections={[{ label: "Summary", value: "summary", href: `/${region}/${riotIdSlug(profile.account)}` }]}
             value="summary"
             aside={updated}

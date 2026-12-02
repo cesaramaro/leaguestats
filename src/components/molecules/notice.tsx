@@ -55,18 +55,18 @@ const Notice = ({
       role={tone === "error" ? "alert" : "status"}
       style={{ "--tone": color } as CSSProperties}
       className={cx(
-        "relative flex items-center gap-3 rounded-md bg-[linear-gradient(90deg,color-mix(in_srgb,var(--tone)_14%,transparent),transparent_60%),var(--glass)] py-3 pr-4 pl-3 font-sans text-[13px] leading-[18px] font-[450] text-ink-muted backdrop-blur-glass",
+        "relative flex items-center gap-3 rounded-md bg-[linear-gradient(90deg,color-mix(in_srgb,var(--tone)_14%,transparent),transparent_60%),var(--glass)] py-3 pr-4 pl-3 font-sans text-label/4.5 font-book text-ink-muted backdrop-blur-glass",
         floating
-          ? "max-w-[420px] animate-rise shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--tone)_28%,transparent),var(--shadow-card-hover)]"
-          : "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--tone)_28%,transparent),var(--shadow-card)]",
+          ? "max-w-105 animate-rise inset-ring inset-ring-(--tone)/28 shadow-card-hover"
+          : "inset-ring inset-ring-(--tone)/28 shadow-card",
         className,
       )}
     >
-      <span className="chamfer cut-sm grid size-[30px] shrink-0 place-items-center bg-[color-mix(in_srgb,var(--tone)_16%,transparent)] text-(--tone)">
+      <span className="chamfer cut-sm grid size-8 shrink-0 place-items-center bg-[color-mix(in_srgb,var(--tone)_16%,transparent)] text-(--tone)">
         {loading ? <Spinner size={14} /> : <Icon name={icon ?? glyph} size={14} />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-px">
-        {title ? <b className="text-[13px] font-semibold text-ink">{title}</b> : null}
+        {title ? <b className="text-label text-ink">{title}</b> : null}
         {children ? <span>{children}</span> : null}
       </div>
       {action ? (
@@ -79,7 +79,7 @@ const Notice = ({
           type="button"
           aria-label="Dismiss"
           onClick={onClose}
-          className="grid size-6 shrink-0 place-items-center rounded border-0 bg-transparent text-ink-faint hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-champ pointer-coarse:size-10"
+          className="grid size-6 shrink-0 place-items-center rounded-sm border-0 bg-transparent text-ink-faint hover:bg-fill hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champ pointer-coarse:size-10"
         >
           <Icon name="close" size={12} />
         </button>

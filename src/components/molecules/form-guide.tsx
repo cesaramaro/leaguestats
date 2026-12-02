@@ -4,9 +4,9 @@ import { winRate } from "@/lib/format";
 type Result = "W" | "L" | "R";
 
 /** Results read by shape first: filled won, hollow lost, hatched remake, plus the letter. */
-const SQUARE: Record<Result, string> = {
+const SQUARE_CLASSES: Record<Result, string> = {
   W: "bg-champ text-champ-ink",
-  L: "bg-transparent text-ink-muted shadow-[inset_0_0_0_1.5px_var(--ink-faint)]",
+  L: "bg-transparent text-ink-muted inset-ring-2 inset-ring-ink-faint",
   R: "hatch text-ink-faint",
 };
 
@@ -29,20 +29,20 @@ const FormGuide = ({ results, label }: FormGuideProps) => {
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <span className="font-sans text-overline text-ink-faint uppercase">{label ?? `Last ${results.length}`}</span>
+        <span className="eyebrow">{label ?? `Last ${results.length}`}</span>
         <span className="font-mono text-data text-ink-muted">
           <b className="font-semibold text-champ">{wins}W</b> <b className="font-semibold text-ink-faint">{losses}L</b>{" "}
           · {winRate(wins, losses)}%
         </span>
       </div>
-      <ol aria-label="Results, newest first" className="m-0 grid list-none grid-cols-10 gap-[3px] p-0">
+      <ol aria-label="Results, newest first" className="m-0 grid list-none grid-cols-10 gap-1 p-0">
         {results.map((r, n) => (
           <li
             // Results have no identity of their own; their order is the data.
             key={n}
             className={cx(
-              "chamfer cut-xs grid aspect-square place-items-center font-mono text-[10px] leading-none font-semibold",
-              SQUARE[r],
+              "chamfer cut-xs grid aspect-square place-items-center font-mono text-data-sm leading-none font-semibold",
+              SQUARE_CLASSES[r],
             )}
           >
             <span aria-hidden>{r}</span>

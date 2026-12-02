@@ -62,7 +62,7 @@ const SplashPicker = ({
   return (
     <div className={cx("flex flex-col gap-2 font-sans", align === "end" ? "items-end" : "items-start", className)}>
       <div className="flex items-baseline gap-2 text-shadow-art">
-        <span className="font-sans text-overline text-ink-faint uppercase">{label}</span>
+        <span className="eyebrow">{label}</span>
         {chosen ? (
           <b className="font-display text-sm leading-none font-black text-ink font-expanded">{chosen.name}</b>
         ) : null}
@@ -87,8 +87,8 @@ const SplashPicker = ({
                 pick(i);
               }}
               className={cx(
-                "chamfer cut-sm h-[38px] w-[60px] border-0 p-0.5 transition sm:h-11 sm:w-[72px]",
-                on ? "-translate-y-[3px] bg-champ opacity-100" : "bg-glass-edge-strong opacity-60 hover:opacity-100",
+                "chamfer cut-sm h-10 w-15 border-0 p-0.5 transition sm:h-11 sm:w-18",
+                on ? "-translate-y-1 bg-champ opacity-100" : "bg-glass-edge-strong opacity-60 hover:opacity-100",
                 "focus-visible:bg-ink focus-visible:opacity-100",
               )}
             >

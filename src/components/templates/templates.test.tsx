@@ -34,7 +34,7 @@ describe("Backdrop", () => {
         page
       </Backdrop>,
     );
-    expect(screen.getByTestId("backdrop-art")).toHaveClass("grayscale", "blur-[10px]");
+    expect(screen.getByTestId("backdrop-art")).toHaveClass("grayscale", "blur-md");
     rerender(<Backdrop>page</Backdrop>);
     expect(screen.queryByTestId("backdrop-art")).not.toBeInTheDocument();
   });
@@ -47,9 +47,9 @@ describe("ProfileLayout", () => {
     const aside = screen.getByRole("complementary");
     expect(main).toHaveAttribute("id", "content");
     expect(aside.nextElementSibling).toBe(main);
-    expect(main).toHaveClass("order-1", "md:order-none");
-    expect(aside).toHaveClass("order-2", "md:order-none");
-    expect(main.parentElement).toHaveClass("max-w-[1160px]", "px-4", "sm:px-6", "lg:grid-cols-[320px_minmax(0,1fr)]");
+    expect(main).toHaveClass("order-1", "md:order-0");
+    expect(aside).toHaveClass("order-2", "md:order-0");
+    expect(main.parentElement).toHaveClass("page-column", "lg:grid-cols-[320px_minmax(0,1fr)]");
   });
 });
 
