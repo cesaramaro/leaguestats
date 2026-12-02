@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { searchSummoner, type SearchState } from "./search-action";
+import type { SearchState } from "./search";
+import { searchSummoner } from "./search-action";
 
 const redirect = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ redirect }));
@@ -41,7 +42,7 @@ describe("searchSummoner", () => {
   ])("keeps the input and asks for a Riot ID for %s", async (_, fields, kept) => {
     const state = await searchSummoner(INITIAL, form(fields));
     expect(redirect).not.toHaveBeenCalled();
-    expect(state).toEqual({ ...kept, error: "Enter a Riot ID, like Name#NA1." });
+    expect(state).toEqual({ ...kept, attempt: 1, error: "Enter a Riot ID, like Name#NA1." });
   });
 
   it.each([
@@ -51,6 +52,12 @@ describe("searchSummoner", () => {
   ])("asks for a region for %s", async (_, fields) => {
     const state = await searchSummoner(INITIAL, form(fields));
     expect(redirect).not.toHaveBeenCalled();
-    expect(state).toEqual({ summoner: "Faker#KR1", region: "na", error: "Pick a region from the list." });
+    expect(state).toEqual({ summoner: "Faker#KR1", region: "na", attempt: 1, error: "Pick a region from the list." });
+  });
+
+  it("counts the searches that came back", async () => {
+    const first = await searchSummoner(INITIAL, form({ summoner: "Faker#", region: "kr" }));
+    const second = await searchSummoner(first, form({ summoner: "Faker#", region: "kr" }));
+    expect(second.attempt).toBe(2);
   });
 });
