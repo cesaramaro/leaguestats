@@ -15,13 +15,11 @@ export interface StatItem {
   tone?: "win" | "loss" | "champ";
 }
 
-const TONE: Record<NonNullable<StatItem["tone"]>, string> = {
+const TONE_CLASSES: Record<NonNullable<StatItem["tone"]>, string> = {
   win: "text-champ",
   loss: "text-ink-faint",
   champ: "text-champ",
 };
-
-const LABEL = "font-sans text-overline uppercase text-ink-faint";
 
 interface StatStripProps {
   items: StatItem[];
@@ -46,17 +44,17 @@ const StatStrip = ({ items, className }: StatStripProps) => (
           <dt className="self-start">
             {item.hint ? (
               <Tooltip label={item.hint} align={n >= items.length - 2 ? "end" : "start"}>
-                <span className={LABEL}>{item.label}</span>
+                <span className="eyebrow">{item.label}</span>
               </Tooltip>
             ) : (
-              <span className={LABEL}>{item.label}</span>
+              <span className="eyebrow">{item.label}</span>
             )}
           </dt>
           <dd className="m-0 flex flex-col gap-1">
             <span
               className={cx(
-                "flex items-center gap-2 font-display text-2xl leading-[26px] font-extrabold tracking-[-.01em] whitespace-nowrap font-condensed @3xl:text-numeral",
-                item.tone ? TONE[item.tone] : "text-ink",
+                "flex items-center gap-2 font-display text-stat-lg whitespace-nowrap font-condensed @3xl:text-numeral",
+                item.tone ? TONE_CLASSES[item.tone] : "text-ink",
               )}
             >
               {item.media ? (
@@ -65,16 +63,12 @@ const StatStrip = ({ items, className }: StatStripProps) => (
                   alt=""
                   width={34}
                   height={34}
-                  className="-my-1 size-[30px] object-contain @3xl:size-[34px]"
+                  className="-my-1 size-8 object-contain @3xl:size-9"
                 />
               ) : null}
               {item.value}
             </span>
-            {item.sub ? (
-              <span className="overflow-hidden font-mono text-data-sm text-ellipsis whitespace-nowrap text-ink-faint">
-                {item.sub}
-              </span>
-            ) : null}
+            {item.sub ? <span className="truncate font-mono text-data-sm text-ink-faint">{item.sub}</span> : null}
           </dd>
         </div>
       ))}

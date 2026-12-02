@@ -13,8 +13,6 @@ import type { SearchState } from "@/lib/search";
 import { searchSummoner } from "@/lib/search-action";
 import { tintStyle } from "@/lib/tint";
 
-const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
-
 /** The Riot ID and region in a profile URL (`/euw/Name-TAG`), to keep the query on a not-found page. */
 function searchFromPath(path: string): SearchState | null {
   const found = riotIdFromPath(path);
@@ -192,16 +190,16 @@ const SearchBar = ({
       action={action}
       role="search"
       style={tintStyle(tint)}
-      className={cx("@container flex w-full max-w-[600px] flex-col gap-2.5 font-sans", className)}
+      className={cx("@container flex w-full max-w-150 flex-col gap-2.5 font-sans", className)}
     >
       <div
         className={
           inline
-            ? "relative flex h-[42px] items-center gap-2 rounded-md bg-fill pr-1 pl-3 text-sm shadow-[inset_0_0_0_1px_var(--glass-edge)] focus-within:bg-surface focus-within:shadow-[0_0_0_2px_var(--champ)] hover:bg-fill-hover"
+            ? "relative flex h-10 items-center gap-2 rounded-md bg-fill pr-1 pl-3 text-sm inset-ring inset-ring-glass-edge focus-within:bg-surface focus-within:ring-2 focus-within:ring-champ hover:bg-fill-hover"
             : cx(
                 "glass lit-edge relative flex items-center rounded-lg pr-2 focus-within:shadow-[var(--shadow-card),0_0_0_2px_var(--champ)]",
                 size === "sm"
-                  ? "h-[52px] gap-2 pl-4 text-[15px] leading-5 font-medium"
+                  ? "h-13 gap-2 pl-4 text-body/5 font-medium"
                   : "h-14 gap-3 pl-4 text-base @md:h-16 @md:pl-5 @md:text-search",
               )
         }
@@ -241,24 +239,24 @@ const SearchBar = ({
           aria-activedescendant={listOpen && active >= 0 ? `${id}-option-${active}` : undefined}
           aria-describedby={`${id}-hint ${id}-error`}
           aria-invalid={state.error ? true : undefined}
-          className="min-w-0 flex-1 border-0 bg-transparent font-semibold text-ink outline-none placeholder:font-[450] placeholder:text-ink-faint"
+          className="min-w-0 flex-1 border-0 bg-transparent font-semibold text-ink outline-none placeholder:font-book placeholder:text-ink-faint"
         />
         {shortcut && !value && !small ? (
           <kbd
             title="Press / to search"
-            className="chamfer cut-xs hidden h-[22px] min-w-[22px] place-items-center bg-fill px-1.5 font-mono text-xs leading-none text-ink-faint @sm:inline-grid"
+            className="chamfer cut-xs hidden h-5 min-w-5 place-items-center bg-fill px-1.5 font-mono text-xs leading-none text-ink-faint @sm:inline-grid"
           >
             /
           </kbd>
         ) : null}
         <label
           className={cx(
-            "chamfer cut-sm relative inline-flex cursor-pointer items-center gap-1.5 bg-fill px-2.5 font-mono text-xs leading-none text-ink-muted uppercase focus-within:shadow-[inset_0_0_0_2px_var(--champ)] hover:bg-fill-hover hover:text-ink pointer-coarse:h-9",
+            "chamfer cut-sm relative inline-flex cursor-pointer items-center gap-1.5 bg-fill px-2.5 font-mono text-xs leading-none text-ink-muted uppercase focus-within:inset-ring-2 focus-within:inset-ring-champ hover:bg-fill-hover hover:text-ink pointer-coarse:h-9",
             inline ? "h-7" : "h-8",
           )}
         >
           {region}
-          <span aria-hidden className="h-0 w-0 border-x-4 border-t-[5px] border-x-transparent border-t-current" />
+          <span aria-hidden className="size-0 border-x-4 border-t-4 border-x-transparent border-t-current" />
           <select
             name="region"
             aria-label="Region"
@@ -270,7 +268,7 @@ const SearchBar = ({
                 setNote("");
               }
             }}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
           >
             {Object.entries(REGIONS).map(([code, r]) => (
               <option key={code} value={code}>
@@ -285,11 +283,7 @@ const SearchBar = ({
           disabled={pending}
           className={cx(
             "chamfer grid place-items-center border-0 bg-champ text-champ-ink [--focus-ring:var(--champ-ink)] hover:brightness-110 disabled:cursor-wait",
-            inline
-              ? "cut-sm size-[34px]"
-              : size === "sm"
-                ? "cut-sm h-[38px] w-10"
-                : "cut-md h-10 w-11 @md:h-12 @md:w-[52px]",
+            inline ? "cut-sm size-8" : size === "sm" ? "cut-sm size-10" : "cut-md h-10 w-11 @md:h-12 @md:w-13",
           )}
         >
           {pending ? <Spinner size={small ? 13 : 15} /> : <Icon name="search" size={small ? 14 : 16} />}
@@ -300,10 +294,10 @@ const SearchBar = ({
           role="listbox"
           aria-label="Suggestions"
           hidden={!listOpen}
-          className="absolute top-[calc(100%+8px)] right-0 left-0 z-30 m-0 list-none rounded-lg bg-surface p-1.5 shadow-[inset_0_0_0_1px_var(--glass-edge),var(--shadow-card-hover)] animate-rise"
+          className="absolute top-[calc(100%+8px)] inset-x-0 z-30 m-0 list-none rounded-lg bg-surface p-1.5 inset-ring inset-ring-glass-edge shadow-card-hover animate-rise"
         >
           {suggestions.length > 0 ? (
-            <li role="presentation" className={cx(OVERLINE, "px-3 pt-1.5 pb-1")}>
+            <li role="presentation" className="eyebrow px-3 pt-1.5 pb-1">
               {needle ? "Matches" : "Recent"}
             </li>
           ) : null}
@@ -326,7 +320,7 @@ const SearchBar = ({
                   {name}
                   {tag ? <span className="ml-0.5 font-mono text-xs font-medium text-ink-faint">#{tag}</span> : null}
                 </span>
-                <span className="font-mono text-[11px] text-ink-faint uppercase">{s.region}</span>
+                <span className="font-mono text-data-sm text-ink-faint uppercase">{s.region}</span>
               </li>
             );
           })}

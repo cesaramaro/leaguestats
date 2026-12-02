@@ -7,9 +7,8 @@ import { championIcon } from "@/lib/ddragon/urls";
 import { winRate } from "@/lib/format";
 import type { ChampionStats } from "@/lib/riot/profile-stats";
 
-const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
-const GRID = "grid grid-cols-[36px_1fr_64px_36px] items-center gap-3";
-const NUMBER = "font-display text-base leading-[18px] font-extrabold tabular-nums font-narrow";
+const GRID_CLASSES = "grid grid-cols-[36px_1fr_64px_36px] items-center gap-3";
+const NUMBER_CLASSES = "font-display text-base/4.5 font-extrabold tabular-nums font-narrow";
 
 interface ChampionListProps {
   champions: ChampionStats[];
@@ -25,16 +24,10 @@ interface ChampionListProps {
 const ChampionList = ({ champions, version, caption, limit = 5 }: ChampionListProps) => (
   <GlassCard as="section" aria-label="Champions" className="flex-col gap-4">
     <div className="flex items-baseline justify-between">
-      <h2 className={`m-0 ${OVERLINE}`}>Champions</h2>
+      <h2 className="m-0 eyebrow">Champions</h2>
       <span className="font-mono text-data-sm text-ink-faint">{caption}</span>
     </div>
-    <div
-      aria-hidden
-      className={cx(
-        GRID,
-        "-mt-1 -mb-1.5 font-sans text-[10px] leading-[14px] font-semibold tracking-[.12em] uppercase",
-      )}
-    >
+    <div aria-hidden className={cx(GRID_CLASSES, "-mt-1 -mb-1.5 font-sans text-overline/3.5 uppercase")}>
       <span />
       <span />
       <span className="text-right text-ink-faint">Win</span>
@@ -45,22 +38,22 @@ const ChampionList = ({ champions, version, caption, limit = 5 }: ChampionListPr
         const games = c.wins + c.losses;
         const wr = winRate(c.wins, c.losses);
         return (
-          <li key={c.championId} className={GRID}>
+          <li key={c.championId} className={GRID_CLASSES}>
             <Avatar src={championIcon(version, c.key)} name={c.name} size={36} frame={n === 0} />
             <div className="flex min-w-0 flex-col gap-px">
-              <b className="overflow-hidden text-sm leading-[18px] font-semibold text-ellipsis whitespace-nowrap">
-                {c.name}
-              </b>
+              <b className="truncate text-sm/4.5 font-semibold">{c.name}</b>
               <span className="font-mono text-data-sm text-ink-faint">
                 {games} {games === 1 ? "game" : "games"}
               </span>
             </div>
             <div className="flex flex-col items-end gap-1">
-              <b className={cx(NUMBER, wr >= 50 ? "text-champ" : "text-ink-faint")}>{wr}%</b>
-              <Meter value={wr} className="h-[3px]! w-full" label={`${c.name}: ${wr}% win rate`} />
+              <b className={cx(NUMBER_CLASSES, wr >= 50 ? "text-champ" : "text-ink-faint")}>{wr}%</b>
+              <Meter value={wr} className="h-0.75! w-full" label={`${c.name}: ${wr}% win rate`} />
             </div>
             <Tooltip label="KDA: kills plus assists for each death, over these games." align="end" plain>
-              <b className={cx(NUMBER, "text-right")}>{Number.isFinite(c.kda) ? c.kda.toFixed(1) : "Perfect"}</b>
+              <b className={cx(NUMBER_CLASSES, "text-right")}>
+                {Number.isFinite(c.kda) ? c.kda.toFixed(1) : "Perfect"}
+              </b>
             </Tooltip>
           </li>
         );

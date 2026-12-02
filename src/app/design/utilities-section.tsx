@@ -1,6 +1,6 @@
 import Section from "./section";
 
-const CUTS = ["cut-xs", "cut-sm", "cut-md", "cut-lg"] as const;
+const CUT_CLASSES = ["cut-xs", "cut-sm", "cut-md", "cut-lg"] as const;
 
 interface LabelProps {
   children: string;
@@ -13,7 +13,7 @@ const UtilitiesSection = () => (
   <>
     <Section title="Chamfer" id="chamfer">
       <div className="flex flex-wrap items-end gap-5">
-        {CUTS.map((cut) => (
+        {CUT_CLASSES.map((cut) => (
           <div key={cut} className="flex flex-col gap-2">
             <span className={`chamfer ${cut} block size-20 bg-champ`} />
             <Label>{cut}</Label>
@@ -112,7 +112,7 @@ const UtilitiesSection = () => (
         </div>
         <div className="flex w-48 flex-col gap-2">
           <div className="relative h-0.5 overflow-hidden bg-champ/20">
-            <span className="animate-load absolute inset-y-0 -left-[40%] w-[40%] bg-champ motion-reduce:left-0 motion-reduce:w-full" />
+            <span className="animate-load absolute inset-y-0 -left-2/5 w-2/5 bg-champ motion-reduce:left-0 motion-reduce:w-full" />
           </div>
           <Label>animate-load</Label>
         </div>

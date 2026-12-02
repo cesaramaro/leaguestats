@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { cx } from "@/lib/cx";
 
-const LINK =
-  "text-ink-muted no-underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-champ";
+const LINK_CLASSES =
+  "text-ink-muted no-underline hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champ";
 
 interface FooterProps {
   /** The Data Dragon patch the page's art and data come from. */
@@ -23,24 +23,24 @@ const Footer = ({
   return (
     <footer
       className={cx(
-        "max-w-[720px] font-sans text-[11px] leading-4 font-[450] text-ink-faint",
+        "max-w-180 font-sans text-overline/4 font-book text-ink-faint",
         left ? "text-left" : "mx-auto text-center",
         className,
       )}
     >
       <div
         className={cx(
-          "mb-3 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[13px] font-semibold",
+          "mb-3 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-label",
           left ? "justify-start" : "justify-center",
         )}
       >
-        <span className="font-display text-[15px] leading-none font-black tracking-[-.04em] text-ink font-expanded">
+        <span className="font-display text-body leading-none font-black tracking-tighter text-ink font-expanded">
           nerf this.
         </span>
-        <Link href="/about" className={LINK}>
+        <Link href="/about" className={LINK_CLASSES}>
           About
         </Link>
-        <a href={github} className={LINK}>
+        <a href={github} className={LINK_CLASSES}>
           GitHub
         </a>
         {patch ? <span className="font-mono text-xs leading-none">Patch {patch}</span> : null}
