@@ -9,7 +9,7 @@ interface SpellsProps {
 const Spells = ({ player }: SpellsProps) => {
   if (!player) {
     return (
-      <div className="flex">
+      <div className="flex shrink-0 md:shrink">
         {/* Summoner Spells */}
         <div className="flex flex-col justify-center gap-1 w-max">
           <span className="flex h-8 rounded-md overflow-hidden" />
@@ -34,7 +34,7 @@ const Spells = ({ player }: SpellsProps) => {
   const fSpell = getSummonerSpellURL(player.spells[1]);
 
   return (
-    <div className="flex">
+    <div className="flex shrink-0 md:shrink">
       {/* Summoner Spells */}
       <div className="flex flex-col justify-center gap-1 w-max">
         <span className="flex h-8 rounded-md overflow-hidden">
