@@ -11,6 +11,7 @@ describe("demo profiles", () => {
     expect(demoRiotIds()).toEqual([]);
     vi.stubEnv("DEMO_PROFILES", "1");
     expect(demoRiotIds().map((id) => `${id.gameName}#${id.tagLine}`)).toEqual([
+      "Midnights TS#DEMO",
       "Foxfire#DEMO",
       "Beemo Enjoyer#DEMO",
       "Hand of Noxus#DEMO",
@@ -33,6 +34,13 @@ describe("demo profiles", () => {
     const first = demo?.matches[0];
     expect(first?.info.participants).toHaveLength(10);
     expect(first?.info.gameEndTimestamp).toBe(now - 3_600_000);
+  });
+
+  it("names the main's splash skin when it isn't the default, and only then", () => {
+    const midnights = demoProfile({ gameName: "Midnights TS", tagLine: "DEMO" });
+    expect(midnights?.profile.mastery?.map((m) => m.championId)).toEqual([16, 117, 145]); // Soraka, Lulu, Kai'Sa
+    expect(midnights?.skin).toBe(37); // Immortal Journey
+    expect(demoProfile({ gameName: "Foxfire", tagLine: "DEMO" })).not.toHaveProperty("skin");
   });
 
   it("makes games the match cards can read, with the duo among the allies", () => {

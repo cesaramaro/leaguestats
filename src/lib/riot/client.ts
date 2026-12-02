@@ -74,12 +74,13 @@ const MATCH_COUNT = 10;
  * server). Once the account and summoner are found, the rest is partial: ranks or champion mastery
  * that fail to load are null, and games that fail are counted in `missingMatches`, so the page keeps
  * what loaded and says what didn't. With `DEMO_PROFILES=1`, the demo players are answered from
- * made-up data instead (see `./demo`).
+ * made-up data instead (see `./demo`), which can also name the main's splash skin (`skin`); Riot
+ * doesn't say which skin a player uses, so real profiles show the default.
  */
 export async function getProfile(
   region: Region,
   riotId: RiotId,
-): Promise<{ profile: SummonerProfile; matches: Match[]; missingMatches: number } | null> {
+): Promise<{ profile: SummonerProfile; matches: Match[]; missingMatches: number; skin?: number } | null> {
   const demo = demoEnabled() ? demoProfile(riotId) : null;
   if (demo) {
     return demo;

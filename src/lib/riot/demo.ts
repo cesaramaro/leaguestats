@@ -9,33 +9,40 @@ import type { LeagueEntry, Match, Participant, SummonerProfile } from "./types";
  */
 export const demoEnabled = () => process.env.DEMO_PROFILES === "1";
 
-/** Champion IDs and Data Dragon names, for the champions the demo games use. */
-const CHAMPIONS = {
-  Ahri: 103,
-  Syndra: 134,
-  Lux: 99,
-  Vex: 711,
-  Teemo: 17,
-  Malphite: 54,
-  Darius: 122,
-  Garen: 86,
-  Sett: 875,
-  Jinx: 222,
-  Thresh: 412,
-  Leona: 89,
-  Zed: 238,
-  Ezreal: 81,
-  Lulu: 117,
-} as const;
-type Champion = keyof typeof CHAMPIONS;
-
-/** Items, summoner spells and runes: one kit per playstyle, all real IDs so the icons load. */
+/** Items, summoner spells and runes: one kit per role, all real IDs so the icons load. */
 const KITS = {
   mage: { items: [3165, 3020, 4645, 3089, 3135, 0, 3340], spells: [4, 14], runes: [8100, 8112, 8200, 8226] },
   top: { items: [3115, 3020, 4645, 3089, 3135, 0, 3340], spells: [4, 12], runes: [8000, 8010, 8200, 8226] },
   fighter: { items: [6631, 3047, 3053, 3742, 3071, 3065, 3340], spells: [4, 6], runes: [8000, 8010, 8400, 8444] },
+  marksman: { items: [6672, 3006, 3031, 3036, 3094, 0, 3363], spells: [4, 7], runes: [8000, 8008, 8100, 8135] },
+  enchanter: { items: [6617, 3158, 3107, 3222, 4005, 0, 3364], spells: [4, 3], runes: [8200, 8214, 8400, 8463] },
+  tank: { items: [3190, 3047, 3109, 3075, 3143, 0, 3364], spells: [4, 3], runes: [8400, 8439, 8300, 8345] },
 } as const;
 type Kit = keyof typeof KITS;
+
+/** The champions the demo games use: their ID and the kit they build. Keys are Data Dragon names. */
+const CHAMPIONS = {
+  Ahri: [103, "mage"],
+  Syndra: [134, "mage"],
+  Lux: [99, "mage"],
+  Vex: [711, "mage"],
+  Teemo: [17, "top"],
+  Malphite: [54, "tank"],
+  Darius: [122, "fighter"],
+  Garen: [86, "fighter"],
+  Sett: [875, "fighter"],
+  Zed: [238, "fighter"],
+  Jinx: [222, "marksman"],
+  Ezreal: [81, "marksman"],
+  Kaisa: [145, "marksman"],
+  Xayah: [498, "marksman"],
+  Soraka: [16, "enchanter"],
+  Lulu: [117, "enchanter"],
+  Rakan: [497, "tank"],
+  Thresh: [412, "tank"],
+  Leona: [89, "tank"],
+} as const satisfies Record<string, readonly [number, Kit]>;
+type Champion = keyof typeof CHAMPIONS;
 
 /** A game, newest first: champion, result, K/D/A, damage, CS, queue (420 Solo, 440 Flex, 450 ARAM), hours ago, with the duo. */
 type Game = [Champion, boolean, [number, number, number], number, number, 420 | 440 | 450, number, boolean];
@@ -44,9 +51,10 @@ interface DemoPlayer {
   gameName: string;
   icon: number;
   level: number;
-  kit: Kit;
-  /** Top mastery first: the first is the main, which tints the page. */
+  /** Top mastery first: the first is the main, whose splash is the backdrop and tints the page. */
   mastery: [Champion, number][];
+  /** The main's splash skin, when it isn't the default. */
+  skin?: number;
   ranked: LeagueEntry[];
   duo: { name: string; champion: Champion };
   games: Game[];
@@ -56,10 +64,36 @@ const DEMO_TAG = "DEMO";
 
 const PLAYERS: DemoPlayer[] = [
   {
+    gameName: "Midnights TS",
+    icon: 4568,
+    level: 412,
+    mastery: [
+      ["Soraka", 1_132_000],
+      ["Lulu", 418_000],
+      ["Kaisa", 264_000],
+      ["Xayah", 191_000],
+    ],
+    skin: 37, // Immortal Journey Soraka
+    ranked: [
+      { queueType: "RANKED_SOLO_5x5", tier: "EMERALD", rank: "III", leaguePoints: 58, wins: 87, losses: 71 },
+      { queueType: "RANKED_FLEX_SR", tier: "PLATINUM", rank: "I", leaguePoints: 34, wins: 22, losses: 16 },
+    ],
+    duo: { name: "Feathers", champion: "Rakan" },
+    games: [
+      ["Soraka", true, [2, 3, 19], 9_400, 34, 420, 1, false],
+      ["Xayah", true, [11, 4, 9], 27_600, 218, 420, 2, true],
+      ["Soraka", true, [1, 2, 24], 8_100, 29, 420, 4, false],
+      ["Lulu", false, [0, 5, 11], 6_300, 26, 420, 21, false],
+      ["Kaisa", true, [13, 5, 7], 31_900, 236, 440, 25, true],
+      ["Soraka", true, [4, 6, 31], 14_200, 38, 450, 28, false],
+      ["Lulu", true, [3, 2, 17], 9_800, 31, 420, 50, true],
+      ["Soraka", false, [0, 4, 9], 5_700, 22, 420, 73, false],
+    ],
+  },
+  {
     gameName: "Foxfire",
     icon: 4568,
     level: 287,
-    kit: "mage",
     mastery: [
       ["Ahri", 486_000],
       ["Syndra", 214_000],
@@ -85,7 +119,6 @@ const PLAYERS: DemoPlayer[] = [
     gameName: "Beemo Enjoyer",
     icon: 6,
     level: 154,
-    kit: "top",
     mastery: [
       ["Teemo", 731_000],
       ["Malphite", 120_000],
@@ -106,7 +139,6 @@ const PLAYERS: DemoPlayer[] = [
     gameName: "Hand of Noxus",
     icon: 29,
     level: 412,
-    kit: "fighter",
     mastery: [
       ["Darius", 1_204_000],
       ["Sett", 233_000],
@@ -151,18 +183,18 @@ const participant = (
   teamId: number,
   win: boolean,
   champion: Champion,
-  kit: Kit,
   [kills, deaths, assists]: [number, number, number],
   damage: number,
   cs: number,
 ): Participant => {
+  const [championId, kit] = CHAMPIONS[champion];
   const { items, spells, runes } = KITS[kit];
   return {
     puuid,
     teamId,
     riotIdGameName: gameName,
     riotIdTagline: DEMO_TAG,
-    championId: CHAMPIONS[champion],
+    championId,
     championName: champion,
     champLevel: 18,
     kills,
@@ -201,12 +233,11 @@ const toMatch = (player: DemoPlayer, puuid: string, game: Game, index: number, n
         100,
         win,
         player.duo.champion,
-        "mage",
         [5, 4, 11],
         19_000,
         40,
       )
-    : participant(`demo-solo-${matchId}`, "Solo Queue Ally", 100, win, "Jinx", "mage", [6, 5, 7], 18_000, 190);
+    : participant(`demo-solo-${matchId}`, "Solo Queue Ally", 100, win, "Jinx", [6, 5, 7], 18_000, 190);
   const allies = ALLIES.map(([name, champ], i) =>
     participant(
       `demo-ally-${matchId}-${i}`,
@@ -214,7 +245,6 @@ const toMatch = (player: DemoPlayer, puuid: string, game: Game, index: number, n
       100,
       win,
       champ,
-      "fighter",
       [4 + i, 5, 8 - i],
       14_000 + i * 2_500,
       150 + i * 20,
@@ -227,14 +257,13 @@ const toMatch = (player: DemoPlayer, puuid: string, game: Game, index: number, n
       200,
       !win,
       champ,
-      "fighter",
       [5, 6 + (i % 3), 4 + i],
       15_000 + i * 1_800,
       140 + i * 15,
     ),
   );
   const participants = [
-    participant(puuid, player.gameName, 100, win, champion, player.kit, kda, damage, cs),
+    participant(puuid, player.gameName, 100, win, champion, kda, damage, cs),
     duo,
     ...allies,
     ...enemies,
@@ -255,11 +284,14 @@ const toMatch = (player: DemoPlayer, puuid: string, game: Game, index: number, n
 export const demoRiotIds = (): RiotId[] =>
   demoEnabled() ? PLAYERS.map(({ gameName }) => ({ gameName, tagLine: DEMO_TAG })) : [];
 
-/** A demo player's profile, shaped like `getProfile`'s, or null when the Riot ID isn't one of them. */
+/**
+ * A demo player's profile, shaped like `getProfile`'s, or null when the Riot ID isn't one of them.
+ * `skin` names the main's splash skin when it isn't the default.
+ */
 export function demoProfile(
   riotId: RiotId,
   now = Date.now(),
-): { profile: SummonerProfile; matches: Match[]; missingMatches: number } | null {
+): { profile: SummonerProfile; matches: Match[]; missingMatches: number; skin?: number } | null {
   const player = PLAYERS.find(
     (p) => p.gameName.toLowerCase() === riotId.gameName.toLowerCase() && riotId.tagLine.toUpperCase() === DEMO_TAG,
   );
@@ -272,8 +304,9 @@ export function demoProfile(
     profile: {
       account: { puuid, gameName: player.gameName, tagLine: DEMO_TAG },
       summoner: { puuid, profileIconId: player.icon, summonerLevel: player.level },
-      mastery: player.mastery.map(([champion, points]) => ({
-        championId: CHAMPIONS[champion],
+      // Riot's top-mastery call returns three.
+      mastery: player.mastery.slice(0, 3).map(([champion, points]) => ({
+        championId: CHAMPIONS[champion][0],
         championLevel: Math.max(5, Math.round(points / 40_000)),
         championPoints: points,
       })),
@@ -282,5 +315,6 @@ export function demoProfile(
     },
     matches,
     missingMatches: 0,
+    ...(player.skin === undefined ? {} : { skin: player.skin }),
   };
 }

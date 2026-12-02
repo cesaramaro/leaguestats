@@ -10,7 +10,9 @@ export const FALLBACK_VERSION = "16.23.1";
 export const championIcon = (version: string, championKey: string) =>
   `${CDN}/${version}/img/champion/${championKey}.png`;
 
-export const championSplash = (championKey: string) => `${CDN}/img/champion/splash/${championKey}_0.jpg`;
+/** A champion's splash art: the default skin (0) unless another is asked for. */
+export const championSplash = (championKey: string, skin = 0) =>
+  `${CDN}/img/champion/splash/${championKey}_${skin}.jpg`;
 
 export const profileIcon = (version: string, id: number) => `${CDN}/${version}/img/profileicon/${id}.png`;
 

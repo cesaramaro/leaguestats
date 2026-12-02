@@ -46,7 +46,7 @@ describe("pages", () => {
     render(await Home());
     const demo = screen.getByRole("navigation", { name: "Demo profiles" });
     expect(within(demo).getByRole("link", { name: /Foxfire/ })).toHaveAttribute("href", "/na/Foxfire-DEMO");
-    expect(within(demo).getAllByRole("link")).toHaveLength(3);
+    expect(within(demo).getAllByRole("link")).toHaveLength(4);
     vi.unstubAllEnvs();
   });
 
