@@ -65,6 +65,8 @@ CI (`.github/workflows/ci.yml`) runs all of these, plus `npm audit`, a secret sc
 - Splash art comes from `e2e/fixtures/`, Data Dragon's real `_0` splashes, so the tints match the art on screen.
 - Next caches `fetch` responses in `.next/cache`. When mock data changes, run `rm -rf .next` before building, or the build serves stale data.
 
+**Demo profiles.** With `DEMO_PROFILES=1`, `getProfile()` answers three made-up players (`Foxfire#DEMO`, `Beemo Enjoyer#DEMO` and `Hand of Noxus#DEMO`) from `src/lib/riot/demo.ts` without calling Riot, and the home page offers them as "Try" chips. Splash art, icons and champion data still come from Data Dragon.
+
 **Deploys.** Vercel's Ignored Build Step runs `scripts/vercel-ignore-build.mjs`. It skips a preview when an open PR is based on the branch, so only the top of a PR stack builds. It needs `GITHUB_PR_TOKEN`; without it, every preview builds.
 
 ## Conventions

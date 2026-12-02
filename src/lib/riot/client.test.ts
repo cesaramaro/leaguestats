@@ -56,6 +56,19 @@ describe("getProfile", () => {
     vi.useRealTimers();
   });
 
+  it("answers the demo players without calling Riot when DEMO_PROFILES=1, and only then", async () => {
+    fetchMock.mockImplementation(riot((url) => (url.includes("/accounts/by-riot-id/") ? json({}, 404) : undefined)));
+    expect(await getProfile("na", { gameName: "Foxfire", tagLine: "DEMO" })).toBeNull();
+    expect(fetchMock).toHaveBeenCalled();
+
+    fetchMock.mockClear();
+    vi.stubEnv("DEMO_PROFILES", "1");
+    const demo = await getProfile("na", { gameName: "Foxfire", tagLine: "DEMO" });
+    expect(demo?.profile.account.gameName).toBe("Foxfire");
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.stubEnv("DEMO_PROFILES", "");
+  });
+
   it("looks the account up by Riot ID, then everything else by PUUID", async () => {
     fetchMock.mockImplementation(riot());
 
