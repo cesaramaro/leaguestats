@@ -10,7 +10,7 @@ import NavBar from "./nav-bar";
 import NavBarWSearch from "./nav-bar-with-search";
 import SearchBar from "./search-bar";
 import VercelInsights from "./vercel-insights";
-import type { SearchState } from "@/lib/search-action";
+import type { SearchState } from "@/lib/search";
 
 const search = vi.hoisted(() => ({
   action: vi.fn<(previous: SearchState, formData: FormData) => Promise<SearchState>>(),
@@ -57,7 +57,12 @@ describe("SearchBar", () => {
   });
 
   it("keeps the input and shows why when a search can't go anywhere", async () => {
-    search.action.mockResolvedValue({ summoner: "Faker#", region: "kr", error: "Enter a Riot ID, like Name#NA1." });
+    search.action.mockResolvedValue({
+      summoner: "Faker#",
+      region: "kr",
+      attempt: 1,
+      error: "Enter a Riot ID, like Name#NA1.",
+    });
     render(<SearchBar />);
     await userEvent.type(screen.getByLabelText("Riot ID"), "Faker#");
     await userEvent.selectOptions(screen.getByLabelText("Region"), "kr");
@@ -68,6 +73,31 @@ describe("SearchBar", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveFocus();
     expect(screen.getByLabelText<HTMLSelectElement>("Region").value).toBe("kr");
+  });
+
+  it("focuses the field again after each search that can't go anywhere", async () => {
+    search.action
+      .mockResolvedValueOnce({ summoner: "Faker#", region: "kr", attempt: 1, error: "Enter a Riot ID, like Name#NA1." })
+      .mockResolvedValueOnce({
+        summoner: "Faker#",
+        region: "kr",
+        attempt: 2,
+        error: "Enter a Riot ID, like Name#NA1.",
+      });
+    render(<SearchBar />);
+    await userEvent.type(screen.getByLabelText("Riot ID"), "Faker#");
+    const button = screen.getByRole("button", { name: "Search" });
+    await userEvent.click(button);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Riot ID")).toHaveFocus();
+    });
+    await userEvent.click(button);
+    await waitFor(() => {
+      expect(search.action).toHaveBeenCalledTimes(2);
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText("Riot ID")).toHaveFocus();
+    });
   });
 
   it("asks for a Riot ID before submitting", () => {
