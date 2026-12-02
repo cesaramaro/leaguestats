@@ -5,9 +5,12 @@ import GlassCard from "./glass-card";
 const BLOCK =
   "block shrink-0 rounded-sm bg-[linear-gradient(90deg,var(--fill)_0%,var(--fill-hover)_40%,var(--fill)_80%)] bg-size-[300%_100%] animate-shimmer";
 
-const Block = ({ className, style }: { className?: string; style?: CSSProperties }) => (
-  <span className={cx(BLOCK, className)} style={style} />
-);
+interface BlockProps {
+  className?: string;
+  style?: CSSProperties;
+}
+
+const Block = ({ className, style }: BlockProps) => <span className={cx(BLOCK, className)} style={style} />;
 
 /** The match row's grid, so the skeleton holds the same layout as the real card. */
 const MATCH_GRID =

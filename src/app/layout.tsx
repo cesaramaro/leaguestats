@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico" },
 };
 
-const RootLayout = ({ children }: { children: React.ReactNode }) => {
+const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
     <html lang="en" className={`${archivo.variable} ${geist.variable} ${geistMono.variable}`}>
       <body>

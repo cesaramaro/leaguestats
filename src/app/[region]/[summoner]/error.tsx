@@ -7,8 +7,12 @@ import Footer from "@/components/molecules/footer";
 import Backdrop from "@/components/templates/backdrop";
 import TopBar from "@/components/templates/top-bar";
 
+interface ProfileErrorProps {
+  reset: () => void;
+}
+
 /** Riot was busy or down, or something else broke. Not the same as "no such player". */
-const ProfileError = ({ reset }: { reset: () => void }) => {
+const ProfileError = ({ reset }: ProfileErrorProps) => {
   const router = useRouter();
   // The error came from the server render, so fetch the page again before re-rendering it.
   const retry = () => {
