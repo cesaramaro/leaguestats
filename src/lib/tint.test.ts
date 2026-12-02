@@ -1,15 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_TINT,
-  MIN_CONTRAST,
-  WORST_GLASS,
-  accentFor,
-  champTint,
-  contrast,
-  dominantColor,
-  parseHex,
-  toHex,
-} from "./tint";
+import { MIN_CONTRAST, WORST_GLASS, accentFor, champTint, contrast, dominantColor, parseHex, toHex } from "./tint";
+
+/** A primitive's value from the design tokens, the one place the palette is defined. */
+const token = (name: string) => {
+  const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+  return new RegExp(`--${name}:\\s*(#[\\da-f]{6});`, "i").exec(css)?.[1];
+};
 
 const hsl = (hex: string) => {
   const { r, g, b } = parseHex(hex) ?? { r: 0, g: 0, b: 0 };
@@ -35,9 +33,9 @@ describe("champTint", () => {
     expect(hsl(champTint("#807f7f")).s).toBeCloseTo(0.35, 1);
   });
 
-  it("falls back to the default violet for anything that isn't a color", () => {
-    expect(champTint("nope")).toBe(DEFAULT_TINT.champ);
+  it("reads short hex and rejects anything that isn't a color", () => {
     expect(champTint("#abc")).toBe(champTint("#aabbcc"));
+    expect(() => champTint("nope")).toThrow(TypeError);
   });
 
   it("stays at 6.8:1 or better on the worst-case glass, for every hue and saturation", () => {
@@ -66,20 +64,20 @@ describe("champTint", () => {
 
 describe("accentFor", () => {
   it("rotates the hue 180° and lightens it", () => {
-    // The default violet's accent is the tokens' lime.
-    expect(accentFor(DEFAULT_TINT.champ)).toBe(DEFAULT_TINT.accent);
+    // The tokens' default violet gets the tokens' lime, so a champion's accent pairs the same way.
+    expect(accentFor(token("violet-300") ?? "")).toBe(token("lime-200"));
     expect(accentFor("#ff0000")).toBe("#a1f7f7");
   });
 
-  it("falls back to the default accent", () => {
-    expect(accentFor("")).toBe(DEFAULT_TINT.accent);
+  it("rejects anything that isn't a color", () => {
+    expect(() => accentFor("")).toThrow(TypeError);
   });
 });
 
 describe("contrast", () => {
   it("is 21 for black on white and 1 for a color on itself", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
-    expect(contrast("#b49cff", "#b49cff")).toBe(1);
+    expect(contrast("#3a6b8c", "#3a6b8c")).toBe(1);
   });
 });
 

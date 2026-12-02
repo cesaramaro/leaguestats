@@ -75,10 +75,10 @@ describe("profile route", () => {
     const { container } = render(
       <SummonerView profile={profile()} matches={[]} version="16.1.1" splash="/splash.jpg" tint={null} now={NOW} />,
     );
-    const tint = (container.firstElementChild as HTMLElement).style;
-    expect(tint.getPropertyValue("--champ")).toBe("");
-    // The current cards follow the default violet (#b49cff, clamped), not the maroon black would give.
-    expect(tint.getPropertyValue("--tint")).toBe("#a78fef");
+    const wrapper = container.firstElementChild as HTMLElement;
+    // Nothing inline: the tokens' default violet applies, and profile-tint derives the cards' colors from it.
+    expect(wrapper.getAttribute("style")).toBeNull();
+    expect(wrapper).toHaveClass("profile-tint");
   });
 
   it("has loading, not-found and error states", () => {
