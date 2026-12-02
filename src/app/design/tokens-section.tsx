@@ -49,10 +49,7 @@ interface SwatchProps {
 
 const Swatch = ({ name }: SwatchProps) => (
   <figure className="m-0 flex flex-col gap-1.5">
-    <span
-      className="block h-12 rounded-md shadow-[inset_0_0_0_1px_var(--line)]"
-      style={{ background: `var(--${name})` }}
-    />
+    <span className="block h-12 rounded-md inset-ring inset-ring-line" style={{ background: `var(--${name})` }} />
     <figcaption className="font-mono text-data text-ink-muted">{name}</figcaption>
   </figure>
 );
