@@ -10,17 +10,16 @@ interface AccentBorderProps {
 
 /**
  * Wraps children in a bordered box (champion and profile icons, levels). On a profile it takes the
- * page tint's accent colors (set by ProfileTint); elsewhere, gray.
+ * page tint's accent colors (set by ProfileTint); elsewhere, the gray defaults in globals.css.
  *
  * @param borderRadius - radius of the corners (9999px is a full circle)
  * @param className - classes for the wrapping div
  */
 const AccentBorder = ({ children, borderRadius = "0px", borderWidth = "2px", className, name }: AccentBorderProps) => {
-  // Fallbacks are the accent colors of #808080.
   const style = {
-    borderColor: "var(--tint-accent, #999999)",
-    backgroundColor: "var(--tint-accent-bg, #b2b2b2)",
-    color: "var(--tint-text, #4d4d4d)",
+    borderColor: "var(--tint-accent)",
+    backgroundColor: "var(--tint-accent-bg)",
+    color: "var(--tint-text)",
     borderRadius,
     borderWidth,
   };
