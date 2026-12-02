@@ -2,7 +2,11 @@ import Image from "next/image";
 import { runeStyleIcon } from "@/lib/ddragon/urls";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const Spells = ({ player }: { player: PlayerSummary }) => {
+interface SpellsProps {
+  player: PlayerSummary;
+}
+
+const Spells = ({ player }: SpellsProps) => {
   const [primaryStyle, secondaryStyle] = player.runeStyles;
 
   const rune1 = runeStyleIcon(primaryStyle);

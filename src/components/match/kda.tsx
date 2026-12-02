@@ -1,6 +1,11 @@
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
-const KDA = ({ player, gameMode }: { player: PlayerSummary; gameMode?: string }) => {
+interface KDAProps {
+  player: PlayerSummary;
+  gameMode?: string;
+}
+
+const KDA = ({ player, gameMode }: KDAProps) => {
   const { kills, deaths, assists } = player;
   const kda = deaths === 0 ? "Perfect" : ((kills + assists) / deaths).toFixed(1);
 
