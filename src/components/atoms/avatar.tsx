@@ -43,7 +43,7 @@ const Avatar = ({ name, src, level, size = 56, frame = true, position, zoom, tin
       <span
         className={cx(
           "chamfer box-border block size-full [--cut:var(--acut,10px)]",
-          frame ? "bg-champ p-[2px]" : "bg-glass-edge-strong p-px",
+          frame ? "bg-champ p-0.5" : "bg-glass-edge-strong p-px",
         )}
       >
         <span className="chamfer relative grid size-full place-items-center overflow-hidden bg-surface [--cut:calc(var(--acut,10px)-1px)]">
