@@ -111,6 +111,14 @@ const eslintConfig = defineConfig([
               pattern: String.raw`^(?:[\w-]+:)*-?(?:tracking|leading)-\[-?[\d.]+(?:em)?\]$`,
               message: "$0 is a one-off: use the type scale's text-* token, or a tracking-* or leading-* token.",
             },
+            {
+              pattern: String.raw`^(?:[\w-]+:)*font-\[\d+\]$`,
+              message: "$0 is a raw weight: use a font-* weight token.",
+            },
+            {
+              pattern: String.raw`^(?:[\w-]+:)*shadow-\[(?:inset_)?0_0_0_[^\]]+\]$`,
+              message: "$0 is a ring: use ring-* or inset-ring-* with a color token.",
+            },
           ],
         },
       ],
