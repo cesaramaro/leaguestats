@@ -9,7 +9,13 @@ import Stats from "./stats";
 import Time from "./time";
 import Error from "./error";
 
-const Match = ({ match, puuid, color }: { match: MatchData; puuid: string; color?: string }) => {
+interface MatchProps {
+  match: MatchData;
+  puuid: string;
+  color?: string;
+}
+
+const Match = ({ match, puuid, color }: MatchProps) => {
   const player = findParticipant(match, puuid);
   if (!player) {
     return (

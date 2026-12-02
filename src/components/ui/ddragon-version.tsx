@@ -11,16 +11,14 @@ interface DDragon {
 
 const DDragonContext = createContext<DDragon>({ version: FALLBACK_VERSION, championKeys: {} });
 
-/** Gives the components below it the current Data Dragon patch and champion keys for their image URLs. */
-export const DDragonVersion = ({
-  version,
-  championKeys = {},
-  children,
-}: {
+interface DDragonVersionProps {
   version: string;
   championKeys?: Readonly<Record<number, string>>;
   children: ReactNode;
-}) => {
+}
+
+/** Gives the components below it the current Data Dragon patch and champion keys for their image URLs. */
+export const DDragonVersion = ({ version, championKeys = {}, children }: DDragonVersionProps) => {
   return <DDragonContext value={{ version, championKeys }}>{children}</DDragonContext>;
 };
 

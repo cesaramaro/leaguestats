@@ -2,7 +2,11 @@ import Image from "next/image";
 import { runeStyleIcon } from "@/lib/ddragon/urls";
 import type { Participant } from "@/lib/riot/types";
 
-const Spells = ({ player }: { player?: Participant }) => {
+interface SpellsProps {
+  player?: Participant;
+}
+
+const Spells = ({ player }: SpellsProps) => {
   if (!player) {
     return (
       <div className="flex 1/6">

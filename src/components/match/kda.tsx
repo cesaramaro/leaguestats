@@ -1,6 +1,11 @@
 import type { Participant } from "@/lib/riot/types";
 
-const KDA = ({ player, gameMode }: { player?: Participant; gameMode?: string }) => {
+interface KDAProps {
+  player?: Participant;
+  gameMode?: string;
+}
+
+const KDA = ({ player, gameMode }: KDAProps) => {
   if (!player) {
     return (
       <div className="flex w-2/6 flex-col justify-center center">
