@@ -47,6 +47,7 @@ describe("Backdrop", () => {
     expect(img).toHaveClass("animate-fade", "object-cover");
     expect(img).toHaveStyle({ objectPosition: "50% 10%" });
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--champ")).toBe("#ff9a6b");
+    expect(container.firstElementChild).toHaveClass("champ-ground", "bg-ground");
     expect(container.innerHTML).toContain("var(--ground)_88%");
     expect(screen.getByText("Ahri · Spirit Blossom")).toBeInTheDocument();
     expect(screen.getByText("page")).toBeInTheDocument();
