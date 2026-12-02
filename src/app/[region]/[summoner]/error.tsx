@@ -21,11 +21,11 @@ const ProfileError = ({ reset }: ProfileErrorProps) => {
   };
   return (
     <BackgroundSummoner imageSrc="/images/vex.jpg">
-      <div className="flex flex-col w-268 h-screen m-auto">
+      <div className="flex flex-col w-full max-w-268 min-h-screen m-auto px-4 xl:px-0">
         <NavBarWSearch />
         <div className="flex flex-col h-full place-content-center gap-6 px-6 font-bold text-gray-300">
-          <p className="text-4xl">We couldn&apos;t load this profile right now.</p>
-          <p className="text-2xl">Riot&apos;s servers may be busy. Wait a moment and try again.</p>
+          <p className="text-2xl sm:text-4xl">We couldn&apos;t load this profile right now.</p>
+          <p className="text-xl sm:text-2xl">Riot&apos;s servers may be busy. Wait a moment and try again.</p>
           <button
             type="button"
             onClick={retry}

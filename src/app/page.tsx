@@ -6,12 +6,12 @@ import { BackgroundHome } from "@/components/ui/background-layer";
 const Home = () => {
   return (
     <BackgroundHome imageSrc="/images/beemo.jpg">
-      <div className="grid grid-cols-1 grid-rows-3 h-screen w-screen min-h-screen overflow-hidden" id="home">
+      <div className="grid grid-cols-1 grid-rows-3 min-h-screen w-full" id="home">
         <header>
           <NavBar />
         </header>
         <div className="flex flex-col row-start-2 justify-center place-items-center">
-          <p className="text-8xl font-black text-white pb-6">nerf this.</p>
+          <p className="text-5xl sm:text-8xl font-black text-white text-center pb-6">nerf this.</p>
           <span className="w-full max-w-160 px-4">
             {" "}
             <SearchBar />{" "}

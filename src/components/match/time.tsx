@@ -16,7 +16,7 @@ const Time = ({ match, now }: TimeProps) => {
   const duration = `${Math.floor(gameDuration / 60)}m ${String(gameDuration % 60).padStart(2, "0")}s`;
 
   return (
-    <div className="flex flex-col place-items-center text-sm w-1/6 gap-1">
+    <div className="flex flex-col place-items-center text-sm flex-1 md:flex-initial md:w-1/6 gap-1">
       <div className="w-8">
         <ClockIcon height="100%" />
       </div>
