@@ -26,7 +26,7 @@ const Match = ({ match, version }: MatchProps) => {
 
   return (
     <Card
-      className="flex h-[9.375rem] w-[43.75rem] center gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl"
+      className="flex h-38 w-175 center gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl"
       outcome={outcome}
     >
       {/* Champion icon and level */}

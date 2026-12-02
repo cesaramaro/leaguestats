@@ -76,7 +76,7 @@ export const BackgroundSummoner = ({ children, imageSrc = DEFAULT_BACKDROP }: Ba
   } satisfies Record<string, CSSProperties>;
 
   return (
-    <div id="summoner-bg" className=" h-1/2 w-screen" style={style.bgImage}>
+    <div id="summoner-bg" className="h-1/2 w-screen" style={style.bgImage}>
       <div id="summoner-bg-gradient" className="h-screen w-screen" style={style.gradient}>
         {
           children

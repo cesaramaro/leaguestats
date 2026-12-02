@@ -60,21 +60,16 @@ const SummonerCard = ({ profile, version = FALLBACK_VERSION }: SummonerCardProps
     return (
       <div className="font-semibold">
         {/* Username, Rank and Division, LP, Ranked Border, User Icon, User Level, Win rate */}
-        <Card className="flex flex-col justify-between center p-12 w-[18.75rem] shadow-lg gap-4">
+        <Card className="flex flex-col justify-between center p-12 w-75 shadow-lg gap-4">
           {/* Rank Border, Icon, and Level */}
-          <div data-name="icon-lvl" className="flex relative h-fill justify-center">
+          <div data-name="icon-lvl" className="flex relative justify-center">
             <div className="relative">
-              <AccentBorder
-                name="player-icon"
-                className="flex w-[9.375rem] h-[9.375rem]"
-                borderRadius="99999px"
-                borderWidth="4px"
-              >
+              <AccentBorder name="player-icon" className="flex size-38" borderRadius="99999px" borderWidth="4px">
                 <Image className="object-cover rounded-full" src={icon} alt="" width={150} height={150} />
               </AccentBorder>
               <AccentBorder
                 name="player-level"
-                className="absolute h-[2.813rem] w-[2.813rem] left-0 bottom-0 z-10"
+                className="absolute size-11 left-0 bottom-0 z-10"
                 borderRadius="99999px"
                 borderWidth="4px"
               >
@@ -104,7 +99,7 @@ const SummonerCard = ({ profile, version = FALLBACK_VERSION }: SummonerCardProps
   return (
     <div className="font-semibold">
       {/* Username, Rank and Division, LP, Ranked Border, User Icon, User Level, Win rate */}
-      <Card className="flex flex-col justify-between center p-12 w-[18.75rem] shadow-lg gap-4">
+      <Card className="flex flex-col justify-between center p-12 w-75 shadow-lg gap-4">
         {/* User and rank */}
         <span
           className="flex w-full place-content-center whitespace-nowrap font-bold"
@@ -132,11 +127,11 @@ const SummonerCard = ({ profile, version = FALLBACK_VERSION }: SummonerCardProps
             </AccentBorder>
             <AccentBorder
               name="player-level"
-              className="absolute h-[2.5rem] w-[2.5rem] left-[35%] -bottom-6 z-10"
+              className="absolute size-10 left-[35%] -bottom-6 z-10"
               borderRadius="99999px"
               borderWidth="4px"
             >
-              <p className="flex text-center place-items-center justify-center h-full  font-bold">{level}</p>
+              <p className="flex text-center place-items-center justify-center h-full font-bold">{level}</p>
             </AccentBorder>
           </div>
         </div>

@@ -12,7 +12,7 @@ const Home = () => {
         </header>
         <div className="flex flex-col row-start-2 justify-center place-items-center">
           <p className="text-8xl font-black text-white pb-6">nerf this.</p>
-          <span className="w-[40rem]">
+          <span className="w-160">
             {" "}
             <SearchBar />{" "}
           </span>
