@@ -18,7 +18,7 @@ const MoleculesSection = () => (
     <Section title="SearchBar" id="search">
       <SearchBar shortcut={false} />
       <SearchBar size="sm" shortcut={false} defaultValue="wave-cleared" defaultRegion="euw" />
-      <div className="max-w-[560px]">
+      <div className="max-w-140">
         <SearchBar inline shortcut={false} />
       </div>
     </Section>

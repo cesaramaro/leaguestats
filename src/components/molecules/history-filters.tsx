@@ -66,14 +66,14 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
       >
         {label}
         {value.length > 0 ? (
-          <span className="chamfer cut-xs grid h-[18px] min-w-[18px] place-items-center bg-champ px-1 font-mono text-[10px] leading-none text-champ-ink">
+          <span className="chamfer cut-xs grid h-5 min-w-5 place-items-center bg-champ px-1 font-mono text-data-sm leading-none text-champ-ink">
             {value.length}
           </span>
         ) : null}
         <span
           aria-hidden
           className={cx(
-            "h-0 w-0 border-x-4 border-t-[5px] border-x-transparent border-t-current transition-transform duration-200",
+            "size-0 border-x-4 border-t-4 border-x-transparent border-t-current transition-transform duration-200",
             open && "rotate-180",
           )}
         />
@@ -83,7 +83,7 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
           id={id}
           role="group"
           aria-label={`${label} filter`}
-          className="absolute top-[calc(100%+8px)] left-0 z-30 w-[min(17rem,calc(100vw-2rem))] animate-rise rounded-lg bg-surface p-1.5 shadow-[inset_0_0_0_1px_var(--glass-edge),var(--shadow-card-hover)]"
+          className="absolute top-[calc(100%+8px)] left-0 z-30 w-[min(17rem,calc(100vw-2rem))] animate-rise rounded-lg bg-surface p-1.5 inset-ring inset-ring-glass-edge shadow-card-hover"
         >
           {searchable ? (
             <div className="mb-1 flex h-9 items-center gap-2 rounded-md bg-fill px-2.5">
@@ -112,14 +112,14 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
                       onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value]);
                     }}
                     className={cx(
-                      "flex h-10 w-full cursor-pointer items-center gap-3 rounded-md border-0 bg-transparent px-2.5 text-left font-sans text-sm focus-visible:shadow-[inset_0_0_0_2px_var(--champ)] focus-visible:outline-none pointer-coarse:h-11",
+                      "flex h-10 w-full cursor-pointer items-center gap-3 rounded-md border-0 bg-transparent px-2.5 text-left font-sans text-sm focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-11",
                       on ? "text-ink" : "text-ink-muted hover:bg-fill hover:text-ink",
                     )}
                   >
                     <span
                       className={cx(
                         "chamfer cut-xs grid size-4 shrink-0 place-items-center",
-                        on ? "bg-champ text-champ-ink" : "shadow-[inset_0_0_0_1.5px_var(--ink-faint)]",
+                        on ? "bg-champ text-champ-ink" : "inset-ring-2 inset-ring-ink-faint",
                       )}
                     >
                       {on ? <Icon name="check" size={10} /> : null}
@@ -127,7 +127,7 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
                     {o.src ? <Avatar name={o.label} src={o.src} size={24} frame={false} /> : null}
                     <span className="min-w-0 flex-1 truncate font-semibold">{o.label}</span>
                     {o.count === undefined ? null : (
-                      <span className="font-mono text-[11px] text-ink-faint">{o.count}</span>
+                      <span className="font-mono text-data-sm text-ink-faint">{o.count}</span>
                     )}
                   </button>
                 </li>

@@ -11,7 +11,7 @@ const Slash = () => <i className="mx-[.18em] font-medium text-ink-faint not-ital
 /** K / D / A in Archivo Condensed (deaths in ink-muted, never red), then the ratio in mono. */
 const KDA = ({ kills, deaths, assists }: KDAProps) => (
   <div className="flex items-baseline gap-3">
-    <span className="font-display text-stat-lg font-extrabold tracking-[-.01em] whitespace-nowrap font-condensed">
+    <span className="font-display text-stat-lg whitespace-nowrap font-condensed">
       <span className="sr-only">
         {kills} kills, {deaths} deaths, {assists} assists
       </span>

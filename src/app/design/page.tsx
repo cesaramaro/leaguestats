@@ -23,7 +23,7 @@ const DesignPage = async () => {
     notFound();
   }
   return (
-    <main className="mx-auto flex max-w-[1160px] flex-col gap-12 px-4 py-8 sm:px-6">
+    <main className="mx-auto flex max-w-290 flex-col gap-12 px-4 py-8 sm:px-6">
       <h1 className="font-display font-expanded text-title">Design system</h1>
       <div id="tokens" className="flex flex-col gap-12">
         <TokensSection />
