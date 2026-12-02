@@ -9,7 +9,8 @@ import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
 import { regionFromTag, riotIdFromPath } from "@/lib/riot/riot-id";
-import { searchSummoner, type SearchState } from "@/lib/search-action";
+import type { SearchState } from "@/lib/search";
+import { searchSummoner } from "@/lib/search-action";
 import { tintStyle } from "@/lib/tint";
 
 const OVERLINE = "font-sans text-overline uppercase text-ink-faint";
@@ -97,13 +98,6 @@ const SearchBar = ({
       setRegion(state.region);
     }
   }
-
-  // …and the cursor goes back to the field to fix it.
-  useEffect(() => {
-    if (state.error) {
-      input.current?.focus();
-    }
-  }, [state]);
 
   useEffect(() => {
     if (!shortcut) {
@@ -213,7 +207,11 @@ const SearchBar = ({
         }
       >
         <Icon name="search" size={small ? 15 : 18} className="text-ink-faint" />
+        {/* Keyed by the count of searches that came back, so the field remounts after each one and,
+            when it couldn't go anywhere, takes focus to be fixed (server-rendered too, without JS). */}
         <input
+          key={state.attempt}
+          autoFocus={Boolean(state.error)}
           ref={input}
           id={`${id}-input`}
           name="summoner"
