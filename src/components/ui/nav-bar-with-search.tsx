@@ -32,11 +32,11 @@ const IconNavBar = () => {
 
 const NavBarWSearch = () => {
   return (
-    <nav className="flex place-content-center py-6 gap-6 w-268 z-10">
-      <div className="w-75">
+    <nav className="flex flex-col md:flex-row place-content-center py-6 gap-4 xl:gap-6 w-full xl:w-268 z-10">
+      <div className="w-full md:w-75 md:shrink-0">
         <IconNavBar />
       </div>
-      <div className="w-175">
+      <div className="w-full md:flex-1 xl:w-175 xl:flex-none">
         <SearchBar />
       </div>
     </nav>

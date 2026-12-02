@@ -26,7 +26,7 @@ const Match = ({ match, version }: MatchProps) => {
 
   return (
     <Card
-      className="flex h-38 w-175 center gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl"
+      className="flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-3 w-full md:h-38 md:w-175 center md:gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl"
       outcome={outcome}
     >
       {/* Champion icon and level */}
@@ -36,6 +36,10 @@ const Match = ({ match, version }: MatchProps) => {
       <Spells player={player} />
 
       <KDA player={player} gameMode={match.gameMode} />
+
+      {/* On phones the items, stats and time start a second row. */}
+
+      <div className="basis-full md:hidden" />
 
       <ItemSet player={player} version={version} />
 
