@@ -41,17 +41,14 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
   const shown = options.filter((o) => !query || o.label.toLowerCase().includes(query.toLowerCase()));
   return (
     <div ref={root} className="relative" {...dismiss}>
-      <button
-        type="button"
+      <Button
+        size="sm"
+        selected={value.length > 0}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => {
           setOpen((was) => !was);
         }}
-        className={cx(
-          "chamfer cut-sm inline-flex h-9 items-center gap-2 border-0 px-3 font-sans text-label whitespace-nowrap pointer-coarse:h-10",
-          value.length > 0 ? "bg-champ/15 text-ink" : "bg-fill text-ink-muted hover:bg-fill-hover hover:text-ink",
-        )}
       >
         {label}
         {value.length > 0 ? (
@@ -60,7 +57,7 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
           </span>
         ) : null}
         <Caret flipped={open} />
-      </button>
+      </Button>
       {open ? (
         <div
           id={id}
