@@ -60,6 +60,7 @@ describe("signature utilities", () => {
     "lit-edge-hover",
     "text-hollow",
     "hatch",
+    "skeleton",
     "mask-slice",
     "mask-fade-r",
     "scrollbar-none",
