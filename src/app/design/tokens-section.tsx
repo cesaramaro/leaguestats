@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { tintStyle } from "@/lib/tint";
 import Section from "./section";
 
 const COLORS = [
@@ -98,7 +98,7 @@ const TokensSection = () => (
           <div
             key={tint ?? "default"}
             data-testid={`tint-${tint ?? "default"}`}
-            style={tint ? ({ "--champ": tint } as CSSProperties) : undefined}
+            style={tintStyle(tint)}
             className="flex flex-col gap-2 rounded-lg bg-surface p-4"
           >
             <span className="font-mono text-data text-ink-faint">--champ: {tint ?? "default"}</span>

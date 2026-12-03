@@ -16,14 +16,15 @@ const VARIANT_CLASSES = {
   ghost: "text-ink-muted bg-transparent hover:text-ink hover:bg-fill",
 } as const;
 
+/** Replaces the variant's colors, so an inert button looks the same whatever its variant. */
+const INERT_CLASSES = "cursor-default bg-fill text-ink-muted";
+
 interface ButtonProps {
   children?: ReactNode;
   /** `champ` is the one primary action per view; `glass` the default; `ghost` the quietest. */
   variant?: keyof typeof VARIANT_CLASSES;
   size?: keyof typeof SIZE_CLASSES;
   icon?: IconName;
-  /** A keyboard shortcut hint, shown as a key cap. */
-  kbd?: string;
   /** Working on it: a spinner replaces the icon and the button can't be pressed again. */
   loading?: boolean;
   /** Looks unavailable but stays focusable, so its `title` can say why. */
@@ -34,8 +35,6 @@ interface ButtonProps {
   type?: "button" | "submit" | "reset";
   onClick?: () => void;
   title?: string;
-  /** Fills its container's width. */
-  block?: boolean;
   className?: string;
   "aria-label"?: string;
 }
@@ -46,7 +45,6 @@ const Button = ({
   variant = "glass",
   size = "md",
   icon,
-  kbd,
   loading = false,
   inert = false,
   disabled = false,
@@ -54,7 +52,6 @@ const Button = ({
   type = "button",
   onClick,
   title,
-  block = false,
   className,
   "aria-label": ariaLabel,
 }: ButtonProps) => {
@@ -62,21 +59,14 @@ const Button = ({
   const classes = cx(
     BASE_CLASSES,
     SIZE_CLASSES[size],
-    VARIANT_CLASSES[variant],
-    block && "w-full",
+    inert ? INERT_CLASSES : VARIANT_CLASSES[variant],
     loading && "cursor-progress",
-    inert && "cursor-default! bg-fill! text-ink-muted! hover:brightness-100",
     className,
   );
   const content = (
     <>
       {loading ? <Spinner size={sm ? 12 : 14} /> : icon ? <Icon name={icon} size={sm ? 13 : 15} /> : null}
       {children}
-      {kbd ? (
-        <kbd className="chamfer cut-xs ml-1 inline-grid h-5 min-w-5 place-items-center bg-current/14 px-1.5 font-mono text-xs leading-none">
-          {kbd}
-        </kbd>
-      ) : null}
     </>
   );
 
