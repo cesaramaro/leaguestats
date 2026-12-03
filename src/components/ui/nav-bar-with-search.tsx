@@ -37,7 +37,7 @@ const NavBarWSearch = () => {
         <IconNavBar />
       </div>
       <div className="w-full md:flex-1 xl:w-175 xl:flex-none">
-        <SearchBar size="sm" keepFromPath />
+        <SearchBar size="sm" />
       </div>
     </nav>
   );

@@ -362,6 +362,12 @@
   -webkit-text-stroke: 1.5px var(--hollow, var(--ink-muted));
 }
 
+/* A menu or panel opening under its toggle (which is `relative`), rising in. Padding is the panel's. */
+@utility popover {
+  @apply absolute z-30 animate-rise rounded-lg bg-surface inset-ring inset-ring-glass-edge shadow-card-hover;
+  top: calc(100% + --spacing(2));
+}
+
 /* Remake: diagonal hatching. */
 @utility hatch {
   background-image: repeating-linear-gradient(135deg, var(--fill-hover) 0 2px, transparent 2px 5px);

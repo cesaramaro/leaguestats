@@ -3,19 +3,19 @@
 import { usePathname } from "next/navigation";
 import { useActionState, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
+import Caret from "@/components/ui/caret";
 import Icon from "@/components/ui/icon";
 import Spinner from "@/components/ui/spinner";
 import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
-import { parseRiotId, regionFromTag } from "@/lib/riot/riot-id";
+import { formatRiotId, parseRiotId, regionFromTag } from "@/lib/riot/riot-id";
 import type { SearchState } from "@/lib/search";
 import { searchSummoner } from "@/lib/search-action";
-import { tintStyle } from "@/lib/tint";
 
 const OVERLINE_CLASSES = "font-sans text-overline uppercase text-ink-faint";
 
-/** The Riot ID and region in a profile URL (`/euw/Name-TAG`), to keep the query on a not-found page. */
+/** The Riot ID and region in a profile URL (`/euw/Name-TAG`), so a not-found page keeps what was searched. */
 function searchFromPath(path: string): SearchState | null {
   const [, region, slug] = path.split("/");
   if (!region || !slug || !isRegion(region)) {
@@ -23,7 +23,7 @@ function searchFromPath(path: string): SearchState | null {
   }
   try {
     const id = parseRiotId(decodeURIComponent(slug), region, "url");
-    return id ? { summoner: `${id.gameName}#${id.tagLine}`, region } : null;
+    return id ? { summoner: formatRiotId(id), region } : null;
   } catch {
     return null;
   }
@@ -39,17 +39,8 @@ interface SearchBarProps {
   size?: "lg" | "sm";
   /** The compact bar inside the TopBar. */
   inline?: boolean;
-  /** Starts with this query… */
-  defaultValue?: string;
-  defaultRegion?: Region;
-  /** …or with the Riot ID in the current profile URL, so a not-found page keeps what was searched. */
-  keepFromPath?: boolean;
   /** Focuses the search when "/" is pressed anywhere on the page. One search per page should have it. */
   shortcut?: boolean;
-  placeholder?: string;
-  /** Re-tints the bar (a hex color). */
-  tint?: string;
-  className?: string;
 }
 
 /**
@@ -63,28 +54,16 @@ interface SearchBarProps {
  * - says which tag it will assume when there's no `#tag`;
  * - is one keystroke away (`/`).
  *
+ * On a profile URL it starts with that Riot ID and region, so a not-found page keeps the query.
+ *
  * Only `#` splits the name from the tag: dashes belong to names.
  */
-const SearchBar = ({
-  size = "lg",
-  inline = false,
-  defaultValue,
-  defaultRegion,
-  keepFromPath = false,
-  shortcut = true,
-  placeholder,
-  tint,
-  className,
-}: SearchBarProps) => {
-  const pathname = usePathname();
-  const [initial] = useState<SearchState>(() => {
-    const fromPath = keepFromPath ? searchFromPath(pathname) : null;
-    return {
-      summoner: defaultValue ?? fromPath?.summoner ?? "",
-      region: defaultRegion ?? fromPath?.region ?? "na",
-    };
-  });
-  const [state, action, pending] = useActionState(searchSummoner, initial);
+const SearchBar = ({ size = "lg", inline = false, shortcut = true }: SearchBarProps) => {
+  // useActionState reads its initial state once, on mount.
+  const [state, action, pending] = useActionState(
+    searchSummoner,
+    searchFromPath(usePathname()) ?? { summoner: "", region: "na" },
+  );
   const [value, setValue] = useState(state.summoner);
   const [region, setRegion] = useState<Region>(isRegion(state.region) ? state.region : "na");
   const [note, setNote] = useState("");
@@ -199,8 +178,7 @@ const SearchBar = ({
       ref={form}
       action={action}
       role="search"
-      style={tintStyle(tint)}
-      className={cx("@container flex w-full max-w-150 flex-col gap-2.5 font-sans", className)}
+      className="@container flex w-full max-w-150 flex-col gap-2.5 font-sans"
     >
       <div
         className={
@@ -240,7 +218,7 @@ const SearchBar = ({
           required
           autoComplete="off"
           spellCheck={false}
-          placeholder={placeholder ?? (small ? "name#tag…" : "Search a Riot ID, name#tag…")}
+          placeholder={small ? "name#tag…" : "Search a Riot ID, name#tag…"}
           aria-label="Riot ID"
           role="combobox"
           aria-autocomplete="list"
@@ -261,12 +239,12 @@ const SearchBar = ({
         ) : null}
         <label
           className={cx(
-            "chamfer cut-sm relative inline-flex cursor-pointer items-center gap-1.5 bg-fill px-2.5 font-mono text-xs leading-none text-ink-muted uppercase focus-within:inset-ring-2 focus-within:inset-ring-champ hover:bg-fill-hover hover:text-ink pointer-coarse:h-9",
+            "chamfer cut-sm relative inline-flex items-center gap-1.5 bg-fill px-2.5 font-mono text-xs leading-none text-ink-muted uppercase focus-within:inset-ring-2 focus-within:inset-ring-champ hover:bg-fill-hover hover:text-ink pointer-coarse:h-9",
             inline ? "h-7" : "h-8",
           )}
         >
           {region}
-          <span aria-hidden className="size-0 border-x-4 border-t-4 border-x-transparent border-t-current" />
+          <Caret />
           <select
             name="region"
             aria-label="Region"
@@ -304,7 +282,7 @@ const SearchBar = ({
           role="listbox"
           aria-label="Suggestions"
           hidden={!listOpen}
-          className="absolute top-[calc(100%+8px)] inset-x-0 z-30 m-0 list-none rounded-lg bg-surface p-1.5 inset-ring inset-ring-glass-edge shadow-card-hover animate-rise"
+          className="popover inset-x-0 m-0 list-none p-1.5"
         >
           {suggestions.length > 0 ? (
             <li role="presentation" className={cx(OVERLINE_CLASSES, "px-3 pt-1.5 pb-1")}>
@@ -312,7 +290,7 @@ const SearchBar = ({
             </li>
           ) : null}
           {suggestions.map((s, i) => {
-            const [name, tag] = s.riotId.split("#");
+            const riotId = parseRiotId(s.riotId, s.region);
             return (
               <li
                 key={`${s.region}/${s.riotId}`}
@@ -327,8 +305,10 @@ const SearchBar = ({
               >
                 <Icon name="clock" size={13} className="text-ink-faint" />
                 <span className="min-w-0 flex-1 truncate font-semibold">
-                  {name}
-                  {tag ? <span className="ml-0.5 font-mono text-xs font-medium text-ink-faint">#{tag}</span> : null}
+                  {riotId?.gameName ?? s.riotId}
+                  {riotId ? (
+                    <span className="ml-0.5 font-mono text-xs font-medium text-ink-faint">#{riotId.tagLine}</span>
+                  ) : null}
                 </span>
                 <span className="font-mono text-data-sm text-ink-faint uppercase">{s.region}</span>
               </li>

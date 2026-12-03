@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import Avatar from "@/components/ui/avatar";
 import Button from "@/components/ui/button";
+import Caret from "@/components/ui/caret";
 import Icon from "@/components/ui/icon";
 import { cx } from "@/lib/cx";
 import { useDismiss } from "@/components/ui/use-dismiss";
@@ -33,26 +34,14 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
   const [query, setQuery] = useState("");
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-  // Tabbing or clicking away closes the menu.
-  const onBlur = useDismiss(root, open, () => {
+  // Tabbing or clicking away, or Escape, closes the menu.
+  const dismiss = useDismiss(root, open, () => {
     setOpen(false);
   });
   const shown = options.filter((o) => !query || o.label.toLowerCase().includes(query.toLowerCase()));
   return (
-    <div
-      ref={root}
-      className="relative"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open) {
-          setOpen(false);
-          toggle.current?.focus();
-        }
-      }}
-      onBlur={onBlur}
-    >
+    <div ref={root} className="relative" {...dismiss}>
       <button
-        ref={toggle}
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -60,7 +49,7 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
           setOpen((was) => !was);
         }}
         className={cx(
-          "chamfer cut-sm inline-flex h-9 cursor-pointer items-center gap-2 border-0 px-3 font-sans text-label whitespace-nowrap pointer-coarse:h-10",
+          "chamfer cut-sm inline-flex h-9 items-center gap-2 border-0 px-3 font-sans text-label whitespace-nowrap pointer-coarse:h-10",
           value.length > 0 ? "bg-champ/15 text-ink" : "bg-fill text-ink-muted hover:bg-fill-hover hover:text-ink",
         )}
       >
@@ -70,20 +59,14 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
             {value.length}
           </span>
         ) : null}
-        <span
-          aria-hidden
-          className={cx(
-            "size-0 border-x-4 border-t-4 border-x-transparent border-t-current transition-transform duration-200",
-            open && "rotate-180",
-          )}
-        />
+        <Caret flipped={open} />
       </button>
       {open ? (
         <div
           id={id}
           role="group"
           aria-label={`${label} filter`}
-          className="absolute top-[calc(100%+8px)] left-0 z-30 w-[min(17rem,calc(100vw-2rem))] animate-rise rounded-lg bg-surface p-1.5 inset-ring inset-ring-glass-edge shadow-card-hover"
+          className="popover left-0 w-[min(17rem,calc(100vw-2rem))] p-1.5"
         >
           {searchable ? (
             <div className="mb-1 flex h-9 items-center gap-2 rounded-md bg-fill px-2.5">
@@ -112,7 +95,7 @@ const FilterMenu = ({ label, options, value, onChange, searchable = false }: Fil
                       onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value]);
                     }}
                     className={cx(
-                      "flex h-10 w-full cursor-pointer items-center gap-3 rounded-md border-0 bg-transparent px-2.5 text-left font-sans text-sm focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-11",
+                      "flex h-10 w-full items-center gap-3 rounded-md border-0 bg-transparent px-2.5 text-left font-sans text-sm focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-11",
                       on ? "text-ink" : "text-ink-muted hover:bg-fill hover:text-ink",
                     )}
                   >

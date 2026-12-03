@@ -21,8 +21,8 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
   const [copied, setCopied] = useState(false);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  // Tabbing or clicking away closes the panel.
-  const onBlur = useDismiss(root, open, () => {
+  // Tabbing or clicking away, or Escape, closes the panel.
+  const dismiss = useDismiss(root, open, () => {
     setOpen(false);
   });
 
@@ -38,17 +38,7 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
   };
 
   return (
-    <div
-      ref={root}
-      className="relative"
-      onBlur={onBlur}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open) {
-          setOpen(false);
-          root.current?.querySelector("button")?.focus();
-        }
-      }}
-    >
+    <div ref={root} className="relative" {...dismiss}>
       <Button
         size="sm"
         icon="share"
@@ -66,7 +56,7 @@ const ShareMenu = ({ url, card, onCopy }: ShareMenuProps) => {
           id={id}
           role="dialog"
           aria-label="Share this game"
-          className="absolute top-[calc(100%+8px)] right-0 z-30 flex w-[min(22rem,calc(100vw-2rem))] animate-rise flex-col gap-3 rounded-lg bg-surface p-3 inset-ring inset-ring-glass-edge shadow-card-hover"
+          className="popover right-0 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-3 p-3"
         >
           {card}
           <div className="flex items-center gap-2">
