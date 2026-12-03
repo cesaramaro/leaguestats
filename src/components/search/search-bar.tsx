@@ -3,10 +3,10 @@
 import { usePathname } from "next/navigation";
 import { useActionState, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
+import Button from "@/components/ui/button";
 import Caret from "@/components/ui/caret";
 import Icon from "@/components/ui/icon";
 import RiotIdTag from "@/components/ui/riot-id-tag";
-import Spinner from "@/components/ui/spinner";
 import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
@@ -248,17 +248,16 @@ const SearchBar = ({ inline = false, shortcut = true }: SearchBarProps) => {
             ))}
           </select>
         </label>
-        <button
+        <Button
           type="submit"
+          variant="champ"
+          size={inline ? "icon-sm" : "icon"}
+          icon="search"
+          loading={pending}
           aria-label="Search"
-          disabled={pending}
-          className={cx(
-            "chamfer grid place-items-center border-0 bg-champ text-champ-ink [--focus-ring:var(--champ-ink)] hover:brightness-110 disabled:cursor-wait",
-            inline ? "cut-sm size-8" : "cut-md h-10 w-11 @md:h-12 @md:w-13",
-          )}
-        >
-          {pending ? <Spinner size={inline ? 13 : 15} /> : <Icon name="search" size={inline ? 14 : 16} />}
-        </button>
+          // The hero's grows with its field.
+          className={inline ? undefined : "@md:size-12"}
+        />
 
         <ul
           id={`${id}-list`}
