@@ -30,7 +30,7 @@ const SummonerView = ({ profile, matches, version, splash, tint, now }: Props) =
   return (
     <ProfileTint tint={tint}>
       <Backdrop src={splash} tint={tint?.champ} fade>
-        <TopBar search={{ keepFromPath: true }} patch={version} className="mx-auto max-w-page px-4 sm:px-6" />
+        <TopBar patch={version} className="mx-auto max-w-page px-4 sm:px-6" />
         <ProfileLayout
           className="pt-8 pb-12"
           aside={<SummonerCard profile={profile} version={version} />}

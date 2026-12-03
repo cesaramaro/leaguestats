@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
-import Footer from "@/components/layout/footer";
-import Backdrop from "@/components/layout/backdrop";
-import TopBar from "@/components/layout/top-bar";
+import PageShell from "@/components/layout/page-shell";
 
 export const metadata: Metadata = { title: "About" };
 
 const About = () => {
   return (
-    <Backdrop src="/images/ahri.jpg">
-      <div className="mx-auto flex min-h-screen max-w-page flex-col px-4 sm:px-6">
-        <TopBar links={[{ label: "About", href: "/about", active: true }]} />
-        <main id="main" tabIndex={-1} className="flex flex-1 items-center justify-center outline-none">
-          <h1 className="m-0 text-center font-display text-title text-shadow-art font-expanded sm:text-hero sm:leading-none">
-            about
-          </h1>
-        </main>
-        <Footer className="pb-6" />
-      </div>
-    </Backdrop>
+    <PageShell
+      src="/images/ahri.jpg"
+      links={[{ label: "About", href: "/about", active: true }]}
+      className="items-center justify-center"
+    >
+      <h1 className="m-0 text-center font-display text-title text-shadow-art font-expanded sm:text-hero sm:leading-none">
+        about
+      </h1>
+    </PageShell>
   );
 };
 

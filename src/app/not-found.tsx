@@ -1,27 +1,15 @@
 import Button from "@/components/ui/button";
-import Footer from "@/components/layout/footer";
-import Backdrop from "@/components/layout/backdrop";
-import TopBar from "@/components/layout/top-bar";
+import PageShell from "@/components/layout/page-shell";
 
 const NotFound = () => {
   return (
-    <Backdrop src="/images/morgana.jpg" muted>
-      <div className="mx-auto flex min-h-screen max-w-page flex-col px-4 sm:px-6">
-        <TopBar />
-        <main
-          id="main"
-          tabIndex={-1}
-          className="flex flex-1 flex-col items-center justify-center gap-6 text-center outline-none"
-        >
-          <p className="m-0 font-display text-display-lg text-hollow font-expanded">404</p>
-          <h1 className="m-0 font-sans text-search text-ink-muted">This page doesn&apos;t exist.</h1>
-          <Button href="/" variant="champ">
-            Back home
-          </Button>
-        </main>
-        <Footer className="pb-6" />
-      </div>
-    </Backdrop>
+    <PageShell src="/images/morgana.jpg" muted className="flex-col items-center justify-center gap-6 text-center">
+      <p className="m-0 font-display text-display-lg text-hollow font-expanded">404</p>
+      <h1 className="m-0 font-sans text-search text-ink-muted">This page doesn&apos;t exist.</h1>
+      <Button href="/" variant="champ">
+        Back home
+      </Button>
+    </PageShell>
   );
 };
 

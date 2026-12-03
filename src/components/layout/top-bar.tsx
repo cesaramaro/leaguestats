@@ -2,37 +2,30 @@ import Link from "next/link";
 import Icon from "@/components/ui/icon";
 import SearchBar from "@/components/search/search-bar";
 import { cx } from "@/lib/cx";
-import { tintStyle } from "@/lib/tint";
 import PinOnScroll from "./pin-on-scroll";
 
 const FOCUS_OUT_CLASSES = "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champ";
 
-/** The pinned look: flat to the top edge, solid enough to read over cards. */
-const PINNED_CLASSES = "rounded-t-none bg-ground/90 shadow-[inset_0_-1px_0_var(--line),var(--shadow-card-hover)]";
+/** The pinned look, once the page scrolls: flat to the top edge, solid enough to read over cards. */
+const PINNED_CLASSES =
+  "group-data-scrolled:rounded-t-none group-data-scrolled:bg-ground/90 group-data-scrolled:shadow-[inset_0_-1px_0_var(--line),var(--shadow-card-hover)]";
 
-interface TopBarLink {
+const GITHUB = "https://github.com/cesaramaro/leaguestats";
+
+export interface TopBarLink {
   label: string;
   href: string;
   active?: boolean;
 }
 
 interface TopBarProps {
-  /** The search in the middle; `keepFromPath` keeps a not-found page's query. Home has none. */
-  search?: boolean | { keepFromPath?: boolean };
-  /** Where "Skip to content" jumps. */
-  skipTo?: string;
+  /** The search in the middle. Home has none. */
+  search?: boolean;
   links?: TopBarLink[];
-  github?: string;
   /** The Data Dragon patch, when the page knows it. */
   patch?: string;
   /** Home: no bar behind the brand, because the art is the page. */
   transparent?: boolean;
-  /** Pinned flat from the start (it also pins itself once the page scrolls). */
-  scrolled?: boolean;
-  /** A label after the brand, so internal tools can't be mistaken for the site ("admin"). */
-  badge?: string;
-  /** The page's tint (a hex color). */
-  tint?: string;
   className?: string;
 }
 
@@ -46,20 +39,15 @@ interface TopBarProps {
  */
 const TopBar = ({
   search = true,
-  skipTo = "main",
   links = [{ label: "About", href: "/about" }],
-  github = "https://github.com/cesaramaro/leaguestats",
   patch,
   transparent = false,
-  scrolled = false,
-  badge,
-  tint,
   className,
 }: TopBarProps) => (
   <PinOnScroll className={cx("group @container sticky -top-4 z-20 pt-4", className)}>
-    <div style={tintStyle(tint)}>
+    <>
       <a
-        href={`#${skipTo}`}
+        href="#main"
         className="cut-sm sr-only inline-flex h-10 items-center bg-champ px-4 font-sans text-label text-champ-ink no-underline [--focus-ring:var(--champ-ink)] focus:chamfer focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
       >
         Skip to content
@@ -72,9 +60,7 @@ const TopBar = ({
             : "grid-cols-[auto_1fr_auto]",
           // Transparent sets no background, so the pinned one below is the only one.
           !transparent && "glass-plain pr-1.5 pl-4 inset-ring inset-ring-glass-edge shadow-card @3xl:pr-3 @3xl:pl-5",
-          scrolled
-            ? PINNED_CLASSES
-            : "group-data-scrolled:rounded-t-none group-data-scrolled:bg-ground/90 group-data-scrolled:shadow-[inset_0_-1px_0_var(--line),var(--shadow-card-hover)]",
+          PINNED_CLASSES,
         )}
       >
         <Link
@@ -94,15 +80,10 @@ const TopBar = ({
           >
             nerf this.
           </span>
-          {badge ? (
-            <span className="chamfer cut-xs bg-champ px-1.5 py-1 font-mono text-overline leading-none text-champ-ink uppercase text-shadow-none">
-              {badge}
-            </span>
-          ) : null}
         </Link>
         {search ? (
           <div className="w-full max-w-140 justify-self-stretch @3xl:justify-self-center">
-            <SearchBar inline keepFromPath={typeof search === "object" && search.keepFromPath} />
+            <SearchBar inline />
           </div>
         ) : (
           <span />
@@ -128,7 +109,7 @@ const TopBar = ({
             </Link>
           ))}
           <a
-            href={github}
+            href={GITHUB}
             aria-label="GitHub"
             className={cx("inline-flex items-center text-ink-muted text-shadow-art hover:text-ink", FOCUS_OUT_CLASSES)}
           >
@@ -144,7 +125,7 @@ const TopBar = ({
           ) : null}
         </nav>
       </header>
-    </div>
+    </>
   </PinOnScroll>
 );
 
