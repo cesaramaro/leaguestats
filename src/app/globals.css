@@ -202,6 +202,8 @@
 
   --drop-shadow-art: var(--shadow-text);
   --text-shadow-art: var(--shadow-text);
+  /* Small type straight on art, where the soft shadow isn't enough. */
+  --text-shadow-strong: 0 1px 8px rgb(0 0 0 / 0.9);
 
   --blur-glass: 18px;
 
@@ -380,9 +382,22 @@
   -webkit-text-stroke: 1.5px var(--hollow, var(--ink-muted));
 }
 
+/* A menu or panel opening under its toggle (which is `relative`), rising in. Padding is the panel's. */
+@utility popover {
+  @apply absolute z-30 animate-rise rounded-lg bg-surface inset-ring inset-ring-glass-edge shadow-card-hover;
+  top: calc(100% + --spacing(2));
+}
+
 /* Remake: diagonal hatching. */
 @utility hatch {
   background-image: repeating-linear-gradient(135deg, var(--fill-hover) 0 2px, transparent 2px 5px);
+}
+
+/* A loading placeholder: a fill with a highlight sweeping across it. */
+@utility skeleton {
+  background-image: linear-gradient(90deg, var(--fill) 0%, var(--fill-hover) 40%, var(--fill) 80%);
+  background-size: 300% 100%;
+  animation: var(--animate-shimmer);
 }
 
 /* Champion art sliced into a row: solid on the left, gone by the right edge. */
@@ -468,22 +483,6 @@
   }
 
   /*
-    The default border color has changed to `currentcolor` in Tailwind CSS v4,
-    so we've added these compatibility styles to make sure everything still
-    looks the same as it did with Tailwind CSS v3.
-
-    If we ever want to remove these styles, we need to add an explicit border
-    color utility to any element that depends on these defaults.
-  */
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-
-  /*
     Motion is decoration: with reduced motion, animations and transitions finish at once. Progress
     indicators (the loading bar, the spinner) still have to say something is happening, so they pulse
     their opacity slowly instead of moving.
@@ -517,14 +516,6 @@
   }
 }
 
-@utility icon {
-  @apply relative rounded-full bg-purple-300 border-4 border-purple-400 flex items-center justify-center;
-}
-
-@utility center {
-  @apply bg-center snap-center self-center text-center items-center origin-center object-center justify-center content-center place-items-center place-content-center justify-items-center;
-}
-
 ::-webkit-scrollbar {
   width: 0.5rem;
 }
@@ -536,11 +527,11 @@
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: #888;
+  background: var(--ink-faint);
   border-radius: 0.5rem;
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--ink-muted);
 }

@@ -92,7 +92,7 @@ const SplashPicker = ({
               )}
             >
               <span
-                className="chamfer block size-full bg-cover [--cut:5px]"
+                className="chamfer block size-full bg-cover [--cut:calc(var(--cut-sm)-1px)]"
                 style={{
                   backgroundImage: `url(${JSON.stringify(item.src)})`,
                   backgroundPosition: item.position ?? "center",

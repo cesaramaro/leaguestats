@@ -5,21 +5,12 @@ import GlassCard from "@/components/ui/glass-card";
 import Icon, { type IconName } from "@/components/ui/icon";
 import Meter from "@/components/ui/meter";
 import RelativeTime from "@/components/ui/relative-time";
-import Skeleton from "@/components/ui/skeleton";
+import { SkeletonBar, SkeletonCard, SkeletonHero, SkeletonLine, SkeletonMatch } from "@/components/ui/skeleton";
 import Spinner from "@/components/ui/spinner";
 import Tooltip from "@/components/ui/tooltip";
-import ChipToggles from "./chip-toggles";
-import Section from "./section";
+import Section, { Specimen } from "./section";
 
 const ICONS: IconName[] = ["search", "home", "info", "github", "clock", "minion", "gold", "damage", "kp", "logo"];
-
-interface CaptionProps {
-  children: string;
-}
-
-const Caption = ({ children }: CaptionProps) => (
-  <span className="font-mono text-data-sm text-ink-faint">{children}</span>
-);
 
 interface PrimitivesSectionProps {
   now: number;
@@ -31,15 +22,13 @@ const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
     <Section title="Icon and Spinner" id="icon">
       <div className="flex flex-wrap items-center gap-5 text-ink-muted">
         {ICONS.map((name) => (
-          <span key={name} className="flex flex-col items-center gap-1.5">
+          <Specimen key={name} name={name} className="items-center">
             <Icon name={name} size={20} label={name} />
-            <Caption>{name}</Caption>
-          </span>
+          </Specimen>
         ))}
-        <span className="flex flex-col items-center gap-1.5 text-champ">
+        <Specimen name="spinner" className="items-center text-champ">
           <Spinner size={18} label="Loading" />
-          <Caption>spinner</Caption>
-        </span>
+        </Specimen>
       </div>
     </Section>
 
@@ -53,9 +42,6 @@ const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
         <Button loading>Refreshing…</Button>
         <Button inert title="You can refresh again in 1:42">
           Up to date · 1:42
-        </Button>
-        <Button size="sm" kbd="/">
-          Search
         </Button>
         <Button size="sm" variant="ghost" href="/about">
           About
@@ -73,27 +59,26 @@ const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
           Ahri main
         </Chip>
       </div>
-      <ChipToggles />
     </Section>
 
     <Section title="Avatar" id="avatar">
       <div className="flex flex-wrap items-end gap-6">
-        <Avatar name="Ahri" src="/images/ahri.jpg" size={104} level={412} position="60% 20%" zoom={1.6} />
-        <Avatar name="Ahri" src="/images/ahri.jpg" size={56} level={18} position="60% 20%" zoom={1.6} />
-        <Avatar name="Vex" src="/images/vex.jpg" size={32} frame={false} tint="#6be0ff" />
+        <Avatar name="Ahri" src="/images/ahri.jpg" size={104} level={412} />
+        <Avatar name="Ahri" src="/images/ahri.jpg" size={56} level={18} />
+        <Avatar name="Vex" src="/images/vex.jpg" size={32} frame={false} />
         <Avatar name="Midnights TS" size={56} />
       </div>
     </Section>
 
     <Section title="GlassCard and Meter" id="card">
       <div className="grid gap-5 md:grid-cols-3">
-        <GlassCard className="flex-col gap-3">
+        <GlassCard className="gap-3">
           <span className="eyebrow">Win rate</span>
           <span className="font-display text-numeral font-condensed">55%</span>
           <Meter value={55} label="Win rate" />
           <span className="font-mono text-data text-ink-muted">58W 47L</span>
         </GlassCard>
-        <GlassCard interactive className="flex-col gap-3">
+        <GlassCard interactive className="gap-3">
           <a
             href="#card"
             className="font-sans text-label text-ink after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champ"
@@ -103,7 +88,7 @@ const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
           <Meter value={79} tone="champ" label="LP to Platinum I" />
           <span className="font-mono text-data text-ink-muted">79 LP to Plat I</span>
         </GlassCard>
-        <GlassCard tint="#ff9a6b" className="flex-col gap-3">
+        <GlassCard tint="#ff9a6b" className="gap-3">
           <span className="font-sans text-label">Tinted card</span>
           <Meter value={62} label="Win rate" />
           <Button variant="champ" size="sm">
@@ -126,17 +111,16 @@ const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
     </Section>
 
     <Section title="Skeleton" id="skeleton">
-      <Skeleton variant="bar" label="Loading the last 20 games" />
-      <Skeleton variant="hero" />
+      <SkeletonBar label="Loading the last 20 games" />
+      <SkeletonHero />
       <div className="grid gap-5 md:grid-cols-[320px_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
-          <Skeleton variant="card" media />
-          <Skeleton variant="card" rows lines={4} />
+          <SkeletonCard media />
+          <SkeletonCard rows lines={4} />
         </div>
         <div className="flex min-w-0 flex-col gap-3">
-          <Skeleton variant="chart" />
-          <Skeleton variant="match" />
-          <Skeleton variant="line" width="40%" />
+          <SkeletonMatch />
+          <SkeletonLine width="40%" />
         </div>
       </div>
     </Section>

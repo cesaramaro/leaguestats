@@ -1,4 +1,4 @@
-import Skeleton from "./skeleton";
+import { SkeletonBar, SkeletonCard, SkeletonHero, SkeletonLine, SkeletonMatch } from "./skeleton";
 import Footer from "@/components/layout/footer";
 import Notice from "./notice";
 import Backdrop from "@/components/layout/backdrop";
@@ -28,10 +28,10 @@ const Loading = ({ reload = "?nojs" }: LoadingProps) => (
       dangerouslySetInnerHTML={{ __html: `<meta http-equiv="refresh" content="0;url=${escapeAttribute(reload)}">` }}
     />
     <Backdrop fade>
-      <Skeleton variant="bar" label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
-      <TopBar search={{ keepFromPath: true }} className="page-column" />
-      <div className={"page-column mt-16 mb-5 sm:mt-24 lg:mt-28"}>
-        <Skeleton variant="hero" />
+      <SkeletonBar label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
+      <TopBar className="page-column" />
+      <div className="page-column mt-16 mb-5 sm:mt-24 lg:mt-28">
+        <SkeletonHero />
       </div>
       <div className="page-column">
         <div className="h-14 shadow-[inset_0_-1px_0_var(--line)]" />
@@ -40,17 +40,17 @@ const Loading = ({ reload = "?nojs" }: LoadingProps) => (
         className="pt-5 pb-12"
         aside={
           <>
-            <Skeleton variant="card" media lines={2} />
-            <Skeleton variant="card" lines={1} />
-            <Skeleton variant="card" rows lines={3} />
+            <SkeletonCard media lines={2} />
+            <SkeletonCard lines={1} />
+            <SkeletonCard rows lines={3} />
           </>
         }
         main={
           <>
-            <Skeleton width={260} height={38} />
-            <Skeleton variant="match" />
-            <Skeleton variant="match" />
-            <Skeleton variant="match" />
+            <SkeletonLine width={260} height={38} />
+            <SkeletonMatch />
+            <SkeletonMatch />
+            <SkeletonMatch />
           </>
         }
       />

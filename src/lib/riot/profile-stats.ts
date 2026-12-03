@@ -1,4 +1,5 @@
-import type { MatchSummary, PlayerSummary } from "./match-summary";
+import { kdaRatio } from "@/lib/format";
+import { hasPlayer, type MatchSummary } from "./match-summary";
 import type { LeagueEntry } from "./types";
 
 /** A game's result as the form guide reads it: won, lost or remade. */
@@ -70,8 +71,7 @@ export function nextDivision(entry: Pick<LeagueEntry, "tier" | "rank">): string 
 export const emblemFor = (tier: string | undefined) => `/images/rank/${tier ? tier.toLowerCase() : "unranked"}.png`;
 
 /** Games that count: remakes are neither a win nor a loss. */
-const played = (matches: MatchSummary[]) =>
-  matches.filter((m): m is MatchSummary & { player: PlayerSummary } => m.player !== null && !m.remake);
+const played = (matches: MatchSummary[]) => matches.filter(hasPlayer).filter((m) => !m.remake);
 
 /** Averages over the recent games: KDA, CS per minute and kill participation. Null without games. */
 export function recentAverages(matches: MatchSummary[]) {
@@ -85,7 +85,11 @@ export function recentAverages(matches: MatchSummary[]) {
   const withKp = games.filter((m) => m.player.kp !== null);
   return {
     games: games.length,
-    kda: deaths === 0 ? "Perfect" : (sum((m) => m.player.kills + m.player.assists) / deaths).toFixed(1),
+    kda: kdaRatio(
+      sum((m) => m.player.kills),
+      deaths,
+      sum((m) => m.player.assists),
+    ),
     csPerMinute: minutes > 0 ? (sum((m) => m.player.cs) / minutes).toFixed(1) : "0.0",
     kp: withKp.length > 0 ? Math.round(withKp.reduce((t, m) => t + (m.player.kp ?? 0), 0) / withKp.length) : null,
   };
@@ -97,13 +101,13 @@ export interface ChampionStats {
   name: string;
   wins: number;
   losses: number;
-  /** (kills + assists) / deaths over these games; Infinity without a death. */
-  kda: number;
+  /** KDA over these games ("4.3", or "Perfect" without a death). */
+  kda: string;
 }
 
 /** The champions played in these games, most played first (ties: more wins first). */
 export function championStats(matches: MatchSummary[]): ChampionStats[] {
-  const byChampion = new Map<number, ChampionStats & { takedowns: number; deaths: number }>();
+  const byChampion = new Map<number, Omit<ChampionStats, "kda"> & { takedowns: number; deaths: number }>();
   for (const { player } of played(matches)) {
     const stats = byChampion.get(player.championId) ?? {
       championId: player.championId,
@@ -111,7 +115,6 @@ export function championStats(matches: MatchSummary[]): ChampionStats[] {
       name: player.championName,
       wins: 0,
       losses: 0,
-      kda: 0,
       takedowns: 0,
       deaths: 0,
     };
@@ -121,7 +124,7 @@ export function championStats(matches: MatchSummary[]): ChampionStats[] {
     byChampion.set(player.championId, stats);
   }
   return [...byChampion.values()]
-    .map(({ takedowns, deaths, ...stats }) => ({ ...stats, kda: deaths === 0 ? Infinity : takedowns / deaths }))
+    .map(({ takedowns, deaths, ...stats }) => ({ ...stats, kda: kdaRatio(takedowns, deaths, 0) }))
     .toSorted((a, b) => b.wins + b.losses - (a.wins + a.losses) || b.wins - a.wins);
 }
 

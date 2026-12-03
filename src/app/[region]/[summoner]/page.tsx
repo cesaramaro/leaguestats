@@ -8,7 +8,7 @@ import { FALLBACK_VERSION, championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
 import { summarizeMatch } from "@/lib/riot/match-summary";
 import { isRegion, type Region } from "@/lib/riot/regions";
-import { parseRiotId, type RiotId } from "@/lib/riot/riot-id";
+import { formatRiotId, parseRiotId, type RiotId } from "@/lib/riot/riot-id";
 import RememberSearch from "@/components/search/remember-search";
 import SummonerView from "./summoner-view";
 
@@ -41,19 +41,21 @@ const renderedAt = () => Date.now();
 /** A champion's tint as a hex color, or undefined when its art can't be read (the page's tint shows instead). */
 const tintFor = (key: string) =>
   getChampionTint(key)
-    .then((t) => t?.champ)
+    .then((t) => t ?? undefined)
     .catch(() => undefined);
 
 /** How long the page waits for the match cards' tints. Samples still running finish and are cached for the next view. */
 const CARD_TINT_WAIT_MS = 800;
 
-const withDeadline = <T,>(promise: Promise<T>, ms: number): Promise<T | undefined> =>
-  Promise.race([
-    promise,
-    new Promise<undefined>((resolve) => {
-      setTimeout(resolve, ms);
-    }),
-  ]);
+const withDeadline = <T,>(promise: Promise<T>, ms: number): Promise<T | undefined> => {
+  let timer: number | undefined;
+  const deadline = new Promise<undefined>((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  return Promise.race([promise, deadline]).finally(() => {
+    clearTimeout(timer);
+  });
+};
 
 interface ProfileProps {
   region: Region;
@@ -82,16 +84,17 @@ const Profile = async ({ region, riotId, queue }: ProfileProps) => {
   // it. The page's is worth waiting for (up to the download's own timeout); a card's isn't, so the
   // cards wait briefly and show the page's tint until their champion's sample is cached.
   const keys = [...new Set(matches.flatMap((m) => (m.player ? [m.player.championKey] : [])))];
+  // One sample per champion, so a card of the main shares the page's.
+  const samples = new Map([...keys, ...(main ? [main.key] : [])].map((key) => [key, tintFor(key)]));
   const [tint, ...cardTints] = await Promise.all([
-    main ? tintFor(main.key) : undefined,
-    ...keys.map((key) => withDeadline(tintFor(key), CARD_TINT_WAIT_MS)),
+    main ? samples.get(main.key) : undefined,
+    ...keys.map((key) => withDeadline(samples.get(key) ?? Promise.resolve(undefined), CARD_TINT_WAIT_MS)),
   ]);
   const tints = new Map(keys.map((key, n) => [key, cardTints[n]]));
 
-  const { gameName, tagLine } = data.profile.account;
   return (
     <>
-      <RememberSearch riotId={`${gameName}#${tagLine}`} region={region} />
+      <RememberSearch riotId={formatRiotId(data.profile.account)} region={region} />
       <SummonerView
         region={region}
         profile={data.profile}
