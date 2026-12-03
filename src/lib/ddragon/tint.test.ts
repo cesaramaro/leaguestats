@@ -32,13 +32,10 @@ describe("getChampionTint", () => {
     if (!tint) {
       throw new Error("expected a tint");
     }
-    // A third red over dark grey averages to a dark red: the art's mood, not its brightest patch.
-    const [r, g] = [1, 3].map((i) => Number.parseInt(tint.sampled.slice(i, i + 2), 16)) as [number, number];
+    // A third red over dark grey averages to a dark red, which the tint keeps as a red.
+    expect(tint).toMatch(/^#[\da-f]{6}$/);
+    const [r, g] = [1, 3].map((i) => Number.parseInt(tint.slice(i, i + 2), 16)) as [number, number];
     expect(r).toBeGreaterThan(g);
-    expect(r).toBeLessThan(120);
-    expect(tint.champ).toMatch(/^#[\da-f]{6}$/);
-    expect(tint.accent).toMatch(/^#[\da-f]{6}$/);
-    expect(tint.champ).not.toBe(tint.accent);
   });
 
   it("reads the splash from the mock when the end-to-end tests set one", async () => {

@@ -36,7 +36,7 @@ export function getFeatured(): Promise<Featured[]> {
           console.warn(`Couldn't sample the tint of ${splash.src}:`, error);
           return null;
         });
-      return tint ? { ...splash, tint: tint.champ } : splash;
+      return tint ? { ...splash, tint } : splash;
     }),
   );
 }

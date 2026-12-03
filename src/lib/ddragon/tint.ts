@@ -2,17 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import sharp from "sharp";
 import { testOrigin } from "@/lib/test-origin";
-import { accentFor, champTint, averageColor } from "@/lib/tint";
-
-/** A champion's page tint, read from its splash art. */
-export interface ChampionTint {
-  /** The splash's own color (the average of its pixels). */
-  sampled: string;
-  /** `--champ`: the sampled color as a tint that reads on glass. */
-  champ: string;
-  /** `--champ-accent`: its complement, for selection. */
-  accent: string;
-}
+import { champTint, averageColor } from "@/lib/tint";
 
 /** DDRAGON_ORIGIN replaces Data Dragon for the end-to-end tests. */
 const origin = () => testOrigin("DDRAGON_ORIGIN") ?? "https://ddragon.leagueoflegends.com";
@@ -27,15 +17,13 @@ const DOWNLOAD_TIMEOUT_MS = 3000;
 /** Splash art rarely changes, so a day between checks is plenty. */
 const REVALIDATE_SECONDS = 86_400;
 
-/** The tint for any splash image (JPEG, PNG or WebP bytes). */
-export async function tintFromImage(image: Buffer): Promise<ChampionTint> {
+/** The tint (`--champ`, a hex color) for any splash image (JPEG, PNG or WebP bytes). */
+export async function tintFromImage(image: Buffer): Promise<string> {
   const pixels = await sharp(image).resize(SAMPLE_WIDTH, SAMPLE_HEIGHT, { fit: "fill" }).removeAlpha().raw().toBuffer();
-  const sampled = averageColor(pixels, 3);
-  const champ = champTint(sampled);
-  return { sampled, champ, accent: accentFor(champ) };
+  return champTint(averageColor(pixels));
 }
 
-async function sampleSplash(championKey: string, skin: number): Promise<ChampionTint | null> {
+async function sampleSplash(championKey: string, skin: number): Promise<string | null> {
   const res = await fetch(`${origin()}/cdn/img/champion/splash/${encodeURIComponent(championKey)}_${skin}.jpg`, {
     cache: "no-store", // the tint is cached below; the image itself isn't needed again
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
@@ -50,14 +38,15 @@ async function sampleSplash(championKey: string, skin: number): Promise<Champion
 }
 
 /**
- * The tint for a champion (its default skin unless `skin` says otherwise), computed on the server from its Data Dragon splash, so the page arrives
+ * The tint (`--champ`, a hex color) for a champion (its default skin unless `skin` says otherwise), computed on the server from its Data Dragon splash, so the page arrives
  * already tinted (no canvas, no CORS, no flash of the default color). Null when the champion has no
  * splash. Cached per champion for a day: splash URLs don't change with the patch, so the patch isn't
  * part of the key. A download that fails or times out throws and isn't cached, so the next view tries
  * again.
  */
-export function getChampionTint(championKey: string, skin = 0): Promise<ChampionTint | null> {
-  return unstable_cache(() => sampleSplash(championKey, skin), ["champion-tint", championKey, String(skin)], {
+export function getChampionTint(championKey: string, skin = 0): Promise<string | null> {
+  // "hex" names what's cached, so entries from when this cached an object aren't read back as one.
+  return unstable_cache(() => sampleSplash(championKey, skin), ["champion-tint", "hex", championKey, String(skin)], {
     revalidate: REVALIDATE_SECONDS,
   })();
 }

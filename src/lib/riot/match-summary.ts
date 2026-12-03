@@ -62,6 +62,11 @@ export interface MatchSummary {
   allies: Ally[];
 }
 
+/** A game the searched player is in (the summary has their side of it). */
+export type PlayedMatch = MatchSummary & { player: PlayerSummary };
+
+export const hasPlayer = (match: MatchSummary): match is PlayedMatch => match.player !== null;
+
 const kda = (p: Participant) => (p.kills + p.assists) / Math.max(1, p.deaths);
 
 /** The player's place on their team (1 is best) by a stat. */

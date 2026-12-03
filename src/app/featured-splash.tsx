@@ -35,7 +35,7 @@ export const FeaturedSplash = ({ items, children }: FeaturedSplashProps) => {
   const featured = items[current];
   return (
     <FeaturedContext value={{ items, current, pick: setCurrent }}>
-      <Backdrop src={featured?.src} position={featured?.position} tint={featured?.tint}>
+      <Backdrop src={featured?.src} position={featured?.position} tint={featured?.tint} scrim="launcher">
         {children}
       </Backdrop>
     </FeaturedContext>

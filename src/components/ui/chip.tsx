@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import Icon, { type IconName } from "./icon";
@@ -15,21 +16,19 @@ interface ChipProps {
   children: ReactNode;
   tone?: keyof typeof TONE_CLASSES;
   icon?: IconName;
-  /** With `onClick`: a toggle that's on. Shown in `champ-accent`, the selection color. */
-  selected?: boolean;
-  /** Makes the chip a toggle button. */
-  onClick?: () => void;
+  /** Makes it a link, with hover and focus states. */
+  href?: string;
   title?: string;
   className?: string;
 }
 
-/** A small chamfered label (`cut-sm`), or a toggle when it has `onClick`. */
-const Chip = ({ children, tone = "neutral", icon, selected = false, onClick, title, className }: ChipProps) => {
+/** A small chamfered label (`cut-sm`), or a link styled as one. */
+const Chip = ({ children, tone = "neutral", icon, href, title, className }: ChipProps) => {
   const classes = cx(
-    "chamfer cut-sm inline-flex h-6 items-center gap-1 box-border border-0 px-2 font-sans text-overline leading-none uppercase whitespace-nowrap",
+    "chamfer cut-sm inline-flex h-6 items-center gap-1 box-border px-2 font-sans text-overline leading-none uppercase whitespace-nowrap",
     TONE_CLASSES[tone],
-    onClick && "cursor-pointer hover:bg-fill-hover hover:text-ink pointer-coarse:h-8 pointer-coarse:px-3",
-    selected && "bg-champ-accent! text-champ-ink!",
+    href &&
+      "no-underline hover:bg-fill-hover hover:text-ink focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-8",
     className,
   );
   const content = (
@@ -38,17 +37,14 @@ const Chip = ({ children, tone = "neutral", icon, selected = false, onClick, tit
       {children}
     </>
   );
-  if (!onClick) {
-    return (
-      <span title={title} className={classes}>
-        {content}
-      </span>
-    );
-  }
-  return (
-    <button type="button" title={title} aria-pressed={selected} onClick={onClick} className={classes}>
+  return href ? (
+    <Link href={href} title={title} className={classes}>
       {content}
-    </button>
+    </Link>
+  ) : (
+    <span title={title} className={classes}>
+      {content}
+    </span>
   );
 };
 

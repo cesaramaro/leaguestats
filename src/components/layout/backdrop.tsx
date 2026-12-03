@@ -3,6 +3,13 @@ import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { tintStyle } from "@/lib/tint";
 
+const SCRIM_CLASSES = {
+  vignette: "shadow-[inset_0_0_16rem_var(--vignette)]",
+  fade: "bg-[linear-gradient(180deg,transparent_0%,transparent_26%,var(--ground)_88%)] shadow-[inset_0_14rem_12rem_-12rem_var(--vignette)]",
+  launcher:
+    "shadow-[inset_0_0_16rem_var(--vignette)] bg-[linear-gradient(0deg,var(--ground)_8%,color-mix(in_srgb,var(--ground)_70%,transparent)_55%,transparent_80%)] lg:bg-[linear-gradient(90deg,var(--ground)_0%,color-mix(in_srgb,var(--ground)_82%,transparent)_30%,transparent_62%),linear-gradient(0deg,var(--ground)_0%,transparent_26%)]",
+} as const;
+
 interface BackdropProps {
   children: ReactNode;
   /** The splash art. Without one, the page sits on plain `ground`. */
@@ -11,8 +18,12 @@ interface BackdropProps {
   position?: string;
   /** The page's tint (a hex color), for everything inside. */
   tint?: string;
-  /** Profiles: the art fades to solid `ground` by 88% of the viewport, so the cards below sit on calm. */
-  fade?: boolean;
+  /**
+   * What lies over the art. `vignette`: darkened edges. `fade`, for profiles: the art fades to solid
+   * `ground` by 88% of the viewport, so the cards below sit on calm. `launcher`, for Home: `ground`
+   * runs left to right on desktop (solid at the edge, gone by about 60%) and bottom up on phones.
+   */
+  scrim?: keyof typeof SCRIM_CLASSES;
   /** Not-found and error pages: the art goes grey, blurred and dim, since no champion is known. */
   muted?: boolean;
   /** Names the featured art, bottom-right ("Ahri · Spirit Blossom"). */
@@ -30,7 +41,7 @@ const Backdrop = ({
   src,
   position = "center 20%",
   tint,
-  fade = false,
+  scrim = "vignette",
   muted = false,
   credit,
   className,
@@ -61,15 +72,7 @@ const Backdrop = ({
         />
       </div>
     ) : null}
-    <div
-      aria-hidden
-      className={cx(
-        "fixed inset-0 -z-10 bg-veil",
-        fade
-          ? "bg-[linear-gradient(180deg,transparent_0%,transparent_26%,var(--ground)_88%)] shadow-[inset_0_14rem_12rem_-12rem_var(--vignette)]"
-          : "shadow-[inset_0_0_16rem_var(--vignette)]",
-      )}
-    />
+    <div aria-hidden className={cx("fixed inset-0 -z-10 bg-veil", SCRIM_CLASSES[scrim])} />
     {credit ? (
       // From xl only: narrower, the centered footer's legal text runs under the corner.
       <p className="absolute right-5 bottom-5 z-10 m-0 hidden font-mono text-data-sm text-ink-faint xl:block">

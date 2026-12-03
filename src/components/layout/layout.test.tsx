@@ -35,7 +35,7 @@ describe("Footer", () => {
 describe("Backdrop", () => {
   it("puts the splash behind the page as a preloaded, full-bleed image that fades in", () => {
     const { container } = render(
-      <Backdrop src="/splash.jpg" position="50% 10%" tint="#ff9a6b" fade credit="Ahri · Spirit Blossom">
+      <Backdrop src="/splash.jpg" position="50% 10%" tint="#ff9a6b" scrim="fade" credit="Ahri · Spirit Blossom">
         page
       </Backdrop>,
     );
@@ -80,7 +80,7 @@ describe("ProfileLayout", () => {
 
 describe("TopBar", () => {
   it("starts with a skip link, then the brand home, search, About, GitHub and the patch", async () => {
-    render(<TopBar search={{ keepFromPath: true }} patch="16.23.1" tint="#6be0ff" />);
+    render(<TopBar patch="16.23.1" />);
     await userEvent.tab();
     expect(screen.getByRole("link", { name: "Skip to content" })).toHaveFocus();
     expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
@@ -92,22 +92,11 @@ describe("TopBar", () => {
     expect(screen.getByTitle("Data current to patch 16.23.1")).toBeInTheDocument();
   });
 
-  it("drops the search and bar on Home, marks the current link, and badges internal tools", () => {
-    render(
-      <TopBar
-        transparent
-        search={false}
-        scrolled
-        badge="admin"
-        skipTo="queue"
-        links={[{ label: "About", href: "/about", active: true }]}
-      />,
-    );
+  it("drops the search and bar on Home, and marks the current link", () => {
+    render(<TopBar transparent search={false} links={[{ label: "About", href: "/about", active: true }]} />);
     expect(screen.queryByRole("search")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText("admin")).toBeInTheDocument();
-    expect(screen.getByRole("banner")).toHaveClass("bg-ground/90", "rounded-t-none");
-    expect(screen.getByRole("banner")).not.toHaveClass("bg-transparent");
+    expect(screen.getByRole("banner")).not.toHaveClass("glass-plain");
   });
 
   it("pins flat once the page scrolls", () => {

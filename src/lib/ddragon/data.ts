@@ -27,8 +27,7 @@ export interface Champion {
   name: string;
 }
 
-/** Champion ID (as in mastery and match data) -> its Data Dragon key and display name. */
-export async function getChampions(version: string): Promise<Map<number, Champion>> {
+async function loadChampions(version: string): Promise<Map<number, Champion>> {
   const res = await fetch(`${origin()}/cdn/${version}/data/en_US/champion.json`, {
     next: { revalidate: false }, // a given patch's data never changes
   });
@@ -37,4 +36,19 @@ export async function getChampions(version: string): Promise<Map<number, Champio
   }
   const { data } = (await res.json()) as { data: Record<string, { id: string; key: string; name?: string }> };
   return new Map(Object.values(data).map((c) => [Number(c.key), { key: c.id, name: c.name ?? c.id }]));
+}
+
+/** Each patch's champions, read once per server: a patch's data never changes. */
+const championsByVersion = new Map<string, Promise<Map<number, Champion>>>();
+
+/** Champion ID (as in mastery and match data) -> its Data Dragon key and display name. */
+export function getChampions(version: string): Promise<Map<number, Champion>> {
+  let champions = championsByVersion.get(version);
+  if (!champions) {
+    champions = loadChampions(version);
+    championsByVersion.set(version, champions);
+    // A failed read isn't kept, so the next request tries again.
+    champions.catch(() => championsByVersion.delete(version));
+  }
+  return champions;
 }

@@ -1,5 +1,6 @@
 import { cx } from "@/lib/cx";
 import { winRate } from "@/lib/format";
+import WinLoss from "@/components/ui/win-loss";
 
 type Result = "W" | "L" | "R";
 
@@ -31,8 +32,7 @@ const FormGuide = ({ results, label }: FormGuideProps) => {
       <div className="flex items-baseline justify-between">
         <span className="eyebrow">{label ?? `Last ${results.length}`}</span>
         <span className="font-mono text-data text-ink-muted">
-          <b className="font-semibold text-champ">{wins}W</b> <b className="font-semibold text-ink-faint">{losses}L</b>{" "}
-          · {winRate(wins, losses)}%
+          <WinLoss wins={wins} losses={losses} /> · {winRate(wins, losses)}%
         </span>
       </div>
       <ol aria-label="Results, newest first" className="m-0 grid list-none grid-cols-10 gap-1 p-0">

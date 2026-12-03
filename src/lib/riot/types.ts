@@ -89,3 +89,15 @@ export interface SummonerProfile {
   ranked: LeagueEntry[] | null;
   matches: string[];
 }
+
+/** What the profile page loads: the profile, its recent games, and how many of those didn't load. */
+export interface ProfileResult {
+  profile: SummonerProfile;
+  matches: Match[];
+  missingMatches: number;
+  /**
+   * The main's splash skin. Riot doesn't say which skin a player uses, so real profiles show the
+   * default; only the demo players set it.
+   */
+  skin?: number;
+}

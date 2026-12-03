@@ -55,10 +55,8 @@ const Notice = ({
       role={tone === "error" ? "alert" : "status"}
       style={{ "--tone": color } as CSSProperties}
       className={cx(
-        "relative flex items-center gap-3 rounded-md bg-[linear-gradient(90deg,color-mix(in_srgb,var(--tone)_14%,transparent),transparent_60%),var(--glass)] py-3 pr-4 pl-3 font-sans text-label/4.5 font-book text-ink-muted backdrop-blur-glass",
-        floating
-          ? "max-w-105 animate-rise inset-ring inset-ring-(--tone)/28 shadow-card-hover"
-          : "inset-ring inset-ring-(--tone)/28 shadow-card",
+        "relative flex items-center gap-3 rounded-md bg-[linear-gradient(90deg,color-mix(in_srgb,var(--tone)_14%,transparent),transparent_60%),var(--glass)] py-3 pr-4 pl-3 font-sans text-label/4.5 font-book text-ink-muted inset-ring inset-ring-(--tone)/28 backdrop-blur-glass",
+        floating ? "max-w-105 animate-rise shadow-card-hover" : "shadow-card",
         className,
       )}
     >

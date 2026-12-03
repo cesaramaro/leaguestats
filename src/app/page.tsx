@@ -8,9 +8,9 @@ import { getFeatured } from "./featured";
 import { FeaturedPicker, FeaturedSplash } from "./featured-splash";
 
 /**
- * The launcher: text on the left and the featured splash on the right, under a `ground` scrim that
- * runs left to right on desktop (solid at the edge, gone by about 60%) and bottom up on phones, where
- * everything stacks over the lower half. Picking a splash swaps the art and re-tints the page.
+ * The launcher: text on the left and the featured splash on the right, under the Backdrop's
+ * `launcher` scrim; on phones everything stacks over the lower half. Picking a splash swaps the art
+ * and re-tints the page.
  */
 const Home = async () => {
   const featured = await getFeatured();
@@ -18,10 +18,6 @@ const Home = async () => {
   const demo = demoRiotIds().map((riotId) => ({ region: "na" as const, riotId }));
   return (
     <FeaturedSplash items={featured}>
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(0deg,var(--ground)_8%,color-mix(in_srgb,var(--ground)_70%,transparent)_55%,transparent_80%)] lg:bg-[linear-gradient(90deg,var(--ground)_0%,color-mix(in_srgb,var(--ground)_82%,transparent)_30%,transparent_62%),linear-gradient(0deg,var(--ground)_0%,transparent_26%)]"
-      />
       <div className="page-column grid min-h-screen grid-rows-[auto_1fr_auto] gap-4">
         {/* The hero search is the page, so the bar has none. */}
         <TopBar transparent search={false} />
