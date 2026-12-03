@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { matchSummary, profile } from "@/test/fixtures";
+import { leagueEntry, matchSummary, profile } from "@/test/fixtures";
 import SummonerView from "./[region]/[summoner]/summoner-view";
 import ProfileError from "./[region]/[summoner]/error";
 import LoadingProfile from "@/components/ui/loading";
@@ -113,7 +113,7 @@ describe("profile route", () => {
   });
 
   it("has no win rate, not 0%, for a rank with no games yet", () => {
-    const entry = { queueType: "RANKED_SOLO_5x5", tier: "SILVER", rank: "IV", leaguePoints: 0, wins: 0, losses: 0 };
+    const entry = leagueEntry({ tier: "SILVER", rank: "IV", leaguePoints: 0, wins: 0, losses: 0 });
     view({ profile: profile({ ranked: [entry] }) });
     expect(within(screen.getByRole("region", { name: "Player" })).queryByText("0%")).not.toBeInTheDocument();
   });
@@ -121,7 +121,7 @@ describe("profile route", () => {
   it("loads in the Summary's layout, says what it's loading, and reloads whole without JavaScript", () => {
     const { container } = render(<LoadingProfile />);
     expect(screen.getByRole("progressbar", { name: "Loading the profile" })).toBeInTheDocument();
-    expect(container.querySelectorAll(".animate-shimmer").length).toBeGreaterThan(10);
+    expect(container.querySelectorAll(".skeleton").length).toBeGreaterThan(10);
     expect(screen.getByRole("status")).toHaveTextContent("Loading the last 10 games…");
     expect(container.querySelector("noscript")?.innerHTML).toContain('content="0;url=?nojs"');
     const { container: withQuery } = render(<LoadingProfile reload={'?queue=a&x="><script>&nojs='} />);

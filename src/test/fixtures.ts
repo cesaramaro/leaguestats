@@ -78,21 +78,25 @@ export function matchSummary(overrides: Partial<Match["info"]> = {}, id?: string
   return summarizeMatch(match(overrides, id), "puuid-ahri");
 }
 
-const RANKED: LeagueEntry = {
-  queueType: "RANKED_SOLO_5x5",
-  tier: "PLATINUM",
-  rank: "II",
-  leaguePoints: 21,
-  wins: 58,
-  losses: 47,
-};
+/** A ranked entry: Solo/Duo Platinum II, 21 LP, 58W 47L, unless overridden. */
+export function leagueEntry(overrides: Partial<LeagueEntry> = {}): LeagueEntry {
+  return {
+    queueType: "RANKED_SOLO_5x5",
+    tier: "PLATINUM",
+    rank: "II",
+    leaguePoints: 21,
+    wins: 58,
+    losses: 47,
+    ...overrides,
+  };
+}
 
 export function profile(overrides: Partial<SummonerProfile> = {}): SummonerProfile {
   return {
     account: { puuid: "puuid-ahri", gameName: "Midnights TS", tagLine: "7777" },
     summoner: { puuid: "puuid-ahri", profileIconId: 4568, summonerLevel: 412 },
     mastery: [{ championId: 103, championLevel: 7, championPoints: 412_000 }],
-    ranked: [RANKED],
+    ranked: [leagueEntry()],
     matches: ["NA1_5123"],
     ...overrides,
   };

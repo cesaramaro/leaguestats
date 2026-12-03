@@ -3,11 +3,9 @@
 import { startTransition, useEffect, useEffectEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/button";
-import Footer from "@/components/layout/footer";
 import Notice from "@/components/ui/notice";
 import EmptyState from "@/components/ui/empty-state";
-import Backdrop from "@/components/layout/backdrop";
-import TopBar from "@/components/layout/top-bar";
+import PageShell from "@/components/layout/page-shell";
 
 /** How long before the page tries again by itself, and how many times it does before leaving it to the player. */
 const RETRY_IN_MS = 30_000;
@@ -61,35 +59,28 @@ const ProfileError = ({ reset }: ProfileErrorProps) => {
   }, []);
 
   return (
-    <Backdrop src="/images/vex.jpg" muted>
-      <div className="page-column flex min-h-screen flex-col">
-        <TopBar search={{ keepFromPath: true }} />
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col justify-center py-12 outline-none">
-          <h1 className="sr-only">This profile didn&apos;t load</h1>
-          <EmptyState
-            code="afk"
-            title="League's servers aren't answering"
-            actions={
-              <>
-                <Button variant="champ" onClick={retry}>
-                  Try again
-                </Button>
-                <Button variant="ghost" href="/">
-                  Back home
-                </Button>
-              </>
-            }
-          >
-            <p className="m-0">
-              It&apos;s not you: League&apos;s servers are busy or down, or something broke on our end, so we
-              couldn&apos;t read this profile.{" "}
-              {/* Not live: a countdown read out every second would drown everything else. */}
-              <span>{auto ? `We'll try again in ${seconds}s.` : "Try again in a bit."}</span>
-            </p>
-          </EmptyState>
-        </main>
-        <Footer className="pb-6" />
-      </div>
+    <PageShell src="/images/vex.jpg" muted className="flex-col justify-center py-12">
+      <h1 className="sr-only">This profile didn&apos;t load</h1>
+      <EmptyState
+        code="afk"
+        title="League's servers aren't answering"
+        actions={
+          <>
+            <Button variant="champ" onClick={retry}>
+              Try again
+            </Button>
+            <Button variant="ghost" href="/">
+              Back home
+            </Button>
+          </>
+        }
+      >
+        <p className="m-0">
+          It&apos;s not you: League&apos;s servers are busy or down, or something broke on our end, so we couldn&apos;t
+          read this profile. {/* Not live: a countdown read out every second would drown everything else. */}
+          <span>{auto ? `We'll try again in ${seconds}s.` : "Try again in a bit."}</span>
+        </p>
+      </EmptyState>
       {toast ? (
         <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
           <Notice
@@ -104,7 +95,7 @@ const ProfileError = ({ reset }: ProfileErrorProps) => {
           </Notice>
         </div>
       ) : null}
-    </Backdrop>
+    </PageShell>
   );
 };
 

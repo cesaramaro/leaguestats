@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Avatar from "@/components/ui/avatar";
+import RiotIdTag from "@/components/ui/riot-id-tag";
 
 interface MiniIdentityProps {
   name: string;
@@ -17,7 +18,7 @@ const MiniIdentity = ({ name, tag, iconSrc, rank }: MiniIdentityProps) => (
       className="hidden font-display text-body leading-none font-black tracking-display whitespace-nowrap font-expanded @2xl:inline"
     >
       {name}
-      <i className="ml-1 font-mono text-data-sm tracking-normal text-ink-faint not-italic">#{tag}</i>
+      <RiotIdTag tag={tag} className="ml-1" />
     </b>
     {rank ? (
       <span className="hidden items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-ink-muted @4xl:inline-flex">

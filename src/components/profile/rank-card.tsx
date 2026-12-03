@@ -3,7 +3,7 @@ import GlassCard from "@/components/ui/glass-card";
 import Meter from "@/components/ui/meter";
 import Tooltip from "@/components/ui/tooltip";
 import { cx } from "@/lib/cx";
-import { winRate } from "@/lib/format";
+import { plural, winRate } from "@/lib/format";
 import { emblemFor, flexQueue, nextDivision, rankName, soloQueue } from "@/lib/riot/profile-stats";
 import type { LeagueEntry } from "@/lib/riot/types";
 
@@ -25,7 +25,7 @@ const MinorQueue = ({ label, entry }: MinorQueueProps) => {
       <span className="flex flex-col items-end font-mono text-data-sm text-ink-faint">
         <b className="font-mono text-data font-semibold text-ink">{entry.leaguePoints} LP</b>
         <span>
-          {winRate(entry.wins, entry.losses)}% · {games} {games === 1 ? "game" : "games"}
+          {winRate(entry.wins, entry.losses)}% · {plural(games, "game")}
         </span>
       </span>
     </div>
@@ -48,7 +48,7 @@ const RankCard = ({ ranked }: RankCardProps) => {
   const wr = solo ? winRate(solo.wins, solo.losses) : 0;
   const games = solo ? solo.wins + solo.losses : 0;
   return (
-    <GlassCard as="section" aria-label="Rank" className="flex-col gap-4">
+    <GlassCard as="section" aria-label="Rank" className="gap-4">
       <div className="flex items-center gap-4">
         <div className="chamfer grid size-22 shrink-0 place-items-center bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--champ)_26%,transparent),transparent),var(--fill)] cut-lg">
           <Image

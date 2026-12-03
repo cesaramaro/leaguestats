@@ -1,5 +1,5 @@
 import { isRegion } from "@/lib/riot/regions";
-import { parseRiotId, riotIdSlug } from "@/lib/riot/riot-id";
+import { parseRiotId, profilePath } from "@/lib/riot/riot-id";
 
 /** What the search bar shows after a search that didn't go anywhere: the input back, and why. */
 export interface SearchState {
@@ -30,5 +30,5 @@ export function resolveSearch(previous: SearchState, formData: FormData): string
     return { ...state, error: "Enter a Riot ID, like Name#NA1." };
   }
   // The region is one of ours and the Riot ID is encoded, so this always stays on this site.
-  return `/${region}/${riotIdSlug(riotId)}`;
+  return profilePath(region, riotId);
 }

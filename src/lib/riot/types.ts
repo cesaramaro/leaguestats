@@ -89,3 +89,10 @@ export interface SummonerProfile {
   ranked: LeagueEntry[] | null;
   matches: string[];
 }
+
+/** What the profile page loads: the profile, its recent games, and how many of those didn't load. */
+export interface ProfileResult {
+  profile: SummonerProfile;
+  matches: Match[];
+  missingMatches: number;
+}

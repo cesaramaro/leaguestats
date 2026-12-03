@@ -19,8 +19,8 @@ import Backdrop from "@/components/layout/backdrop";
 import ProfileLayout from "@/components/layout/profile-layout";
 import TopBar from "@/components/layout/top-bar";
 import { profileIcon } from "@/lib/ddragon/urls";
-import { winRate } from "@/lib/format";
-import type { MatchSummary, PlayerSummary } from "@/lib/riot/match-summary";
+import { plural, winRate } from "@/lib/format";
+import { hasPlayer, type MatchSummary } from "@/lib/riot/match-summary";
 import {
   championStats,
   queueBySlug,
@@ -34,10 +34,10 @@ import {
   teammates,
 } from "@/lib/riot/profile-stats";
 import type { Region } from "@/lib/riot/regions";
-import { riotIdSlug } from "@/lib/riot/riot-id";
-import type { SummonerProfile } from "@/lib/riot/types";
+import { profilePath } from "@/lib/riot/riot-id";
+import type { LeagueEntry, SummonerProfile } from "@/lib/riot/types";
 
-interface Props {
+interface SummonerViewProps {
   region: Region;
   profile: SummonerProfile;
   /** The player's recent games, newest first, trimmed on the server to what the cards draw. */
@@ -66,17 +66,16 @@ const slugOf = (match: MatchSummary) => queueSlug(queueName(match));
 const BUSY = "League's servers are busy. Refresh in a minute to try again.";
 
 /** The StatStrip: rank, win rate and form first, each explained in a tooltip. */
-function heroStats(profile: SummonerProfile, matches: MatchSummary[]): StatItem[] {
-  const solo = soloQueue(profile.ranked ?? []);
-  const recent = recentAverages(matches);
-  const over = recent ? `last ${recent.games} ${recent.games === 1 ? "game" : "games"}` : "no recent games";
+function heroStats(ranked: LeagueEntry[] | null, recent: ReturnType<typeof recentAverages>): StatItem[] {
+  const solo = soloQueue(ranked ?? []);
+  const over = recent ? `last ${plural(recent.games, "game")}` : "no recent games";
   // A rank with no games yet has no win rate, not 0%.
   const wr = solo && solo.wins + solo.losses > 0 ? winRate(solo.wins, solo.losses) : null;
   return [
     {
       label: "Rank",
-      value: profile.ranked === null ? "–" : solo ? rankName(solo) : "Unranked",
-      sub: profile.ranked === null ? "didn't load" : solo ? `${solo.leaguePoints} LP` : "Play ranked to get placed",
+      value: ranked === null ? "–" : solo ? rankName(solo) : "Unranked",
+      sub: ranked === null ? "didn't load" : solo ? `${solo.leaguePoints} LP` : "Play ranked to get placed",
       media: emblemFor(solo?.tier),
       hint: "Your Solo/Duo rank this season.",
     },
@@ -124,27 +123,33 @@ const SummonerView = ({
   tints,
   queue,
   now,
-}: Props) => {
+}: SummonerViewProps) => {
   const { gameName, tagLine } = profile.account;
   const solo = soloQueue(profile.ranked ?? []);
   const icon = profileIcon(version, profile.summoner.profileIconId);
-  const games = matches.filter((m): m is MatchSummary & { player: PlayerSummary } => m.player !== null);
+  const games = matches.filter(hasPlayer);
+  const recent = recentAverages(games);
   // Remakes don't count, as in the numbers this captions.
-  const counted = recentAverages(games)?.games ?? 0;
-  const over = `last ${counted} ${counted === 1 ? "game" : "games"}`;
+  const over = `last ${plural(recent?.games ?? 0, "game")}`;
   const champions = championStats(games);
   const mates = teammates(games);
 
   // Queue tabs: All, then each queue in these games, plus a known queue the URL asks for that has no
   // games (it gets an empty state). Anything else shows everything.
-  const queues = new Map(games.map((m) => [slugOf(m), queueName(m)]));
+  const queues = new Map<string, { label: string; games: typeof games }>();
+  for (const m of games) {
+    const slug = slugOf(m);
+    const entry = queues.get(slug) ?? { label: queueName(m), games: [] };
+    entry.games.push(m);
+    queues.set(slug, entry);
+  }
   const asked = queue ? queueBySlug(queue) : undefined;
-  if (queue && asked) {
-    queues.set(queue, asked);
+  if (queue && asked && !queues.has(queue)) {
+    queues.set(queue, { label: asked, games: [] });
   }
   const selected = queue && queues.has(queue) ? queue : "all";
-  const shown = selected === "all" ? games : games.filter((m) => slugOf(m) === selected);
-  const allHref = `/${region}/${riotIdSlug(profile.account)}`;
+  const shown = queues.get(selected)?.games ?? games;
+  const allHref = profilePath(region, profile.account);
 
   const updated = (
     <>
@@ -156,10 +161,10 @@ const SummonerView = ({
   return (
     <RefreshProvider games={matches.map((m) => m.id)} incomplete={missingMatches > 0 || profile.ranked === null}>
       <Backdrop src={splash} tint={tint} fade>
-        <TopBar search={{ keepFromPath: true }} patch={version} className="page-column" />
+        <TopBar patch={version} className="page-column" />
         {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
         <div>
-          <div className={"page-column mt-16 mb-5 sm:mt-24 lg:mt-28"}>
+          <div className="page-column mt-16 mb-5 sm:mt-24 lg:mt-28">
             <ProfileHero
               name={gameName}
               tag={tagLine}
@@ -168,13 +173,13 @@ const SummonerView = ({
               iconSrc={icon}
               main={main}
               updated={updated}
-              stats={heroStats(profile, games)}
+              stats={heroStats(profile.ranked, recent)}
               action={refresh}
             />
           </div>
           <ProfileNav
             className="page-column"
-            sections={[{ label: "Summary", value: "summary", href: `/${region}/${riotIdSlug(profile.account)}` }]}
+            sections={[{ label: "Summary", value: "summary", href: allHref }]}
             value="summary"
             aside={updated}
             identity={
@@ -217,11 +222,7 @@ const SummonerView = ({
                     value={selected}
                     items={[
                       { label: "All", value: "all", count: games.length },
-                      ...[...queues].map(([slug, label]) => ({
-                        label,
-                        value: slug,
-                        count: games.filter((m) => slugOf(m) === slug).length,
-                      })),
+                      ...[...queues].map(([slug, q]) => ({ label: q.label, value: slug, count: q.games.length })),
                     ]}
                   />
                   <span className="font-mono text-data text-ink-muted">
@@ -247,7 +248,7 @@ const SummonerView = ({
                   <EmptyState
                     compact
                     code="0 games"
-                    title={`No ${queues.get(selected) ?? ""} games yet`}
+                    title={`No ${queues.get(selected)?.label ?? ""} games yet`}
                     actions={
                       <Button href={allHref} variant="champ" size="sm">
                         Show all queues

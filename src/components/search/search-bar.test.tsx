@@ -103,7 +103,8 @@ describe("SearchBar", () => {
   });
 
   it("goes back to the region picked before when the tag stops naming one", async () => {
-    render(<SearchBar defaultRegion="euw" />);
+    render(<SearchBar />);
+    await userEvent.selectOptions(region(), "euw");
     await userEvent.type(riotId(), "Caps#TR");
     expect(region().value).toBe("tr");
     await userEvent.type(riotId(), "ASH");
@@ -121,18 +122,18 @@ describe("SearchBar", () => {
 
   it("keeps the searched Riot ID on a not-found profile page", () => {
     search.path = "/euw/wave-cleared-EUW";
-    render(<SearchBar keepFromPath />);
+    render(<SearchBar />);
     expect(riotId().value).toBe("wave-cleared#EUW");
     expect(region().value).toBe("euw");
   });
 
   it("ignores a path that isn't a profile", () => {
     search.path = "/about";
-    const { unmount } = render(<SearchBar keepFromPath />);
+    const { unmount } = render(<SearchBar />);
     expect(riotId().value).toBe("");
     unmount();
     search.path = "/na/%E0%A4%A";
-    render(<SearchBar keepFromPath />);
+    render(<SearchBar />);
     expect(riotId().value).toBe("");
   });
 
@@ -183,7 +184,7 @@ describe("SearchBar", () => {
 
   it("picks a suggestion with the mouse", async () => {
     localStorage.setItem("nt-recent-searches", JSON.stringify([{ riotId: "Caps#EUW", region: "euw" }]));
-    render(<SearchBar size="sm" />);
+    render(<SearchBar />);
     await userEvent.click(riotId());
     fireEvent.mouseDown(screen.getByRole("option", { name: /Caps/ }));
     await waitFor(() => {
@@ -216,9 +217,8 @@ describe("SearchBar", () => {
   });
 
   it("can leave the shortcut to another search on the page", async () => {
-    render(<SearchBar shortcut={false} defaultValue="Caps" defaultRegion="euw" tint="#ff9a6b" />);
+    render(<SearchBar shortcut={false} />);
     await userEvent.keyboard("/");
     expect(riotId()).not.toHaveFocus();
-    expect(riotId().value).toBe("Caps");
   });
 });

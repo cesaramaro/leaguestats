@@ -93,7 +93,7 @@ const SplashPicker = ({
               )}
             >
               {/* Through next/image, so a thumbnail downloads a thumbnail, not the full splash. */}
-              <span className="chamfer relative block size-full overflow-hidden [--cut:5px]">
+              <span className="chamfer relative block size-full overflow-hidden [--cut:calc(var(--cut-sm)-1px)]">
                 <Image
                   src={item.src}
                   alt=""

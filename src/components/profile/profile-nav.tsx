@@ -8,7 +8,6 @@ interface Section {
   label: string;
   href: string;
   value: string;
-  count?: number;
 }
 
 interface ProfileNavProps {
@@ -64,11 +63,11 @@ const ProfileNav = ({ sections, value, aside, identity, action, className }: Pro
       <div className={cx("@container sticky top-16 z-10 -mt-px", className)}>
         <div
           className={cx(
-            "flex items-center font-sans text-ink transition-[background,box-shadow] duration-200",
+            // The same height stuck or not, so the content below doesn't jump when the bar sticks.
+            "flex h-14 items-center font-sans text-ink transition-[background,box-shadow] duration-200",
             stuck
-              ? "h-14 gap-4 rounded-lg bg-ground/90 pr-2 pl-3 inset-ring inset-ring-glass-edge shadow-card-hover backdrop-blur-glass @lg:pr-3 @lg:pl-4 @2xl:gap-5"
-              : // The same height as stuck, so the content below doesn't jump when the bar sticks.
-                "h-14 gap-6 shadow-[inset_0_-1px_0_var(--line)]",
+              ? "gap-4 rounded-lg bg-ground/90 pr-2 pl-3 inset-ring inset-ring-glass-edge shadow-card-hover backdrop-blur-glass @lg:pr-3 @lg:pl-4 @2xl:gap-5"
+              : "gap-6 shadow-[inset_0_-1px_0_var(--line)]",
           )}
         >
           {stuck ? identity : null}
@@ -84,18 +83,13 @@ const ProfileNav = ({ sections, value, aside, identity, action, className }: Pro
                   href={section.href}
                   aria-current={on ? "page" : undefined}
                   className={cx(
-                    "relative inline-flex items-center gap-2 text-label leading-none whitespace-nowrap no-underline transition-colors focus-visible:shadow-[inset_0_-2px_0_var(--ink)] focus-visible:outline-none @2xl:text-sm",
+                    "relative inline-flex items-center text-label leading-none whitespace-nowrap no-underline transition-colors focus-visible:shadow-[inset_0_-2px_0_var(--ink)] focus-visible:outline-none @2xl:text-sm",
                     on
                       ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-champ"
                       : "text-ink-faint hover:text-ink",
                   )}
                 >
                   {section.label}
-                  {section.count === undefined ? null : (
-                    <span className={cx("font-mono text-data-sm leading-none", on ? "text-champ" : "text-ink-faint")}>
-                      {section.count}
-                    </span>
-                  )}
                 </Link>
               );
             })}

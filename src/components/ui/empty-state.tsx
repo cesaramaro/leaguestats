@@ -20,8 +20,10 @@ const EmptyState = ({ code, title, children, actions, compact = false, className
   <GlassCard
     as="section"
     aria-label={title}
+    // Flush, so its own padding is the only one.
+    flush
     className={cx(
-      "flex-col items-start gap-3 overflow-hidden",
+      "items-start gap-3 overflow-hidden",
       compact ? "self-stretch p-6" : "w-full max-w-150 p-6 sm:p-8",
       className,
     )}

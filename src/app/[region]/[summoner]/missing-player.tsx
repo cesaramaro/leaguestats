@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/button";
+import Chip from "@/components/ui/chip";
 import EmptyState from "@/components/ui/empty-state";
 import { REGIONS, type Region } from "@/lib/riot/regions";
-import { riotIdFromPath, riotIdSlug } from "@/lib/riot/riot-id";
-
-const CHIP_CLASSES =
-  "chamfer cut-sm inline-flex h-6 items-center bg-fill px-2 font-sans text-overline leading-none text-ink-muted uppercase no-underline hover:bg-fill-hover hover:text-ink focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-8";
+import { formatRiotId, profilePath, riotIdFromPath } from "@/lib/riot/riot-id";
 
 /** Puts the cursor in the TopBar's search, with what was searched selected, to fix it. */
 const searchAgain = () => {
@@ -30,7 +27,7 @@ const MissingPlayer = () => {
       code="who?"
       title={
         found
-          ? `We couldn't find ${found.riotId.gameName}#${found.riotId.tagLine} in ${REGIONS[found.region].name}`
+          ? `We couldn't find ${formatRiotId(found.riotId)} in ${REGIONS[found.region].name}`
           : "We couldn't find that summoner"
       }
       actions={
@@ -49,9 +46,9 @@ const MissingPlayer = () => {
         <nav aria-label="Try in another region" className="flex flex-wrap items-center gap-2">
           <span className="mr-1 eyebrow">Try in</span>
           {others.map((r) => (
-            <Link key={r} href={`/${r}/${riotIdSlug(found.riotId)}`} title={REGIONS[r].name} className={CHIP_CLASSES}>
+            <Chip key={r} href={profilePath(r, found.riotId)} title={REGIONS[r].name}>
               {r}
-            </Link>
+            </Chip>
           ))}
         </nav>
       ) : null}
