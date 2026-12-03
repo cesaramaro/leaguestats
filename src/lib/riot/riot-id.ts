@@ -26,6 +26,16 @@ export function riotIdSlug({ gameName, tagLine }: RiotId): string {
   return `${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`;
 }
 
+/** A Riot ID as people write it: "Name#TAG". */
+export function formatRiotId({ gameName, tagLine }: RiotId): string {
+  return `${gameName}#${tagLine}`;
+}
+
+/** A profile's path: `/euw/Name-TAG`. */
+export function profilePath(region: Region, riotId: RiotId): string {
+  return `/${region}/${riotIdSlug(riotId)}`;
+}
+
 /**
  * The region a typed Riot ID's tag names, if any: "Name#EUW" is EUW, "Name#KR1" is Korea. Players'
  * own tags are often their region's code, so the search picks the region for them.

@@ -54,7 +54,7 @@ describe("Loading", () => {
   it("lays the profile out in skeletons, with a loading bar", () => {
     const { container } = render(<Loading />);
     expect(screen.getByRole("progressbar", { name: "Loading the profile" })).toBeInTheDocument();
-    expect(container.querySelectorAll(".animate-shimmer").length).toBeGreaterThan(10);
+    expect(container.querySelectorAll(".skeleton").length).toBeGreaterThan(10);
   });
 });
 
