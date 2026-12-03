@@ -12,6 +12,7 @@ import Home from "./page";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
+vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
 vi.mock("@/components/ui/dominant-color", () => ({ useDominantColor: () => ({ data: "#c4304a", loading: false }) }));
 
 describe("pages", () => {

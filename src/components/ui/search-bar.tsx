@@ -1,48 +1,50 @@
 "use client";
 
-import type { SyntheticEvent } from "react";
-import { useRouter } from "next/navigation";
-import SearchIcon from "@/assets/icons/search-icon.svg";
-import { REGIONS, isRegion } from "@/lib/riot/regions";
-import { parseRiotId, riotIdSlug } from "@/lib/riot/riot-id";
+import { useActionState } from "react";
+import { REGIONS } from "@/lib/riot/regions";
+import { searchSummoner } from "@/lib/search-action";
+import type { SearchState } from "@/lib/search";
 import Card from "./card";
+import SearchButton from "./search-button";
 
-/**==============================================
- * *                   INFO
- * Reusable component for searchbar form.
- * Contained within a form and of fixed w-640 width
- * Takes the page tint from Card (the --champ CSS variable)
- *=============================================**/
+const INITIAL: SearchState = { summoner: "", region: "na" };
+
+/**
+ * The Riot ID search. The form posts to a server action, so it works before JavaScript loads, or
+ * without it. A search that can't go anywhere comes back with the input kept and a hint below.
+ */
 const SearchBar = () => {
-  const router = useRouter();
-
-  const redirectToSummoner = (event: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
-    event.preventDefault();
-    const form = event.currentTarget.elements;
-    const typed = (form.namedItem("summoner") as HTMLInputElement).value;
-    const region = (form.namedItem("region") as HTMLSelectElement).value;
-    const riotId = isRegion(region) ? parseRiotId(typed, region) : null;
-    if (riotId) {
-      router.push(`/${region}/${riotIdSlug(riotId)}`);
-    }
-  };
+  const [state, action] = useActionState(searchSummoner, INITIAL);
 
   return (
-    <form onSubmit={redirectToSummoner} className="flex font-Inter text-2xl justify-center">
+    <form action={action} className="relative flex font-Inter text-2xl justify-center">
       <Card className="flex flex-row place-items-center w-full h-80 gap-6 focus-within:ring-2 focus-within:ring-white/80">
+        {/* Each search that comes back remounts the field (it's keyed by the attempt), and after one
+            that can't go anywhere it takes focus so the input can be fixed. Without JavaScript the
+            server-rendered autofocus does the same. */}
         <input
+          key={state.attempt}
+          autoFocus={Boolean(state.error)}
           className="focus-visible:outline-hidden w-5/6 bg-transparent font-semibold placeholder:font-normal placeholder:text-white placeholder:opacity-50"
           id="summoner"
           name="summoner"
           type="text"
           aria-label="Riot ID"
-          placeholder="Riot ID, e.g. Name#NA1"
+          placeholder="Riot ID, e.g. Name#NA1…"
+          autoComplete="off"
+          spellCheck={false}
           required
+          defaultValue={state.summoner}
+          aria-invalid={state.error ? true : undefined}
+          aria-describedby={state.error ? "search-error" : undefined}
         />
+        {/* Keyed so a returned region becomes the default the form resets to (a select's default
+            doesn't update in place). */}
         <select
+          key={state.region}
           name="region"
           aria-label="Region"
-          defaultValue="na"
+          defaultValue={state.region}
           className="focus-visible:outline-hidden bg-transparent font-semibold"
         >
           {Object.entries(REGIONS).map(([code, r]) => (
@@ -51,10 +53,11 @@ const SearchBar = () => {
             </option>
           ))}
         </select>
-        <button className="h-6" type="submit" name="search" aria-label="Search">
-          <SearchIcon height="100%" />
-        </button>
+        <SearchButton />
       </Card>
+      <p id="search-error" role="alert" className="absolute top-full mt-2 text-base font-semibold text-white">
+        {state.error}
+      </p>
     </form>
   );
 };
