@@ -1,10 +1,9 @@
-import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import AccentBorder from "./accent-border";
 import { BackgroundHome, BackgroundSummoner } from "./background-layer";
 import Card from "./card";
-import { useDominantColor } from "./dominant-color";
 import Footer from "./footer";
 import Loading from "./loading";
 import NavBar from "./nav-bar";
@@ -184,83 +183,6 @@ describe("Loading", () => {
   it("shows placeholders while loading", () => {
     const { container } = render(<Loading />);
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
-  });
-});
-
-describe("useDominantColor", () => {
-  class FakeImage {
-    onload: (() => void) | null = null;
-    onerror: ((e: unknown) => void) | null = null;
-    crossOrigin = "";
-    set src(value: string) {
-      queueMicrotask(() => {
-        if (value.includes("broken")) {
-          this.onerror?.(new Error("load failed"));
-        } else {
-          this.onload?.();
-        }
-      });
-    }
-  }
-
-  beforeEach(() => {
-    vi.stubGlobal("Image", FakeImage);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("averages the opaque pixels", async () => {
-    const pixels = new Uint8ClampedArray([200, 0, 0, 255, 0, 0, 200, 255, 9, 9, 9, 0]);
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-      drawImage: () => undefined,
-      getImageData: () => ({ data: pixels }),
-    } as unknown as CanvasRenderingContext2D);
-
-    const { result } = renderHook(() => useDominantColor("/splash.jpg"));
-    expect(result.current.loading).toBe(true);
-    await waitFor(() => {
-      expect(result.current.data).toBe("#640064");
-    });
-  });
-
-  it("reports a canvas without 2D support", async () => {
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-    const { result } = renderHook(() => useDominantColor("/splash.jpg"));
-    await waitFor(() => {
-      expect(result.current.error).toBeInstanceOf(Error);
-    });
-  });
-
-  it("reports an image that fails to load", async () => {
-    const { result } = renderHook(() => useDominantColor("/broken.jpg"));
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false);
-    });
-    expect(result.current.error).toBeDefined();
-  });
-
-  it("drops the previous image's color as soon as the source changes", async () => {
-    const pixels = new Uint8ClampedArray([200, 0, 0, 255]);
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-      drawImage: () => undefined,
-      getImageData: () => ({ data: pixels }),
-    } as unknown as CanvasRenderingContext2D);
-
-    const { result, rerender } = renderHook(({ src }) => useDominantColor(src), {
-      initialProps: { src: "/first.jpg" },
-    });
-    await waitFor(() => {
-      expect(result.current.data).toBe("#c80000");
-    });
-    rerender({ src: "/second.jpg" });
-    expect(result.current).toEqual({ data: undefined, loading: true, error: undefined });
-  });
-
-  it("does nothing without a source", () => {
-    const { result } = renderHook(() => useDominantColor(undefined));
-    expect(result.current).toEqual({ data: undefined, loading: false, error: undefined });
   });
 });
 

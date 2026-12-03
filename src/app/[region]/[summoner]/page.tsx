@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getChampionKeys, getVersion } from "@/lib/ddragon/data";
+import { getChampionTint } from "@/lib/ddragon/tint";
 import { FALLBACK_VERSION, championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
 import { summarizeMatch } from "@/lib/riot/match-summary";
@@ -52,8 +53,10 @@ const SummonerPage = async ({ params }: Props) => {
   const mainChampion = data.profile.mastery[0]?.championId;
   const mainKey = mainChampion === undefined ? undefined : keys.get(mainChampion);
   const splash = mainKey ? championSplash(mainKey) : "/images/morgana.jpg";
+  // The tint is decoration too: without it the page keeps the default violet.
+  const tint = mainKey ? await getChampionTint(mainKey).catch(() => null) : null;
 
-  return <SummonerView profile={data.profile} matches={matches} version={version} splash={splash} />;
+  return <SummonerView profile={data.profile} matches={matches} version={version} splash={splash} tint={tint} />;
 };
 
 export default SummonerPage;

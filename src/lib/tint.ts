@@ -1,0 +1,153 @@
+/**
+ * The champion tint: "the player's champion paints the page". A color sampled from the splash art
+ * becomes `champ` (portraits, the primary button, charts, focus, every won mark) and its complement
+ * `champ-accent` (selection only).
+ */
+
+interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
+
+/** Hue in degrees (0–360), saturation and lightness 0–1. */
+interface Hsl {
+  h: number;
+  s: number;
+  l: number;
+}
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+/** `#rgb` or `#rrggbb` to RGB (0–255), or null for anything else. */
+export function parseHex(color: string): Rgb | null {
+  const match = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(color.trim());
+  if (!match?.[1]) {
+    return null;
+  }
+  const hex = match[1].length === 3 ? match[1].replaceAll(/./g, "$&$&") : match[1];
+  const n = Number.parseInt(hex, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+export function toHex({ r, g, b }: Rgb): string {
+  return `#${[r, g, b]
+    .map((c) =>
+      Math.round(clamp(c, 0, 255))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
+function toHsl({ r, g, b }: Rgb): Hsl {
+  const [rn, gn, bn] = [r / 255, g / 255, b / 255];
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) {
+    return { h: 0, s: 0, l };
+  }
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h: number;
+  if (max === rn) {
+    h = ((gn - bn) / d) % 6;
+  } else if (max === gn) {
+    h = (bn - rn) / d + 2;
+  } else {
+    h = (rn - gn) / d + 4;
+  }
+  return { h: (h * 60 + 360) % 360, s, l };
+}
+
+function fromHsl({ h, s, l }: Hsl): Rgb {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r, g, b] =
+    h < 60
+      ? [c, x, 0]
+      : h < 120
+        ? [x, c, 0]
+        : h < 180
+          ? [0, c, x]
+          : h < 240
+            ? [0, x, c]
+            : h < 300
+              ? [x, 0, c]
+              : [c, 0, x];
+  return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+}
+
+/**
+ * Glass over a white splash under the veil (#212026): the brand book's worst case for anything set on
+ * a card. The default violet is 7:1 on it.
+ */
+export const WORST_GLASS = "#212026";
+
+/** The contrast every tint keeps on the worst-case glass. */
+export const MIN_CONTRAST = 6.8;
+
+/** Parses a hex color the tint math needs, or throws: the callers only pass colors they computed. */
+function requireHex(color: string): Rgb {
+  const rgb = parseHex(color);
+  if (!rgb) {
+    throw new TypeError(`Not a hex color: ${JSON.stringify(color)}`);
+  }
+  return rgb;
+}
+
+/**
+ * A sampled splash color as the page tint: the same hue, lightness 72% and saturation clamped to
+ * 35–70%. Blues and violets are darker to the eye at the same lightness, so for those the lightness
+ * rises until the tint reaches 6.8:1 on the worst-case glass.
+ */
+export function champTint(sampled: string): string {
+  const { h, s } = toHsl(requireHex(sampled));
+  const saturation = clamp(s, 0.35, 0.7);
+  let tint = toHex(fromHsl({ h, s: saturation, l: 0.72 }));
+  for (let l = 0.73; l <= 0.9 && contrast(tint, WORST_GLASS) < MIN_CONTRAST; l += 0.01) {
+    tint = toHex(fromHsl({ h, s: saturation, l }));
+  }
+  return tint;
+}
+
+/** The tint's complement for selected states: the hue rotated 180°, saturation 50–85%, lightness 80%. */
+export function accentFor(tint: string): string {
+  const { h, s } = toHsl(requireHex(tint));
+  return toHex(fromHsl({ h: (h + 180) % 360, s: clamp(s, 0.5, 0.85), l: 0.8 }));
+}
+
+/** WCAG relative luminance. */
+function luminance({ r, g, b }: Rgb): number {
+  const [lr, lg, lb] = [r, g, b].map((c) => {
+    const v = c / 255;
+    return v <= 0.039_28 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+/** WCAG contrast ratio between two hex colors (1–21). */
+export function contrast(a: string, b: string): number {
+  const [la, lb] = [parseHex(a), parseHex(b)].map((c) => (c ? luminance(c) : 0)) as [number, number];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * The splash art's color: the average of every pixel, the same color the profile has always used.
+ * Its lightness carries the art's mood (a dark splash gives dark cards), which the tint steps keep.
+ *
+ * @param pixels - RGB bytes, row by row
+ */
+export function averageColor(pixels: ArrayLike<number>): string {
+  const count = Math.floor(pixels.length / 3);
+  const total = { r: 0, g: 0, b: 0 };
+  for (let i = 0; i < count * 3; i += 3) {
+    total.r += pixels[i] ?? 0;
+    total.g += pixels[i + 1] ?? 0;
+    total.b += pixels[i + 2] ?? 0;
+  }
+  const n = Math.max(count, 1);
+  return toHex({ r: total.r / n, g: total.g / n, b: total.b / n });
+}

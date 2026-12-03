@@ -10,10 +10,10 @@ import About from "./about/page";
 import NotFound from "./not-found";
 import Home from "./page";
 
+const TINT = { sampled: "#c4304a", champ: "#e38c9c", accent: "#a1f7e4" };
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
 vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
-vi.mock("@/components/ui/dominant-color", () => ({ useDominantColor: () => ({ data: "#c4304a", loading: false }) }));
 
 describe("pages", () => {
   it("home has the title and search", () => {
@@ -36,7 +36,7 @@ describe("pages", () => {
 describe("profile route", () => {
   it("renders the card and matches on the given patch, over the splash", () => {
     const { container } = render(
-      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" />,
+      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" tint={TINT} />,
     );
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
@@ -44,14 +44,26 @@ describe("profile route", () => {
     expect(container.querySelector<HTMLElement>("#summoner-bg")?.style.backgroundImage).toContain("/splash.jpg");
   });
 
-  it("tints the page with the splash art's color through CSS variables", () => {
+  it("tints the page with the main champion through CSS variables", () => {
     const { container } = render(
-      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" />,
+      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" tint={TINT} />,
     );
     const tint = (container.firstElementChild as HTMLElement).style;
+    expect(tint.getPropertyValue("--champ")).toBe("#e38c9c");
+    expect(tint.getPropertyValue("--champ-accent")).toBe("#a1f7e4");
     expect(tint.getPropertyValue("--tint")).toBe("#c4304a");
     expect(tint.getPropertyValue("--tint-dark")).toBe("#9b263b");
     expect(tint.getPropertyValue("--tint-accent")).toBe("#dd4963");
+  });
+
+  it("keeps the default violet when there's no champion to sample", () => {
+    const { container } = render(
+      <SummonerView profile={profile()} matches={[]} version="16.1.1" splash="/splash.jpg" tint={null} />,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    // Nothing inline: the tokens' default violet applies, and profile-tint derives the cards' colors from it.
+    expect(wrapper.getAttribute("style")).toBeNull();
+    expect(wrapper).toHaveClass("profile-tint");
   });
 
   it("has loading, not-found and error states", () => {

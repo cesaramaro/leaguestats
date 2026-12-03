@@ -19,6 +19,18 @@ test("a profile shows rank and recent games", async ({ page }) => {
   await expect(page.getByText("31m 04s").first()).toBeVisible();
 });
 
+test("a profile arrives tinted by the main champion's splash art", async ({ page }) => {
+  await page.goto("/na/Midnights%20TS-7777");
+  const [champ, fallback] = await page
+    .getByText("Midnights TS #7777", { exact: true })
+    .evaluate((el) => [
+      getComputedStyle(el).getPropertyValue("--champ").trim(),
+      getComputedStyle(document.documentElement).getPropertyValue("--champ").trim(),
+    ]);
+  expect(champ).toMatch(/^#[\da-f]{6}$/);
+  expect(champ).not.toBe(fallback); // the tokens' default violet
+});
+
 test("about renders with Riot's legal line", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByText(/isn't endorsed by Riot Games/)).toBeVisible();
