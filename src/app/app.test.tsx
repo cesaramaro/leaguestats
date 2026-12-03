@@ -16,10 +16,29 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }
 vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
 
 describe("pages", () => {
-  it("home has the title and search", () => {
-    render(<Home />);
+  it("home is the launcher: the wordmark, the search, and a featured splash that re-tints the page", async () => {
+    const { container } = render(await Home());
     expect(screen.getByRole("heading", { name: "nerf this." })).toBeInTheDocument();
     expect(screen.getByLabelText("Riot ID")).toBeInTheDocument();
+    const page = () => container.firstElementChild as HTMLElement;
+    const art = () => container.querySelector("[data-testid=backdrop-art] img")?.getAttribute("src");
+    expect(art()).toBe("/images/beemo.jpg");
+    const teemo = page().style.getPropertyValue("--champ");
+    expect(teemo).toMatch(/^#[\da-f]{6}$/); // sampled from the art
+    const [vex] = screen.getAllByRole("radio", { name: "Vex" });
+    if (!vex) {
+      throw new Error("no Vex thumbnail");
+    }
+    await userEvent.click(vex);
+    expect(art()).toBe("/images/vex.jpg");
+    expect(page().style.getPropertyValue("--champ")).not.toBe(teemo);
+  });
+
+  it("home suggests the profiles this browser looked at, once it runs", async () => {
+    localStorage.setItem("nt-recent-searches", JSON.stringify([{ riotId: "Caps#EUW", region: "euw" }]));
+    render(await Home());
+    const recent = screen.getByRole("navigation", { name: "Recent searches" });
+    expect(within(recent).getByRole("link", { name: /Caps/ })).toHaveAttribute("href", "/euw/Caps-EUW");
   });
 
   it("about renders", () => {

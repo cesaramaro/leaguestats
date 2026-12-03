@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "@/lib/cx";
 import { tintStyle } from "@/lib/tint";
@@ -91,13 +92,17 @@ const SplashPicker = ({
                 "focus-visible:bg-ink focus-visible:opacity-100",
               )}
             >
-              <span
-                className="chamfer block size-full bg-cover [--cut:calc(var(--cut-sm)-1px)]"
-                style={{
-                  backgroundImage: `url(${JSON.stringify(item.src)})`,
-                  backgroundPosition: item.position ?? "center",
-                }}
-              />
+              {/* Through next/image, so a thumbnail downloads a thumbnail, not the full splash. */}
+              <span className="chamfer relative block size-full overflow-hidden [--cut:calc(var(--cut-sm)-1px)]">
+                <Image
+                  src={item.src}
+                  alt=""
+                  fill
+                  sizes="72px"
+                  className="object-cover"
+                  style={{ objectPosition: item.position ?? "center" }}
+                />
+              </span>
             </button>
           );
         })}

@@ -10,6 +10,30 @@ test("home searches a Riot ID and opens the profile", async ({ page }) => {
   await expect(page.getByText("Midnights TS #7777", { exact: true }).filter({ visible: true })).toBeVisible();
 });
 
+test("home is a launcher: picking a splash swaps the art and re-tints the page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "nerf this." })).toBeVisible();
+  const champ = () =>
+    page.getByText("League of Legends stats").evaluate((el) => getComputedStyle(el).getPropertyValue("--champ").trim());
+  const art = page.getByTestId("backdrop-art").locator("img");
+  await expect(art).toHaveAttribute("src", /beemo/);
+  const before = await champ();
+  await page.getByRole("radio", { name: "Vex" }).locator("visible=true").click();
+  await expect(art).toHaveAttribute("src", /vex/);
+  expect(await champ()).not.toBe(before);
+});
+
+test("home offers the profiles you looked at as Recent chips", async ({ page }) => {
+  await page.goto("/na/Midnights%20TS-7777");
+  await expect(page.getByRole("heading", { level: 1, name: "Midnights TS #7777" })).toBeVisible();
+  // The profile is remembered once the page runs, which can be after the heading shows.
+  await page.waitForFunction(() => localStorage.getItem("nt-recent-searches"));
+  await page.goto("/");
+  const recent = page.getByRole("navigation", { name: "Recent searches" });
+  await recent.getByRole("link", { name: /Midnights TS/ }).click();
+  await expect(page).toHaveURL(/\/na\/Midnights%20TS-7777$/);
+});
+
 test("a profile shows rank and recent games", async ({ page }) => {
   await page.goto("/na/Midnights%20TS-7777");
   await expect(page).toHaveTitle(/Midnights TS #7777/);

@@ -1,23 +1,46 @@
 import Footer from "@/components/layout/footer";
+import RecentChips from "@/components/search/recent-chips";
 import SearchBar from "@/components/search/search-bar";
-import Backdrop from "@/components/layout/backdrop";
 import TopBar from "@/components/layout/top-bar";
+import { getFeatured } from "./featured";
+import { FeaturedPicker, FeaturedSplash } from "./featured-splash";
 
-const Home = () => {
+/**
+ * The launcher: text on the left and the featured splash on the right, under the Backdrop's
+ * `launcher` scrim; on phones everything stacks over the lower half. Picking a splash swaps the art
+ * and re-tints the page.
+ */
+const Home = async () => {
+  const featured = await getFeatured();
   return (
-    <Backdrop src="/images/beemo.jpg" credit="Beemo">
-      <div className="page-column flex min-h-screen flex-col">
+    <FeaturedSplash items={featured}>
+      <div className="page-column grid min-h-screen grid-rows-[auto_1fr_auto] gap-4">
         {/* The hero search is the page, so the bar has none. */}
         <TopBar transparent search={false} />
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col items-center justify-center gap-6 outline-none">
-          <h1 className="m-0 text-center font-display text-display-md leading-wordmark tracking-wordmark text-shadow-art font-expanded sm:text-display-lg">
-            nerf this.
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex w-full max-w-150 flex-col items-start justify-end gap-4 pb-3 outline-none lg:justify-center lg:gap-5 lg:pb-6 lg:pl-13"
+        >
+          <p className="m-0 font-sans text-overline text-champ uppercase text-shadow-art">League of Legends stats</p>
+          <h1 className="m-0 -ml-1 font-display text-display-md leading-wordmark tracking-wordmark text-shadow-art font-expanded sm:text-display-lg lg:text-display-xl">
+            {/* The space keeps "nerf this." two words for screen readers and copy-paste. */}
+            nerf <br />
+            this.
           </h1>
+          <p className="m-0 mb-3 hidden font-sans text-lg/6.5 font-book text-ink-muted text-shadow-art sm:block">
+            Rank, form and every game, painted by your main.
+          </p>
           <SearchBar />
+          <RecentChips />
+          <FeaturedPicker className="mt-4 lg:hidden" />
         </main>
-        <Footer className="pb-6" />
+        <div className="flex flex-col gap-6 pb-6 lg:flex-row lg:items-end lg:justify-between lg:pl-13">
+          <Footer align="left" className="mx-0" />
+          <FeaturedPicker align="end" className="hidden shrink-0 lg:flex" />
+        </div>
       </div>
-    </Backdrop>
+    </FeaturedSplash>
   );
 };
 
