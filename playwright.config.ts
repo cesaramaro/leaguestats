@@ -24,7 +24,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "node e2e/mock-riot.mjs",
+      // The mock imports a TypeScript file, which Node reads as an ES module; that's expected, not a warning.
+      command: "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON e2e/mock-riot.mjs",
       url: `${MOCK}/api/versions.json`,
       reuseExistingServer: !process.env.CI,
       env: { MOCK_PORT },

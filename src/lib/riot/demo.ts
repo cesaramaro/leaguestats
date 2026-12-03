@@ -1,6 +1,7 @@
 import "server-only";
+import { buildParticipant } from "./build-participant";
 import type { RiotId } from "./riot-id";
-import type { LeagueEntry, Match, Participant, SummonerProfile } from "./types";
+import type { LeagueEntry, Match, Participant, ProfileResult } from "./types";
 
 /**
  * Demo profiles: a few made-up players whose lookups are answered here instead of by Riot, so a
@@ -44,14 +45,28 @@ const CHAMPIONS = {
 } as const satisfies Record<string, readonly [number, Kit]>;
 type Champion = keyof typeof CHAMPIONS;
 
-/** A game, newest first: champion, result, K/D/A, damage, CS, queue (420 Solo, 440 Flex, 450 ARAM), hours ago, with the duo. */
-type Game = [Champion, boolean, [number, number, number], number, number, 420 | 440 | 450, number, boolean];
+/** One of a demo player's games, newest first. */
+interface Game {
+  champion: Champion;
+  win: boolean;
+  kda: [kills: number, deaths: number, assists: number];
+  damage: number;
+  cs: number;
+  /** 420 Solo/Duo, 440 Flex, 450 ARAM. */
+  queue: 420 | 440 | 450;
+  hoursAgo: number;
+  /** Played with the duo, who then shows under "Played with". */
+  duo?: boolean;
+}
 
 interface DemoPlayer {
   gameName: string;
   icon: number;
   level: number;
-  /** Top mastery first: the first is the main, whose splash is the backdrop and tints the page. */
+  /**
+   * Top mastery first, three of them as Riot's call returns: the first is the main, whose splash is
+   * the backdrop and tints the page.
+   */
   mastery: [Champion, number][];
   /** The main's splash skin, when it isn't the default. */
   skin?: number;
@@ -71,7 +86,6 @@ const PLAYERS: DemoPlayer[] = [
       ["Soraka", 1_132_000],
       ["Lulu", 418_000],
       ["Kaisa", 264_000],
-      ["Xayah", 191_000],
     ],
     skin: 37, // Immortal Journey Soraka
     ranked: [
@@ -80,14 +94,14 @@ const PLAYERS: DemoPlayer[] = [
     ],
     duo: { name: "Feathers", champion: "Rakan" },
     games: [
-      ["Soraka", true, [2, 3, 19], 9_400, 34, 420, 1, false],
-      ["Xayah", true, [11, 4, 9], 27_600, 218, 420, 2, true],
-      ["Soraka", true, [1, 2, 24], 8_100, 29, 420, 4, false],
-      ["Lulu", false, [0, 5, 11], 6_300, 26, 420, 21, false],
-      ["Kaisa", true, [13, 5, 7], 31_900, 236, 440, 25, true],
-      ["Soraka", true, [4, 6, 31], 14_200, 38, 450, 28, false],
-      ["Lulu", true, [3, 2, 17], 9_800, 31, 420, 50, true],
-      ["Soraka", false, [0, 4, 9], 5_700, 22, 420, 73, false],
+      { champion: "Soraka", win: true, kda: [2, 3, 19], damage: 9_400, cs: 34, queue: 420, hoursAgo: 1 },
+      { champion: "Xayah", win: true, kda: [11, 4, 9], damage: 27_600, cs: 218, queue: 420, hoursAgo: 2, duo: true },
+      { champion: "Soraka", win: true, kda: [1, 2, 24], damage: 8_100, cs: 29, queue: 420, hoursAgo: 4 },
+      { champion: "Lulu", win: false, kda: [0, 5, 11], damage: 6_300, cs: 26, queue: 420, hoursAgo: 21 },
+      { champion: "Kaisa", win: true, kda: [13, 5, 7], damage: 31_900, cs: 236, queue: 440, hoursAgo: 25, duo: true },
+      { champion: "Soraka", win: true, kda: [4, 6, 31], damage: 14_200, cs: 38, queue: 450, hoursAgo: 28 },
+      { champion: "Lulu", win: true, kda: [3, 2, 17], damage: 9_800, cs: 31, queue: 420, hoursAgo: 50, duo: true },
+      { champion: "Soraka", win: false, kda: [0, 4, 9], damage: 5_700, cs: 22, queue: 420, hoursAgo: 73 },
     ],
   },
   {
@@ -105,14 +119,14 @@ const PLAYERS: DemoPlayer[] = [
     ],
     duo: { name: "Bottle Rocket", champion: "Jinx" },
     games: [
-      ["Ahri", true, [11, 2, 8], 31_200, 214, 420, 1, true],
-      ["Ahri", true, [7, 3, 12], 22_800, 198, 420, 3, true],
-      ["Syndra", false, [4, 6, 5], 18_400, 176, 420, 20, false],
-      ["Lux", true, [6, 4, 24], 26_100, 41, 450, 26, false],
-      ["Ahri", false, [5, 5, 4], 16_900, 189, 440, 49, true],
-      ["Ahri", true, [14, 1, 6], 35_700, 231, 420, 52, false],
-      ["Syndra", true, [9, 2, 7], 29_400, 205, 420, 75, true],
-      ["Vex", false, [2, 7, 6], 12_300, 162, 420, 98, false],
+      { champion: "Ahri", win: true, kda: [11, 2, 8], damage: 31_200, cs: 214, queue: 420, hoursAgo: 1, duo: true },
+      { champion: "Ahri", win: true, kda: [7, 3, 12], damage: 22_800, cs: 198, queue: 420, hoursAgo: 3, duo: true },
+      { champion: "Syndra", win: false, kda: [4, 6, 5], damage: 18_400, cs: 176, queue: 420, hoursAgo: 20 },
+      { champion: "Lux", win: true, kda: [6, 4, 24], damage: 26_100, cs: 41, queue: 450, hoursAgo: 26 },
+      { champion: "Ahri", win: false, kda: [5, 5, 4], damage: 16_900, cs: 189, queue: 440, hoursAgo: 49, duo: true },
+      { champion: "Ahri", win: true, kda: [14, 1, 6], damage: 35_700, cs: 231, queue: 420, hoursAgo: 52 },
+      { champion: "Syndra", win: true, kda: [9, 2, 7], damage: 29_400, cs: 205, queue: 420, hoursAgo: 75, duo: true },
+      { champion: "Vex", win: false, kda: [2, 7, 6], damage: 12_300, cs: 162, queue: 420, hoursAgo: 98 },
     ],
   },
   {
@@ -127,12 +141,21 @@ const PLAYERS: DemoPlayer[] = [
     ranked: [{ queueType: "RANKED_SOLO_5x5", tier: "SILVER", rank: "III", leaguePoints: 81, wins: 40, losses: 44 }],
     duo: { name: "Mushroom Mom", champion: "Lulu" },
     games: [
-      ["Teemo", false, [3, 8, 4], 17_600, 168, 420, 2, false],
-      ["Teemo", true, [9, 4, 6], 27_300, 201, 420, 4, true],
-      ["Malphite", true, [2, 3, 18], 14_100, 182, 420, 27, true],
-      ["Teemo", true, [12, 6, 9], 41_800, 47, 450, 30, false],
-      ["Teemo", false, [4, 9, 3], 15_200, 155, 420, 51, false],
-      ["Garen", true, [8, 3, 4], 19_900, 210, 420, 74, true],
+      { champion: "Teemo", win: false, kda: [3, 8, 4], damage: 17_600, cs: 168, queue: 420, hoursAgo: 2 },
+      { champion: "Teemo", win: true, kda: [9, 4, 6], damage: 27_300, cs: 201, queue: 420, hoursAgo: 4, duo: true },
+      {
+        champion: "Malphite",
+        win: true,
+        kda: [2, 3, 18],
+        damage: 14_100,
+        cs: 182,
+        queue: 420,
+        hoursAgo: 27,
+        duo: true,
+      },
+      { champion: "Teemo", win: true, kda: [12, 6, 9], damage: 41_800, cs: 47, queue: 450, hoursAgo: 30 },
+      { champion: "Teemo", win: false, kda: [4, 9, 3], damage: 15_200, cs: 155, queue: 420, hoursAgo: 51 },
+      { champion: "Garen", win: true, kda: [8, 3, 4], damage: 19_900, cs: 210, queue: 420, hoursAgo: 74, duo: true },
     ],
   },
   {
@@ -150,13 +173,13 @@ const PLAYERS: DemoPlayer[] = [
     ],
     duo: { name: "Hook City", champion: "Thresh" },
     games: [
-      ["Darius", true, [10, 2, 3], 29_800, 241, 420, 1, false],
-      ["Darius", true, [6, 4, 8], 24_500, 223, 420, 2, true],
-      ["Sett", false, [3, 5, 2], 16_700, 197, 420, 5, false],
-      ["Darius", true, [13, 3, 5], 34_100, 256, 440, 23, true],
-      ["Garen", true, [7, 1, 4], 21_000, 214, 420, 28, false],
-      ["Darius", false, [4, 7, 3], 15_900, 188, 420, 47, false],
-      ["Darius", true, [17, 6, 11], 48_200, 52, 450, 71, true],
+      { champion: "Darius", win: true, kda: [10, 2, 3], damage: 29_800, cs: 241, queue: 420, hoursAgo: 1 },
+      { champion: "Darius", win: true, kda: [6, 4, 8], damage: 24_500, cs: 223, queue: 420, hoursAgo: 2, duo: true },
+      { champion: "Sett", win: false, kda: [3, 5, 2], damage: 16_700, cs: 197, queue: 420, hoursAgo: 5 },
+      { champion: "Darius", win: true, kda: [13, 3, 5], damage: 34_100, cs: 256, queue: 440, hoursAgo: 23, duo: true },
+      { champion: "Garen", win: true, kda: [7, 1, 4], damage: 21_000, cs: 214, queue: 420, hoursAgo: 28 },
+      { champion: "Darius", win: false, kda: [4, 7, 3], damage: 15_900, cs: 188, queue: 420, hoursAgo: 47 },
+      { champion: "Darius", win: true, kda: [17, 6, 11], damage: 48_200, cs: 52, queue: 450, hoursAgo: 71, duo: true },
     ],
   },
 ];
@@ -177,93 +200,84 @@ const ENEMIES: [string, Champion][] = [
 
 const slug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
 
-const participant = (
-  puuid: string,
-  gameName: string,
-  teamId: number,
-  win: boolean,
-  champion: Champion,
-  [kills, deaths, assists]: [number, number, number],
-  damage: number,
-  cs: number,
-): Participant => {
+interface PlayerInGame {
+  puuid: string;
+  gameName: string;
+  teamId: 100 | 200;
+  win: boolean;
+  champion: Champion;
+  kda: [kills: number, deaths: number, assists: number];
+  damage: number;
+  cs: number;
+}
+
+const participant = ({ champion, cs, ...player }: PlayerInGame): Participant => {
   const [championId, kit] = CHAMPIONS[champion];
   const { items, spells, runes } = KITS[kit];
-  return {
-    puuid,
-    teamId,
-    riotIdGameName: gameName,
-    riotIdTagline: DEMO_TAG,
+  const minions = Math.round(cs * 0.9);
+  return buildParticipant({
+    ...player,
+    tagLine: DEMO_TAG,
     championId,
     championName: champion,
-    champLevel: 18,
-    kills,
-    deaths,
-    assists,
-    win,
-    item0: items[0],
-    item1: items[1],
-    item2: items[2],
-    item3: items[3],
-    item4: items[4],
-    item5: items[5],
-    item6: items[6],
-    summoner1Id: spells[0],
-    summoner2Id: spells[1],
-    perks: {
-      styles: [
-        { style: runes[0], selections: [{ perk: runes[1] }] },
-        { style: runes[2], selections: [{ perk: runes[3] }] },
-      ],
-    },
-    totalMinionsKilled: Math.round(cs * 0.9),
-    neutralMinionsKilled: cs - Math.round(cs * 0.9),
-    goldEarned: 9_000 + cs * 25 + kills * 300,
-    totalDamageDealtToChampions: damage,
-  };
+    cs: [minions, cs - minions],
+    gold: 9_000 + cs * 25 + player.kda[0] * 300,
+    items,
+    spells,
+    runes,
+  });
 };
 
 const toMatch = (player: DemoPlayer, puuid: string, game: Game, index: number, now: number): Match => {
-  const [champion, win, kda, damage, cs, queueId, hoursAgo, withDuo] = game;
+  const { win, queue: queueId, hoursAgo } = game;
   const matchId = `DEMO_${slug(player.gameName)}_${index + 1}`;
-  const duo = withDuo
-    ? participant(
-        `demo-duo-${slug(player.gameName)}`,
-        player.duo.name,
-        100,
+  const duo = game.duo
+    ? participant({
+        puuid: `demo-duo-${slug(player.gameName)}`,
+        gameName: player.duo.name,
+        teamId: 100,
         win,
-        player.duo.champion,
-        [5, 4, 11],
-        19_000,
-        40,
-      )
-    : participant(`demo-solo-${matchId}`, "Solo Queue Ally", 100, win, "Jinx", [6, 5, 7], 18_000, 190);
-  const allies = ALLIES.map(([name, champ], i) =>
-    participant(
-      `demo-ally-${matchId}-${i}`,
-      name,
-      100,
+        champion: player.duo.champion,
+        kda: [5, 4, 11],
+        damage: 19_000,
+        cs: 40,
+      })
+    : participant({
+        puuid: `demo-solo-${matchId}`,
+        gameName: "Solo Queue Ally",
+        teamId: 100,
+        win,
+        champion: "Jinx",
+        kda: [6, 5, 7],
+        damage: 18_000,
+        cs: 190,
+      });
+  const allies = ALLIES.map(([gameName, champion], i) =>
+    participant({
+      puuid: `demo-ally-${matchId}-${i}`,
+      gameName,
+      teamId: 100,
       win,
-      champ,
-      [4 + i, 5, 8 - i],
-      14_000 + i * 2_500,
-      150 + i * 20,
-    ),
+      champion,
+      kda: [4 + i, 5, 8 - i],
+      damage: 14_000 + i * 2_500,
+      cs: 150 + i * 20,
+    }),
   );
-  const enemies = ENEMIES.map(([name, champ], i) =>
-    participant(
-      `demo-enemy-${matchId}-${i}`,
-      name,
-      200,
-      !win,
-      champ,
-      [5, 6 + (i % 3), 4 + i],
-      15_000 + i * 1_800,
-      140 + i * 15,
-    ),
+  const enemies = ENEMIES.map(([gameName, champion], i) =>
+    participant({
+      puuid: `demo-enemy-${matchId}-${i}`,
+      gameName,
+      teamId: 200,
+      win: !win,
+      champion,
+      kda: [5, 6 + (i % 3), 4 + i],
+      damage: 15_000 + i * 1_800,
+      cs: 140 + i * 15,
+    }),
   );
   const participants = [
-    participant(puuid, player.gameName, 100, win, champion, kda, damage, cs),
+    participant({ puuid, gameName: player.gameName, teamId: 100, ...game }),
     duo,
     ...allies,
     ...enemies,
@@ -288,10 +302,7 @@ export const demoRiotIds = (): RiotId[] =>
  * A demo player's profile, shaped like `getProfile`'s, or null when the Riot ID isn't one of them.
  * `skin` names the main's splash skin when it isn't the default.
  */
-export function demoProfile(
-  riotId: RiotId,
-  now = Date.now(),
-): { profile: SummonerProfile; matches: Match[]; missingMatches: number; skin?: number } | null {
+export function demoProfile(riotId: RiotId, now = Date.now()): ProfileResult | null {
   const player = PLAYERS.find(
     (p) => p.gameName.toLowerCase() === riotId.gameName.toLowerCase() && riotId.tagLine.toUpperCase() === DEMO_TAG,
   );
@@ -304,8 +315,7 @@ export function demoProfile(
     profile: {
       account: { puuid, gameName: player.gameName, tagLine: DEMO_TAG },
       summoner: { puuid, profileIconId: player.icon, summonerLevel: player.level },
-      // Riot's top-mastery call returns three.
-      mastery: player.mastery.slice(0, 3).map(([champion, points]) => ({
+      mastery: player.mastery.map(([champion, points]) => ({
         championId: CHAMPIONS[champion][0],
         championLevel: Math.max(5, Math.round(points / 40_000)),
         championPoints: points,
