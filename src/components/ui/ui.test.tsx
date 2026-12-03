@@ -75,7 +75,7 @@ describe("Card", () => {
 });
 
 describe("AccentBorder", () => {
-  it("defaults to a grey 2px border", () => {
+  it("defaults to a gray 2px border", () => {
     const { container } = render(<AccentBorder name="x">y</AccentBorder>);
     const div = container.firstElementChild as HTMLElement;
     expect(div.dataset.name).toBe("x");
@@ -91,7 +91,7 @@ describe("backgrounds", () => {
     expect(screen.getByText("page")).toBeInTheDocument();
   });
 
-  it("falls back to a default backdrop and a grey gradient", () => {
+  it("falls back to a default backdrop and a gray gradient", () => {
     const { container } = render(<BackgroundSummoner>page</BackgroundSummoner>);
     expect((container.firstElementChild as HTMLElement).style.backgroundImage).toContain("/images/morgana.jpg");
     render(<BackgroundHome>home</BackgroundHome>);
@@ -178,7 +178,7 @@ describe("useDominantColor", () => {
     expect(result.current.error).toBeDefined();
   });
 
-  it("drops the previous image's colour as soon as the source changes", async () => {
+  it("drops the previous image's color as soon as the source changes", async () => {
     const pixels = new Uint8ClampedArray([200, 0, 0, 255]);
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       drawImage: () => undefined,

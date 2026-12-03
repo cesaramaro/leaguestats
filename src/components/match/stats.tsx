@@ -4,10 +4,14 @@ import DamageIcon from "@/assets/icons/damage-icon.svg";
 import KpIcon from "@/assets/icons/kp-icon.svg";
 import type { Participant } from "@/lib/riot/types";
 
-const Stats = ({ player }: { player?: Participant }) => {
+interface StatsProps {
+  player?: Participant;
+}
+
+const Stats = ({ player }: StatsProps) => {
   if (!player) {
     return (
-      <div className="flex flex-col justify-center text-xs w-1/6">
+      <div className="flex flex-col justify-center text-xs flex-1 md:flex-initial md:w-1/6">
         <p />
         <p />
         <p />
@@ -22,7 +26,7 @@ const Stats = ({ player }: { player?: Participant }) => {
   const kp = "x";
 
   return (
-    <div className="flex flex-col justify-center text-xs w-1/6">
+    <div className="flex flex-col justify-center text-xs flex-1 md:flex-initial md:w-1/6">
       <p className="flex text-blue-300">
         <span className="h-3 center pr-1">
           <MinionIcon height="100%" />

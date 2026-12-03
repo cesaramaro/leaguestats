@@ -17,12 +17,12 @@ import Card from "./card";
 
 const NavBar = (props: { color?: string }) => {
   return (
-    <nav className="flex fixed w-full p-6 font-Inter font-semibold text-2xl">
+    <nav className="flex fixed w-full p-4 sm:p-6 font-Inter font-semibold text-xl sm:text-2xl">
       <Card className="flex items-center h-80 card" color={props.color}>
         <Link href={"/"} className="h-10">
           <LogoIcon height="100%" />
         </Link>
-        <Link href={"/"} className="px-6">
+        <Link href={"/"} className="px-3 sm:px-6">
           Home
         </Link>
         <Link href={"/about"} className="">
@@ -30,7 +30,7 @@ const NavBar = (props: { color?: string }) => {
         </Link>
       </Card>
 
-      <div className="flex items-center p-6 justify-end ml-auto">
+      <div className="flex items-center p-2 sm:p-6 justify-end ml-auto">
         <a className=" text-white w-40" href="https://github.com/cesaramaro/leaguestats">
           <GitHub height="100%" />
         </a>

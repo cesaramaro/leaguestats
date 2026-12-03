@@ -36,8 +36,8 @@ export const BackgroundHome = ({ children, imageSrc = DEFAULT_BACKDROP }: Backgr
   } satisfies Record<string, CSSProperties>;
 
   return (
-    <div id="home-bg" className="h-screen w-screen" style={style.bgImage}>
-      <div id="home-bg-dim" className="h-screen w-screen" style={style.dim}>
+    <div id="home-bg" className="min-h-screen w-full" style={style.bgImage}>
+      <div id="home-bg-dim" className="min-h-screen w-full" style={style.dim}>
         {
           children
           // ^ page html wrapped around background layer
@@ -78,8 +78,8 @@ export const BackgroundSummoner = ({ children, imageSrc = DEFAULT_BACKDROP, colo
   } satisfies Record<string, CSSProperties>;
 
   return (
-    <div id="summoner-bg" className=" h-1/2 w-screen" style={style.bgImage}>
-      <div id="summoner-bg-gradient" className="h-screen w-screen" style={style.gradient}>
+    <div id="summoner-bg" className="h-1/2 w-full" style={style.bgImage}>
+      <div id="summoner-bg-gradient" className="min-h-screen w-full" style={style.gradient}>
         {
           children
           // ^ page html wrapped around background layer

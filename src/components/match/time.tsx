@@ -1,16 +1,20 @@
 import ClockIcon from "@/assets/icons/clock-icon.svg";
 import type { Match } from "@/lib/riot/types";
 
-const Time = ({ match }: { match?: Match }) => {
+interface TimeProps {
+  match?: Match;
+}
+
+const Time = ({ match }: TimeProps) => {
   if (!match) {
-    return <div className="flex flex-col place-items-center text-sm w-1/6 gap-1" />;
+    return <div className="flex flex-col place-items-center text-sm flex-1 md:flex-initial md:w-1/6 gap-1" />;
   }
   const { gameDuration } = match.info;
   const duration = `${Math.floor(gameDuration / 60)}m ${String(gameDuration % 60).padStart(2, "0")}s`;
   const timeAgo = getTimeAgo(match.info.gameEndTimestamp);
 
   return (
-    <div className="flex flex-col place-items-center text-sm w-1/6 gap-1">
+    <div className="flex flex-col place-items-center text-sm flex-1 md:flex-initial md:w-1/6 gap-1">
       <div className="w-30">
         <ClockIcon height="100%" />
       </div>

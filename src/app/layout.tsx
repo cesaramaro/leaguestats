@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico" },
 };
 
-const RootLayout = ({ children }: { children: React.ReactNode }) => {
+const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
     <html lang="en">
       <body>{children}</body>

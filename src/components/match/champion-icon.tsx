@@ -5,12 +5,17 @@ import { useChampionKey, useDDragonVersion } from "@/components/ui/ddragon-versi
 import { championIcon } from "@/lib/ddragon/urls";
 import type { Participant } from "@/lib/riot/types";
 
-const ChampionIcon = ({ player, color }: { player?: Participant; color?: string }) => {
+interface ChampionIconProps {
+  player?: Participant;
+  color?: string;
+}
+
+const ChampionIcon = ({ player, color }: ChampionIconProps) => {
   const version = useDDragonVersion();
   const championKey = useChampionKey(player?.championId ?? -1, player?.championName ?? "");
   if (!player) {
     return (
-      <div data-name="left-side-icons" className="h-100 w-1/6 relative animate-pulse">
+      <div data-name="left-side-icons" className="h-100 w-100 shrink-0 md:w-1/6 md:shrink relative animate-pulse">
         <AccentBorder className="rounded-full w-100 h-100" borderRadius="16px" borderWidth="4px">
           <div data-name="champion-icn" className="h-full w-full rounded-xl" />
         </AccentBorder>
@@ -27,7 +32,7 @@ const ChampionIcon = ({ player, color }: { player?: Participant; color?: string 
     backgroundSize: "6.50rem",
   };
   return (
-    <div data-name="left-side-icons" className="h-100 w-1/6 relative">
+    <div data-name="left-side-icons" className="h-100 w-100 shrink-0 md:w-1/6 md:shrink relative">
       <AccentBorder className="rounded-full w-100 h-100" borderRadius="16px" borderWidth="4px" color={color}>
         <div data-name="champion-icn" className="h-full w-full rounded-xl" style={croppedImage} />
       </AccentBorder>

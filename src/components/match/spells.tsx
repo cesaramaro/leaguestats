@@ -2,10 +2,14 @@ import Image from "next/image";
 import { runeStyleIcon } from "@/lib/ddragon/urls";
 import type { Participant } from "@/lib/riot/types";
 
-const Spells = ({ player }: { player?: Participant }) => {
+interface SpellsProps {
+  player?: Participant;
+}
+
+const Spells = ({ player }: SpellsProps) => {
   if (!player) {
     return (
-      <div className="flex 1/6">
+      <div className="flex shrink-0 md:shrink">
         {/* Summoner Spells */}
         <div className="flex flex-col justify-center gap-1 w-max">
           <span className="flex h-30 rounded-lg overflow-hidden" />
@@ -31,7 +35,7 @@ const Spells = ({ player }: { player?: Participant }) => {
   const fSpell = getSummonerSpellURL(player.summoner2Id);
 
   return (
-    <div className="flex 1/6">
+    <div className="flex shrink-0 md:shrink">
       {/* Summoner Spells */}
       <div className="flex flex-col justify-center gap-1 w-max">
         <span className="flex h-30 rounded-lg overflow-hidden">

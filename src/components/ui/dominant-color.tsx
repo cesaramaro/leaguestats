@@ -9,18 +9,18 @@ interface DominantColorState {
 }
 
 /**
- * Average colour of an image, as hex. Replaces color-thief-react (unmaintained since 2022).
+ * Average color of an image, as hex. Replaces color-thief-react (unmaintained since 2022).
  * The image must be same-origin or served with CORS headers (Data Dragon sends them).
  */
 export function useDominantColor(src?: string): DominantColorState {
-  // Results are tagged with the image they came from, so a new `src` never shows the old colour.
+  // Results are tagged with the image they came from, so a new `src` never shows the old color.
   const [state, setState] = useState<DominantColorState & { src?: string }>({ loading: false });
 
   useEffect(() => {
     if (!src) {
       return;
     }
-    let cancelled = false;
+    let canceled = false;
     const img = new window.Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -57,23 +57,23 @@ export function useDominantColor(src?: string): DominantColorState {
                 .padStart(2, "0"),
             )
             .join("");
-        if (!cancelled) {
+        if (!canceled) {
           setState({ src, data: hex, loading: false, error: undefined });
         }
       } catch (error) {
-        if (!cancelled) {
+        if (!canceled) {
           setState({ src, data: undefined, loading: false, error });
         }
       }
     };
     img.onerror = (error) => {
-      if (!cancelled) {
+      if (!canceled) {
         setState({ src, data: undefined, loading: false, error });
       }
     };
     img.src = src;
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [src]);
 
