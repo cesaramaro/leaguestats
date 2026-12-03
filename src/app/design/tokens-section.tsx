@@ -40,8 +40,14 @@ const TYPE = [
   ["text-data-sm", "font-mono", "+18 LP"],
 ] as const;
 
-/** Every class here is spelled out in full so Tailwind finds it. */
-const SWATCH_ROW_CLASSES = "grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7";
+/** Each radius and shadow on its own sample. */
+const SHAPES = [
+  ["rounded-sm bg-surface-raised", "sm"],
+  ["rounded-md bg-surface-raised", "md"],
+  ["rounded-lg bg-surface-raised", "lg"],
+  ["rounded-lg bg-surface shadow-card", "card"],
+  ["rounded-lg bg-surface shadow-card-hover", "card-hover"],
+] as const;
 
 interface SwatchProps {
   name: string;
@@ -58,7 +64,7 @@ const Swatch = ({ name }: SwatchProps) => (
 const TokensSection = () => (
   <>
     <Section title="Colors" id="colors">
-      <div className={SWATCH_ROW_CLASSES}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {COLORS.map((name) => (
           <Swatch key={name} name={name} />
         ))}
@@ -78,15 +84,11 @@ const TokensSection = () => (
 
     <Section title="Radii and shadows" id="shape">
       <div className="flex flex-wrap gap-5">
-        <span className="grid h-16 w-28 place-items-center rounded-sm bg-surface-raised font-mono text-data">sm</span>
-        <span className="grid h-16 w-28 place-items-center rounded-md bg-surface-raised font-mono text-data">md</span>
-        <span className="grid h-16 w-28 place-items-center rounded-lg bg-surface-raised font-mono text-data">lg</span>
-        <span className="grid h-16 w-28 place-items-center rounded-lg bg-surface font-mono text-data shadow-card">
-          card
-        </span>
-        <span className="grid h-16 w-28 place-items-center rounded-lg bg-surface font-mono text-data shadow-card-hover">
-          card-hover
-        </span>
+        {SHAPES.map(([classes, name]) => (
+          <span key={name} className={`grid h-16 w-28 place-items-center font-mono text-data ${classes}`}>
+            {name}
+          </span>
+        ))}
       </div>
     </Section>
 
