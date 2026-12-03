@@ -24,8 +24,10 @@ const MODES: Record<string, string> = { CLASSIC: "Normal", ARAM: "ARAM", CHERRY:
 export const queueSlug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
 
 /** The queue a query value names ("aram" is "ARAM"), or undefined for one that isn't a queue. */
-export const queueBySlug = (slug: string) =>
-  [...new Set([...Object.values(QUEUES), ...Object.values(MODES)])].find((name) => queueSlug(name) === slug);
+/** Every queue name this site knows, by its slug. */
+const QUEUE_NAMES = new Map([...Object.values(QUEUES), ...Object.values(MODES)].map((name) => [queueSlug(name), name]));
+
+export const queueBySlug = (slug: string) => QUEUE_NAMES.get(slug);
 
 /** The queue as players say it: "Ranked Solo", "ARAM". */
 export function queueName(match: Pick<MatchSummary, "queueId" | "gameMode">): string {

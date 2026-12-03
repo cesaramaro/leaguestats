@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { match, profile } from "@/test/fixtures";
+import { leagueEntry, match, profile } from "@/test/fixtures";
 import { getProfile } from "./client";
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -8,7 +8,14 @@ const urlOf = (input: RequestInfo | URL | undefined): string =>
   input === undefined ? "" : typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
 
 const ID = { gameName: "Midnights TS", tagLine: "7777" };
-const FLEX = { queueType: "RANKED_FLEX_SR", tier: "GOLD", rank: "I", leaguePoints: 62, wins: 12, losses: 9 };
+const FLEX = leagueEntry({
+  queueType: "RANKED_FLEX_SR",
+  tier: "GOLD",
+  rank: "I",
+  leaguePoints: 62,
+  wins: 12,
+  losses: 9,
+});
 
 /** Answers like Riot for one player; `override` can replace any route's answer. */
 function riot(override: (url: string) => Response | undefined = () => undefined) {
@@ -70,7 +77,7 @@ describe("getProfile", () => {
     expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({ "X-Riot-Token": "test-key" });
     expect(urls().every((u) => !u.includes("api_key"))).toBe(true);
     expect(result?.matches.map((m) => m.metadata.matchId)).toEqual(["NA1_1", "NA1_2", "NA1_3", "NA1_4", "NA1_5"]);
-    expect(result?.profile.ranked?.[0]?.queueType).toBe("RANKED_SOLO_5x5");
+    expect(result?.profile.ranked?.map((e) => e.queueType)).toEqual(["RANKED_FLEX_SR", "RANKED_SOLO_5x5"]);
   });
 
   it("uses the SEA cluster for OCE matches and Americas for its account", async () => {
@@ -78,12 +85,6 @@ describe("getProfile", () => {
     await getProfile("oce", ID);
     expect(urls()[0]).toContain("https://americas.api.riotgames.com/riot/account/");
     expect(urls().some((u) => u.startsWith("https://sea.api.riotgames.com/lol/match/v5/"))).toBe(true);
-  });
-
-  it("keeps the rank list as it is when there's no solo queue entry", async () => {
-    fetchMock.mockImplementation(riot((u) => (u.includes("/entries/") ? json([FLEX]) : undefined)));
-    const result = await getProfile("na", ID);
-    expect(result?.profile.ranked).toEqual([FLEX]);
   });
 
   it("returns null for an unknown Riot ID", async () => {

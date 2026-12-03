@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, useState, useTransition, type ReactNode } from "react";
 import Button from "@/components/ui/button";
 import Notice from "@/components/ui/notice";
+import { plural } from "@/lib/format";
 
 interface Toast {
   tone: "success" | "error";
@@ -21,13 +22,6 @@ const RefreshContext = createContext<RefreshState | null>(null);
 /** How long a success toast stays. Errors stay until they're dismissed or retried. */
 const SUCCESS_MS = 5000;
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-/**
- * Refreshes a profile and says how it went. Every Refresh button inside shares one state, so the
- * hero's and the stuck tabs' buttons say "Refreshing…" together, and one toast at a time reports the
- * result at the bottom right: how many new games arrived, or why it couldn't refresh, with Retry.
- */
 interface RefreshProviderProps {
   /** The IDs of the games on screen, newest first, to count the new ones after a refresh. */
   games: string[];
@@ -36,6 +30,11 @@ interface RefreshProviderProps {
   children: ReactNode;
 }
 
+/**
+ * Refreshes a profile and says how it went. Every Refresh button inside shares one state, so the
+ * hero's and the stuck tabs' buttons say "Refreshing…" together, and one toast at a time reports the
+ * result at the bottom right: how many new games arrived, or why it couldn't refresh, with Retry.
+ */
 export const RefreshProvider = ({ games, incomplete = false, children }: RefreshProviderProps) => {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
