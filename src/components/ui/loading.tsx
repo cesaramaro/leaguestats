@@ -1,20 +1,53 @@
-import { SkeletonBar, SkeletonCard, SkeletonMatch } from "./skeleton";
+import { SkeletonBar, SkeletonCard, SkeletonHero, SkeletonLine, SkeletonMatch } from "./skeleton";
 import Footer from "@/components/layout/footer";
+import Notice from "./notice";
 import Backdrop from "@/components/layout/backdrop";
 import ProfileLayout from "@/components/layout/profile-layout";
 import TopBar from "@/components/layout/top-bar";
 
-/** The profile in skeletons while it loads. The not-found screen is its own page (not-found.tsx). */
-const Loading = () => {
-  return (
+/**
+ * The profile in skeletons while it loads, in the Summary's own layout: the hero and its strip, the
+ * section tabs, the side cards and three match rows, with the loading bar on top and a notice that
+ * says what's happening. Never a lone spinner. The not-found screen is its own page.
+ *
+ * Without JavaScript the profile that streams in after this can't take its place (React swaps it in
+ * with a script), so a noscript refresh reloads the page with `nojs` added to its query, which
+ * renders it in one piece.
+ */
+const escapeAttribute = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+interface LoadingProps {
+  reload?: string;
+}
+
+const Loading = ({ reload = "?nojs" }: LoadingProps) => (
+  <>
+    {/* `reload` comes from the URL, so it's escaped for the attribute it goes into. */}
+    <noscript
+      dangerouslySetInnerHTML={{ __html: `<meta http-equiv="refresh" content="0;url=${escapeAttribute(reload)}">` }}
+    />
     <Backdrop fade>
       <SkeletonBar label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
-      <TopBar className="mx-auto max-w-page px-4 sm:px-6" />
+      <TopBar className="page-column" />
+      <div className="page-column mt-16 mb-5 sm:mt-24 lg:mt-28">
+        <SkeletonHero />
+      </div>
+      <div className="page-column">
+        <div className="h-14 shadow-[inset_0_-1px_0_var(--line)]" />
+      </div>
       <ProfileLayout
-        className="pt-8 pb-12"
-        aside={<SkeletonCard media lines={2} />}
+        className="pt-5 pb-12"
+        aside={
+          <>
+            <SkeletonCard media lines={2} />
+            <SkeletonCard lines={1} />
+            <SkeletonCard rows lines={3} />
+          </>
+        }
         main={
           <>
+            <SkeletonLine width={260} height={38} />
             <SkeletonMatch />
             <SkeletonMatch />
             <SkeletonMatch />
@@ -22,8 +55,13 @@ const Loading = () => {
         }
       />
       <Footer className="px-4 pb-6 sm:px-6" />
+      <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+        <Notice tone="update" loading floating>
+          Loading the last 10 games…
+        </Notice>
+      </div>
     </Backdrop>
-  );
-};
+  </>
+);
 
 export default Loading;

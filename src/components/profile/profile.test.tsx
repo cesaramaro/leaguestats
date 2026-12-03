@@ -8,7 +8,7 @@ import ChampionList from "./champion-list";
 import MiniIdentity from "./mini-identity";
 import ProfileNav from "./profile-nav";
 import RankCard from "./rank-card";
-import RefreshButton from "./refresh-button";
+import { RefreshButton, RefreshProvider } from "./refresh";
 import { leagueEntry } from "@/test/fixtures";
 
 const refresh = vi.fn();
@@ -184,7 +184,11 @@ describe("ProfileNav", () => {
 
 describe("RefreshButton", () => {
   it("reads the profile again", async () => {
-    render(<RefreshButton />);
+    render(
+      <RefreshProvider games={["NA1_1"]}>
+        <RefreshButton />
+      </RefreshProvider>,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Refresh" }));
     expect(refresh).toHaveBeenCalledOnce();
   });

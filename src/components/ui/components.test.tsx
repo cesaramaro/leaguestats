@@ -174,6 +174,15 @@ describe("Chip", () => {
     expect(screen.getByText("Defeat")).toHaveClass("inset-ring-2", "inset-ring-ink-faint");
     expect(container.querySelector(".hatch svg")).toBeInTheDocument();
   });
+
+  it("is a link with href", () => {
+    render(
+      <Chip href="/euw/Caps-EUW" title="Europe West">
+        euw
+      </Chip>,
+    );
+    expect(screen.getByRole("link", { name: "euw" })).toHaveAttribute("href", "/euw/Caps-EUW");
+  });
 });
 
 describe("Avatar", () => {

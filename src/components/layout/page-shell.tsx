@@ -22,7 +22,7 @@ interface PageShellProps {
  */
 const PageShell = ({ children, src, muted = false, links, className }: PageShellProps) => (
   <Backdrop src={src} muted={muted}>
-    <div className="mx-auto flex min-h-screen max-w-page flex-col px-4 sm:px-6">
+    <div className="page-column flex min-h-screen flex-col">
       <TopBar links={links} />
       <main id="main" tabIndex={-1} className={cx("flex flex-1 outline-none", className)}>
         {children}

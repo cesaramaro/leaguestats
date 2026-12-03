@@ -2,7 +2,7 @@ import "server-only";
 import { testOrigin } from "@/lib/test-origin";
 import { REGIONS, type Region } from "./regions";
 import type { RiotId } from "./riot-id";
-import type { Account, ChampionMastery, LeagueEntry, Match, Summoner, SummonerProfile } from "./types";
+import type { Account, ChampionMastery, LeagueEntry, Match, ProfileResult, Summoner } from "./types";
 
 /** A Riot response that isn't 2xx. */
 class RiotError extends Error {
@@ -65,11 +65,16 @@ const host = (shard: string) => {
   return origin ? `${origin}/${shard}` : `https://${shard}.api.riotgames.com`;
 };
 
-/** Everything the profile page needs, or null when the Riot ID doesn't exist. */
-export async function getProfile(
-  region: Region,
-  riotId: RiotId,
-): Promise<{ profile: SummonerProfile; matches: Match[] } | null> {
+/** How many recent games a profile loads. */
+const MATCH_COUNT = 10;
+
+/**
+ * Everything the profile page needs, or null when the Riot ID doesn't exist (a 404, never a busy
+ * server). Once the account and summoner are found, the rest is partial: ranks or champion mastery
+ * that fail to load are null, and games that fail are counted in `missingMatches`, so the page keeps
+ * what loaded and says what didn't.
+ */
+export async function getProfile(region: Region, riotId: RiotId): Promise<ProfileResult | null> {
   const { platform, cluster, accounts } = REGIONS[region];
   const name = encodeURIComponent(riotId.gameName);
   const tag = encodeURIComponent(riotId.tagLine);
@@ -84,42 +89,47 @@ export async function getProfile(
     throw error;
   }
 
+  // Everything else needs only the PUUID, so it loads at once.
   const { puuid } = account;
-  let summoner: Summoner;
-  try {
-    summoner = await riot<Summoner>(`${host(platform)}/lol/summoner/v4/summoners/by-puuid/${puuid}`, PROFILE_TTL);
-  } catch (error) {
-    // The account exists but has never played League on this region's server.
-    if (error instanceof RiotError && error.status === 404) {
-      return null;
-    }
-    throw error;
-  }
-
-  const [mastery, ranked, matchIds] = await Promise.all([
+  const [summoner, mastery, ranked, matchIds] = await Promise.all([
+    riot<Summoner>(`${host(platform)}/lol/summoner/v4/summoners/by-puuid/${puuid}`, PROFILE_TTL).catch(
+      (error: unknown) => {
+        // The account exists but has never played League on this region's server.
+        if (error instanceof RiotError && error.status === 404) {
+          return null;
+        }
+        throw error;
+      },
+    ),
     riot<ChampionMastery[]>(
       `${host(platform)}/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/top?count=3`,
       PROFILE_TTL,
-    ),
-    riot<LeagueEntry[]>(`${host(platform)}/lol/league/v4/entries/by-puuid/${puuid}`, PROFILE_TTL),
-    riot<string[]>(`${host(cluster)}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=10`, PROFILE_TTL),
+    ).catch(() => null),
+    riot<LeagueEntry[]>(`${host(platform)}/lol/league/v4/entries/by-puuid/${puuid}`, PROFILE_TTL).catch(() => null),
+    riot<string[]>(
+      `${host(cluster)}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=${MATCH_COUNT}`,
+      PROFILE_TTL,
+    ).catch(() => null),
   ]);
+  if (!summoner) {
+    return null;
+  }
   // Finished matches never change, so they are cached for good.
   // One match that fails to load is left out instead of failing the whole profile.
-  const loaded = await mapLimit(matchIds, MATCH_CONCURRENCY, (id) =>
+  const loaded = await mapLimit(matchIds ?? [], MATCH_CONCURRENCY, (id) =>
     riot<Match>(`${host(cluster)}/lol/match/v5/matches/${id}`, false).catch(() => null),
   );
   const matches = loaded.filter((m): m is Match => m !== null);
-  const solo = ranked.find((e) => e.queueType === "RANKED_SOLO_5x5");
 
   return {
     profile: {
       account,
       summoner,
       mastery,
-      ranked: solo ? [solo, ...ranked.filter((e) => e !== solo)] : ranked,
-      matches: matchIds,
+      ranked,
+      matches: matchIds ?? [],
     },
     matches,
+    missingMatches: matchIds ? matchIds.length - matches.length : MATCH_COUNT,
   };
 }

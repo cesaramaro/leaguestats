@@ -18,12 +18,7 @@ interface ProfileLayoutProps {
  * only phones reorder, to put the games first.
  */
 const ProfileLayout = ({ aside, main, mainId = "main", className }: ProfileLayoutProps) => (
-  <div
-    className={cx(
-      "mx-auto grid w-full max-w-page gap-5 px-4 sm:px-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start",
-      className,
-    )}
-  >
+  <div className={cx("page-column grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start", className)}>
     <aside className="order-2 grid min-w-0 content-start gap-5 md:order-0 md:grid-cols-2 lg:grid-cols-1">{aside}</aside>
     <main id={mainId} tabIndex={-1} className="order-1 flex min-w-0 flex-col gap-3 outline-none md:order-0">
       {main}

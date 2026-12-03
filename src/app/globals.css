@@ -299,6 +299,11 @@
   --cut: var(--cut-lg);
 }
 
+/* The page column every page and bar lines up on: centered, at most `max-w-page`, with side gutters. */
+@utility page-column {
+  @apply mx-auto w-full max-w-page px-4 sm:px-6;
+}
+
 /* A small all-caps label over a section or a value: "RANKED SOLO/DUO", "WIN RATE". */
 @utility eyebrow {
   @apply font-sans text-overline uppercase text-ink-faint;

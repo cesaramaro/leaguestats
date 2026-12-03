@@ -10,7 +10,10 @@ import MiniIdentity from "@/components/profile/mini-identity";
 import ProfileHero from "@/components/profile/profile-hero";
 import ProfileNav from "@/components/profile/profile-nav";
 import RankCard from "@/components/profile/rank-card";
-import RefreshButton from "@/components/profile/refresh-button";
+import EmptyState from "@/components/ui/empty-state";
+import Notice from "@/components/ui/notice";
+import { RefreshButton, RefreshProvider } from "@/components/profile/refresh";
+import Button from "@/components/ui/button";
 import Teammates from "@/components/match-history/teammates";
 import Backdrop from "@/components/layout/backdrop";
 import ProfileLayout from "@/components/layout/profile-layout";
@@ -20,6 +23,8 @@ import { plural, winRate } from "@/lib/format";
 import { hasPlayer, type MatchSummary } from "@/lib/riot/match-summary";
 import {
   championStats,
+  queueBySlug,
+  queueSlug,
   emblemFor,
   queueName,
   rankName,
@@ -47,27 +52,30 @@ interface SummonerViewProps {
   tint?: string;
   /** Each champion's tint by Data Dragon key, for its match cards. */
   tints: ReadonlyMap<string, string | undefined>;
+  /** Recent games that didn't load (League's servers were busy): the page says so where they'd be. */
+  missingMatches: number;
   /** The selected queue filter (`?queue=`). */
   queue?: string;
   /** When the server rendered the page, the reference for "x mins ago". */
   now: number;
 }
 
-/** "Ranked Solo" as a query value: `ranked-solo`. */
-const queueSlug = (match: MatchSummary) => queueName(match).toLowerCase().replaceAll(" ", "-");
+const slugOf = (match: MatchSummary) => queueSlug(queueName(match));
 
-const SHELL_CLASSES = "mx-auto w-full max-w-page px-4 sm:px-6";
+/** Said where a part of the profile would be when League's servers didn't send it. */
+const BUSY = "League's servers are busy. Refresh in a minute to try again.";
 
 /** The StatStrip: rank, win rate and form first, each explained in a tooltip. */
-function heroStats(solo: LeagueEntry | undefined, recent: ReturnType<typeof recentAverages>): StatItem[] {
+function heroStats(ranked: LeagueEntry[] | null, recent: ReturnType<typeof recentAverages>): StatItem[] {
+  const solo = soloQueue(ranked ?? []);
   const over = recent ? `last ${plural(recent.games, "game")}` : "no recent games";
   // A rank with no games yet has no win rate, not 0%.
   const wr = solo && solo.wins + solo.losses > 0 ? winRate(solo.wins, solo.losses) : null;
   return [
     {
       label: "Rank",
-      value: solo ? rankName(solo) : "Unranked",
-      sub: solo ? `${solo.leaguePoints} LP` : "Play ranked to get placed",
+      value: ranked === null ? "–" : solo ? rankName(solo) : "Unranked",
+      sub: ranked === null ? "didn't load" : solo ? `${solo.leaguePoints} LP` : "Play ranked to get placed",
       media: emblemFor(solo?.tier),
       hint: "Your Solo/Duo rank this season.",
     },
@@ -107,6 +115,7 @@ const SummonerView = ({
   region,
   profile,
   matches,
+  missingMatches,
   version,
   splash,
   main,
@@ -116,7 +125,7 @@ const SummonerView = ({
   now,
 }: SummonerViewProps) => {
   const { gameName, tagLine } = profile.account;
-  const solo = soloQueue(profile.ranked);
+  const solo = soloQueue(profile.ranked ?? []);
   const icon = profileIcon(version, profile.summoner.profileIconId);
   const games = matches.filter(hasPlayer);
   const recent = recentAverages(games);
@@ -125,16 +134,22 @@ const SummonerView = ({
   const champions = championStats(games);
   const mates = teammates(games);
 
-  // Queue tabs: All, then each queue in these games. An unknown queue shows everything.
+  // Queue tabs: All, then each queue in these games, plus a known queue the URL asks for that has no
+  // games (it gets an empty state). Anything else shows everything.
   const queues = new Map<string, { label: string; games: typeof games }>();
   for (const m of games) {
-    const slug = queueSlug(m);
+    const slug = slugOf(m);
     const entry = queues.get(slug) ?? { label: queueName(m), games: [] };
     entry.games.push(m);
     queues.set(slug, entry);
   }
+  const asked = queue ? queueBySlug(queue) : undefined;
+  if (queue && asked && !queues.has(queue)) {
+    queues.set(queue, { label: asked, games: [] });
+  }
   const selected = queue && queues.has(queue) ? queue : "all";
   const shown = queues.get(selected)?.games ?? games;
+  const allHref = profilePath(region, profile.account);
 
   const updated = (
     <>
@@ -144,78 +159,117 @@ const SummonerView = ({
   const refresh = <RefreshButton />;
 
   return (
-    <Backdrop src={splash} tint={tint} fade>
-      <TopBar patch={version} className={SHELL_CLASSES} />
-      {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
-      <div>
-        <div className={`${SHELL_CLASSES} mt-16 mb-5 sm:mt-24 lg:mt-28`}>
-          <ProfileHero
-            name={gameName}
-            tag={tagLine}
-            region={region}
-            level={profile.summoner.summonerLevel}
-            iconSrc={icon}
-            main={main}
-            updated={updated}
-            stats={heroStats(solo, recent)}
-            action={refresh}
-          />
-        </div>
-        <ProfileNav
-          className={SHELL_CLASSES}
-          sections={[{ label: "Summary", value: "summary", href: profilePath(region, profile.account) }]}
-          value="summary"
-          aside={updated}
-          identity={
-            <MiniIdentity
+    <RefreshProvider games={matches.map((m) => m.id)} incomplete={missingMatches > 0 || profile.ranked === null}>
+      <Backdrop src={splash} tint={tint} fade>
+        <TopBar patch={version} className="page-column" />
+        {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
+        <div>
+          <div className="page-column mt-16 mb-5 sm:mt-24 lg:mt-28">
+            <ProfileHero
               name={gameName}
               tag={tagLine}
+              region={region}
+              level={profile.summoner.summonerLevel}
               iconSrc={icon}
-              rank={
-                solo ? { label: rankName(solo), lp: solo.leaguePoints, emblemSrc: emblemFor(solo.tier) } : undefined
-              }
+              main={main}
+              updated={updated}
+              stats={heroStats(profile.ranked, recent)}
+              action={refresh}
             />
-          }
-          action={refresh}
-        />
-        <ProfileLayout
-          className="pt-5 pb-12"
-          aside={
-            <>
-              <RankCard ranked={profile.ranked} />
-              {games.length > 0 ? (
-                <GlassCard as="section" aria-label="Form">
-                  <FormGuide results={games.map(resultOf)} />
-                </GlassCard>
-              ) : null}
-              {champions.length > 0 ? <ChampionList champions={champions} version={version} caption={over} /> : null}
-              {mates.length > 0 ? <Teammates players={mates} caption={over} /> : null}
-            </>
-          }
-          main={
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <Tabs
-                  label="Queue"
-                  value={selected}
-                  items={[
-                    { label: "All", value: "all", count: games.length },
-                    ...[...queues].map(([slug, q]) => ({ label: q.label, value: slug, count: q.games.length })),
-                  ]}
-                />
-                <span className="font-mono text-data text-ink-muted">
-                  Showing {shown.length} of {games.length}
-                </span>
-              </div>
-              {shown.map((m) => (
-                <MatchCard key={m.id} match={m} tint={tints.get(m.player.championKey)} version={version} now={now} />
-              ))}
-            </>
-          }
-        />
-      </div>
-      <Footer patch={version} className="px-4 pb-6 sm:px-6" />
-    </Backdrop>
+          </div>
+          <ProfileNav
+            className="page-column"
+            sections={[{ label: "Summary", value: "summary", href: allHref }]}
+            value="summary"
+            aside={updated}
+            identity={
+              <MiniIdentity
+                name={gameName}
+                tag={tagLine}
+                iconSrc={icon}
+                rank={
+                  solo ? { label: rankName(solo), lp: solo.leaguePoints, emblemSrc: emblemFor(solo.tier) } : undefined
+                }
+              />
+            }
+            action={refresh}
+          />
+          <ProfileLayout
+            className="pt-5 pb-12"
+            aside={
+              <>
+                {profile.ranked === null ? (
+                  <Notice tone="warn" title="Your rank didn't load">
+                    {BUSY}
+                  </Notice>
+                ) : (
+                  <RankCard ranked={profile.ranked} />
+                )}
+                {games.length > 0 ? (
+                  <GlassCard as="section" aria-label="Form">
+                    <FormGuide results={games.map(resultOf)} />
+                  </GlassCard>
+                ) : null}
+                {champions.length > 0 ? <ChampionList champions={champions} version={version} caption={over} /> : null}
+                {mates.length > 0 ? <Teammates players={mates} caption={over} /> : null}
+              </>
+            }
+            main={
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <Tabs
+                    label="Queue"
+                    value={selected}
+                    items={[
+                      { label: "All", value: "all", count: games.length },
+                      ...[...queues].map(([slug, q]) => ({ label: q.label, value: slug, count: q.games.length })),
+                    ]}
+                  />
+                  <span className="font-mono text-data text-ink-muted">
+                    Showing {shown.length} of {games.length}
+                  </span>
+                </div>
+                {missingMatches > 0 ? (
+                  <Notice
+                    tone="warn"
+                    title={
+                      games.length === 0
+                        ? "Your recent games didn't load"
+                        : `${missingMatches} of your last ${matches.length + missingMatches} games didn't load`
+                    }
+                  >
+                    {BUSY}
+                  </Notice>
+                ) : null}
+                {shown.map((m) => (
+                  <MatchCard key={m.id} match={m} tint={tints.get(m.player.championKey)} version={version} now={now} />
+                ))}
+                {games.length > 0 && shown.length === 0 && selected !== "all" ? (
+                  <EmptyState
+                    compact
+                    code="0 games"
+                    title={`No ${queues.get(selected)?.label ?? ""} games yet`}
+                    actions={
+                      <Button href={allHref} variant="champ" size="sm">
+                        Show all queues
+                      </Button>
+                    }
+                  >
+                    <p className="m-0">None of the last {games.length} games were in this queue.</p>
+                  </EmptyState>
+                ) : null}
+                {games.length === 0 && missingMatches === 0 ? (
+                  <EmptyState compact code="0 games" title="No games yet">
+                    <p className="m-0">Play a game, then refresh: it shows up here with its build and stats.</p>
+                  </EmptyState>
+                ) : null}
+              </>
+            }
+          />
+        </div>
+        <Footer patch={version} className="px-4 pb-6 sm:px-6" />
+      </Backdrop>
+    </RefreshProvider>
   );
 };
 

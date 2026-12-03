@@ -20,6 +20,15 @@ const QUEUES: Record<number, string> = {
 
 const MODES: Record<string, string> = { CLASSIC: "Normal", ARAM: "ARAM", CHERRY: "Arena", URF: "URF" };
 
+/** A queue's name as a query value: "Ranked Solo" is `ranked-solo`. */
+export const queueSlug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
+
+/** The queue a query value names ("aram" is "ARAM"), or undefined for one that isn't a queue. */
+/** Every queue name this site knows, by its slug. */
+const QUEUE_NAMES = new Map([...Object.values(QUEUES), ...Object.values(MODES)].map((name) => [queueSlug(name), name]));
+
+export const queueBySlug = (slug: string) => QUEUE_NAMES.get(slug);
+
 /** The queue as players say it: "Ranked Solo", "ARAM". */
 export function queueName(match: Pick<MatchSummary, "queueId" | "gameMode">): string {
   return QUEUES[match.queueId] ?? MODES[match.gameMode] ?? "Custom";

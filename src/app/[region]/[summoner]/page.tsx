@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import Loading from "@/components/ui/loading";
 import { getChampions, getVersion, type Champion } from "@/lib/ddragon/data";
 import { getChampionTint } from "@/lib/ddragon/tint";
 import { FALLBACK_VERSION, championSplash } from "@/lib/ddragon/urls";
 import { getProfile } from "@/lib/riot/client";
 import { summarizeMatch } from "@/lib/riot/match-summary";
-import { isRegion } from "@/lib/riot/regions";
+import { isRegion, type Region } from "@/lib/riot/regions";
 import { formatRiotId, parseRiotId, type RiotId } from "@/lib/riot/riot-id";
 import RememberSearch from "@/components/search/remember-search";
 import SummonerView from "./summoner-view";
 
 interface Props {
   params: Promise<{ region: string; summoner: string }>;
-  searchParams: Promise<{ queue?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** The Riot ID in a profile URL, or null for an unknown region or a malformed segment. */
@@ -55,23 +57,19 @@ const withDeadline = <T,>(promise: Promise<T>, ms: number): Promise<T | undefine
   });
 };
 
-const SummonerPage = async ({ params, searchParams }: Props) => {
-  const { region, summoner } = await params;
-  const riotId = riotIdFrom(region, summoner);
-  if (!riotId || !isRegion(region)) {
-    notFound();
-  }
+interface ProfileProps {
+  region: Region;
+  riotId: RiotId;
+  queue?: string;
+}
 
+/** The profile itself: everything that waits for Riot and Data Dragon. */
+const Profile = async ({ region, riotId, queue }: ProfileProps) => {
   // Art is decoration: if Data Dragon is down, the profile still renders with the pinned patch.
   // The champion list only needs the patch, so it loads while Riot answers.
   const versionPromise = getVersion().catch(() => FALLBACK_VERSION);
   const championsPromise = versionPromise.then((v) => getChampions(v)).catch(() => new Map<number, Champion>());
-  const [data, version, champions, query] = await Promise.all([
-    getProfile(region, riotId),
-    versionPromise,
-    championsPromise,
-    searchParams,
-  ]);
+  const [data, version, champions] = await Promise.all([getProfile(region, riotId), versionPromise, championsPromise]);
   if (!data) {
     notFound();
   }
@@ -79,16 +77,15 @@ const SummonerPage = async ({ params, searchParams }: Props) => {
   // Only what the cards draw, with each champion's Data Dragon key and name, not match-v5's payload.
   const matches = data.matches.map((m) => summarizeMatch(m, data.profile.account.puuid, champions));
 
-  const mainChampion = data.profile.mastery[0]?.championId;
+  const mainChampion = data.profile.mastery?.[0]?.championId;
   const main = mainChampion === undefined ? undefined : champions.get(mainChampion);
   const splash = main ? championSplash(main.key) : "/images/morgana.jpg";
   // Tints are decoration too: the page's comes from the main, each match card's from the champion in
-  // it. They're read at once; without one the page keeps the default violet, and a card the page's tint.
+  // it. The page's is worth waiting for (up to the download's own timeout); a card's isn't, so the
+  // cards wait briefly and show the page's tint until their champion's sample is cached.
   const keys = [...new Set(matches.flatMap((m) => (m.player ? [m.player.championKey] : [])))];
   // One sample per champion, so a card of the main shares the page's.
   const samples = new Map([...keys, ...(main ? [main.key] : [])].map((key) => [key, tintFor(key)]));
-  // The page's tint is worth waiting for (up to the download's own timeout); a card's isn't, so the
-  // cards wait briefly and fall back to the page's tint until their champion's sample is cached.
   const [tint, ...cardTints] = await Promise.all([
     main ? samples.get(main.key) : undefined,
     ...keys.map((key) => withDeadline(samples.get(key) ?? Promise.resolve(undefined), CARD_TINT_WAIT_MS)),
@@ -102,16 +99,44 @@ const SummonerPage = async ({ params, searchParams }: Props) => {
         region={region}
         profile={data.profile}
         matches={matches}
+        missingMatches={data.missingMatches}
         version={version}
         splash={splash}
         main={main?.name}
         tint={tint}
         tints={tints}
-        queue={typeof query.queue === "string" ? query.queue : undefined}
+        queue={queue}
         now={renderedAt()}
       />
     </>
   );
+};
+
+/**
+ * The profile streams in behind its skeletons (Loading). Without JavaScript the streamed profile
+ * can't replace them, so Loading reloads the page with `?nojs`, which renders it in one piece.
+ */
+const SummonerPage = async ({ params, searchParams }: Props) => {
+  const [{ region, summoner }, query] = await Promise.all([params, searchParams]);
+  const riotId = riotIdFrom(region, summoner);
+  if (!riotId || !isRegion(region)) {
+    notFound();
+  }
+  const profile = (
+    <Profile region={region} riotId={riotId} queue={typeof query.queue === "string" ? query.queue : undefined} />
+  );
+  if (query.nojs !== undefined) {
+    return profile;
+  }
+  // The same URL, query and all, plus `nojs`, for the reload without JavaScript.
+  const reload = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    for (const v of Array.isArray(value) ? value : [value ?? ""]) {
+      reload.append(key, v);
+    }
+  }
+  reload.append("nojs", "");
+  return <Suspense fallback={<Loading reload={`?${reload.toString()}`} />}>{profile}</Suspense>;
 };
 
 export default SummonerPage;

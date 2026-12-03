@@ -10,22 +10,14 @@ import RiotIdTag from "@/components/ui/riot-id-tag";
 import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
-import { formatRiotId, parseRiotId, regionFromTag } from "@/lib/riot/riot-id";
+import { formatRiotId, parseRiotId, regionFromTag, riotIdFromPath } from "@/lib/riot/riot-id";
 import type { SearchState } from "@/lib/search";
 import { searchSummoner } from "@/lib/search-action";
 
 /** The Riot ID and region in a profile URL (`/euw/Name-TAG`), so a not-found page keeps what was searched. */
 function searchFromPath(path: string): SearchState | null {
-  const [, region, slug] = path.split("/");
-  if (!region || !slug || !isRegion(region)) {
-    return null;
-  }
-  try {
-    const id = parseRiotId(decodeURIComponent(slug), region, "url");
-    return id ? { summoner: formatRiotId(id), region } : null;
-  } catch {
-    return null;
-  }
+  const found = riotIdFromPath(path);
+  return found ? { summoner: formatRiotId(found.riotId), region: found.region } : null;
 }
 
 /** Whether a key press happened while typing somewhere, where "/" is just a slash. */
