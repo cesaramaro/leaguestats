@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TokensSection from "./tokens-section";
+import PrimitivesSection from "./primitives-section";
 import UtilitiesSection from "./utilities-section";
+
+/** When this request rendered, so the time samples read the same on every visit. */
+const renderedAt = () => Date.now();
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false, follow: false } };
 
@@ -25,6 +29,9 @@ const DesignPage = async () => {
       </div>
       <div id="utilities" className="flex flex-col gap-12">
         <UtilitiesSection />
+      </div>
+      <div id="primitives" className="flex flex-col gap-12">
+        <PrimitivesSection now={renderedAt()} />
       </div>
     </main>
   );

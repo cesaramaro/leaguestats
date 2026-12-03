@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import PrimitivesSection from "./primitives-section";
 import TokensSection from "./tokens-section";
 import UtilitiesSection from "./utilities-section";
 
@@ -16,6 +17,13 @@ describe("design preview", () => {
     render(<UtilitiesSection />);
     for (const name of ["cut-lg", "text-hollow", "hatch", "mask-slice", "vector-ns", "animate-spin-fast"]) {
       expect(screen.getByText(name)).toBeInTheDocument();
+    }
+  });
+
+  it("shows every primitive", () => {
+    render(<PrimitivesSection now={Date.UTC(2026, 10, 30, 12, 0, 0)} />);
+    for (const heading of ["Icon and Spinner", "Button", "Chip", "Avatar", "GlassCard and Meter", "Skeleton"]) {
+      expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
   });
 });

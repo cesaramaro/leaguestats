@@ -3,28 +3,10 @@ import { runeStyleIcon } from "@/lib/ddragon/urls";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
 interface SpellsProps {
-  player?: PlayerSummary;
+  player: PlayerSummary;
 }
 
 const Spells = ({ player }: SpellsProps) => {
-  if (!player) {
-    return (
-      <div className="flex shrink-0 md:shrink">
-        {/* Summoner Spells */}
-        <div className="flex flex-col justify-center gap-1 w-max">
-          <span className="flex h-8 rounded-md overflow-hidden" />
-          <span className="flex h-8 rounded-md overflow-hidden" />
-        </div>
-
-        {/* Runes */}
-        <div className="flex flex-col justify-center pl-1 w-max">
-          <span className="flex h-5 rounded-md overflow-hidden" />
-          <span className="flex h-5 rounded-md overflow-hidden" />
-        </div>
-      </div>
-    );
-  }
-
   const [primaryStyle, secondaryStyle] = player.runeStyles;
 
   const rune1 = runeStyleIcon(primaryStyle);

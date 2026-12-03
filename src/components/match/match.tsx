@@ -11,9 +11,10 @@ import Error from "./error";
 interface MatchProps {
   match: MatchSummary;
   version?: string;
+  now: number;
 }
 
-const Match = ({ match, version }: MatchProps) => {
+const Match = ({ match, version, now }: MatchProps) => {
   const { player } = match;
   if (!player) {
     return (
@@ -46,7 +47,7 @@ const Match = ({ match, version }: MatchProps) => {
       <Stats player={player} />
 
       {/* Game duration and time ago */}
-      <Time match={match} />
+      <Time match={match} now={now} />
     </Card>
   );
 };

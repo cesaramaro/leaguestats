@@ -7,12 +7,13 @@ import Error from "./error";
 import Item from "./item";
 import ItemSet from "./item-set";
 import KDA from "./kda";
-import LoadingMatch from "./loading-match";
 import Match from "./match";
 import Matches from "./matches";
 import Spells from "./spells";
 import Stats from "./stats";
 import Time from "./time";
+
+const NOW = Date.UTC(2026, 10, 30, 12, 0, 0);
 
 describe("KDA", () => {
   it("shows the line and (kills + assists) / deaths", () => {
@@ -39,7 +40,7 @@ describe("Time", () => {
   const ended = Date.UTC(2026, 10, 30, 10, 0, 0);
   const at = (msAfter: number) => {
     vi.setSystemTime(ended + msAfter);
-    return render(<Time match={matchSummary({ gameEndTimestamp: ended })} />);
+    return render(<Time match={matchSummary({ gameEndTimestamp: ended })} now={ended + msAfter} />);
   };
 
   it("formats the game length as minutes and seconds", () => {
@@ -67,11 +68,6 @@ describe("Time", () => {
   it("rounds 1h40 up to 2 hours", () => {
     at(100 * 60_000);
     expect(screen.getByText("2 hours ago")).toBeInTheDocument();
-  });
-
-  it("renders an empty cell while loading", () => {
-    const { container } = render(<Time />);
-    expect(container.firstElementChild).toBeEmptyDOMElement();
   });
 });
 
@@ -148,40 +144,35 @@ describe("ChampionIcon", () => {
 
 describe("Match", () => {
   it("renders the searched player's game", () => {
-    render(<Match match={matchSummary()} version="16.1.1" />);
+    render(<Match match={matchSummary()} version="16.1.1" now={NOW} />);
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
   });
 
   it("shows the error card when the player isn't in the match", () => {
-    render(<Match match={{ ...matchSummary(), player: null }} />);
+    render(<Match match={{ ...matchSummary(), player: null }} now={NOW} />);
     expect(screen.getByText(/Something went wrong/)).toBeInTheDocument();
   });
 
   it("marks a loss", () => {
     const lost = { ...matchSummary(), player: playerSummary({ win: false }) };
-    const { container } = render(<Match match={lost} />);
+    const { container } = render(<Match match={lost} now={NOW} />);
     expect(container.innerHTML).toMatch(/#ea4c4c66|rgba\(234, 76, 76/);
   });
 });
 
 describe("Matches", () => {
   it("lists every match", () => {
-    render(<Matches matches={[matchSummary({}, "A"), matchSummary({}, "B")]} />);
+    render(<Matches matches={[matchSummary({}, "A"), matchSummary({}, "B")]} now={NOW} />);
     expect(screen.getAllByText("12/3/9")).toHaveLength(2);
   });
 
   it("shows the error card with no matches", () => {
-    render(<Matches matches={[]} />);
+    render(<Matches matches={[]} now={NOW} />);
     expect(screen.getByText(/Something went wrong/)).toBeInTheDocument();
   });
 });
 
-describe("skeletons", () => {
-  it("renders a loading match without data", () => {
-    const { container } = render(<LoadingMatch />);
-    expect(container.querySelector(".animate-pulse")).toBeInTheDocument();
-  });
-
+describe("Error", () => {
   it("renders the error card", () => {
     render(<Error />);
     expect(screen.getByText(/Try refreshing/)).toBeInTheDocument();

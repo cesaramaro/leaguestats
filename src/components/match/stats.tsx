@@ -5,21 +5,10 @@ import KpIcon from "@/assets/icons/kp-icon.svg";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 
 interface StatsProps {
-  player?: PlayerSummary;
+  player: PlayerSummary;
 }
 
 const Stats = ({ player }: StatsProps) => {
-  if (!player) {
-    return (
-      <div className="flex flex-col justify-center text-xs flex-1 md:flex-initial md:w-1/6">
-        <p />
-        <p />
-        <p />
-        <p />
-      </div>
-    );
-  }
-
   const cs = player.cs || "0";
   const gold = getFormattedNumber(player.gold) || "0";
   const damage = getFormattedNumber(player.damage) || "0";

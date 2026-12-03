@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * The champion tint: "the player's champion paints the page". A color sampled from the splash art
  * becomes `champ` (portraits, the primary button, charts, focus, every won mark) and its complement
@@ -117,6 +119,20 @@ export function champTint(sampled: string): string {
 export function accentFor(tint: string): string {
   const { h, s } = toHsl(requireHex(tint));
   return toHex(fromHsl({ h: (h + 180) % 360, s: clamp(s, 0.5, 0.85), l: 0.8 }));
+}
+
+/**
+ * Inline style that re-tints a subtree: `--champ` and its `--champ-accent`. Only a hex color is
+ * accepted, so a tint can never smuggle anything else into the style; anything else (or nothing)
+ * leaves the inherited tint alone.
+ */
+export function tintStyle(tint: string | undefined): CSSProperties | undefined {
+  const rgb = tint ? parseHex(tint) : null;
+  if (!rgb) {
+    return undefined;
+  }
+  const champ = toHex(rgb);
+  return { "--champ": champ, "--champ-accent": accentFor(champ) } as CSSProperties;
 }
 
 /** WCAG relative luminance. */

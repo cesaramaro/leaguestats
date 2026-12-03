@@ -10,6 +10,7 @@ import About from "./about/page";
 import NotFound from "./not-found";
 import Home from "./page";
 
+const NOW = Date.UTC(2026, 10, 30, 12, 0, 0);
 const TINT = { sampled: "#c4304a", champ: "#e38c9c", accent: "#a1f7e4" };
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
@@ -36,7 +37,14 @@ describe("pages", () => {
 describe("profile route", () => {
   it("renders the card and matches on the given patch, over the splash", () => {
     const { container } = render(
-      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" tint={TINT} />,
+      <SummonerView
+        profile={profile()}
+        matches={[matchSummary()]}
+        version="16.1.1"
+        splash="/splash.jpg"
+        tint={TINT}
+        now={NOW}
+      />,
     );
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
@@ -46,7 +54,14 @@ describe("profile route", () => {
 
   it("tints the page with the main champion through CSS variables", () => {
     const { container } = render(
-      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" tint={TINT} />,
+      <SummonerView
+        profile={profile()}
+        matches={[matchSummary()]}
+        version="16.1.1"
+        splash="/splash.jpg"
+        tint={TINT}
+        now={NOW}
+      />,
     );
     const tint = (container.firstElementChild as HTMLElement).style;
     expect(tint.getPropertyValue("--champ")).toBe("#e38c9c");
@@ -58,7 +73,7 @@ describe("profile route", () => {
 
   it("keeps the default violet when there's no champion to sample", () => {
     const { container } = render(
-      <SummonerView profile={profile()} matches={[]} version="16.1.1" splash="/splash.jpg" tint={null} />,
+      <SummonerView profile={profile()} matches={[]} version="16.1.1" splash="/splash.jpg" tint={null} now={NOW} />,
     );
     const wrapper = container.firstElementChild as HTMLElement;
     // Nothing inline: the tokens' default violet applies, and profile-tint derives the cards' colors from it.
@@ -68,7 +83,7 @@ describe("profile route", () => {
 
   it("has loading, not-found and error states", () => {
     const { container, unmount } = render(<LoadingProfile />);
-    expect(container.querySelector(".animate-pulse")).toBeInTheDocument();
+    expect(container.querySelector(".skeleton")).toBeInTheDocument();
     unmount();
     render(<SummonerNotFound />);
     expect(screen.getByText(/couldn't find that summoner/)).toBeInTheDocument();

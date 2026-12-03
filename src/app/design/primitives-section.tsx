@@ -1,0 +1,135 @@
+import Avatar from "@/components/ui/avatar";
+import Button from "@/components/ui/button";
+import Chip from "@/components/ui/chip";
+import GlassCard from "@/components/ui/glass-card";
+import Icon, { type IconName } from "@/components/ui/icon";
+import Meter from "@/components/ui/meter";
+import RelativeTime from "@/components/ui/relative-time";
+import { SkeletonBar, SkeletonCard, SkeletonHero, SkeletonLine, SkeletonMatch } from "@/components/ui/skeleton";
+import Spinner from "@/components/ui/spinner";
+import Tooltip from "@/components/ui/tooltip";
+import Section, { Specimen } from "./section";
+
+const ICONS: IconName[] = ["search", "home", "info", "github", "clock", "minion", "gold", "damage", "kp", "logo"];
+
+interface PrimitivesSectionProps {
+  now: number;
+}
+
+/** Every primitive, in its variants, on the page's backdrop. */
+const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
+  <>
+    <Section title="Icon and Spinner" id="icon">
+      <div className="flex flex-wrap items-center gap-5 text-ink-muted">
+        {ICONS.map((name) => (
+          <Specimen key={name} name={name} className="items-center">
+            <Icon name={name} size={20} label={name} />
+          </Specimen>
+        ))}
+        <Specimen name="spinner" className="items-center text-champ">
+          <Spinner size={18} label="Loading" />
+        </Specimen>
+      </div>
+    </Section>
+
+    <Section title="Button" id="button">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="champ" icon="search">
+          Refresh
+        </Button>
+        <Button>Show 20 more</Button>
+        <Button variant="ghost">Cancel</Button>
+        <Button loading>Refreshing…</Button>
+        <Button inert title="You can refresh again in 1:42">
+          Up to date · 1:42
+        </Button>
+        <Button size="sm" variant="ghost" href="/about">
+          About
+        </Button>
+        <Button size="sm" selected>
+          Champion 2
+        </Button>
+        <Button variant="champ" size="icon" icon="search" aria-label="Search" />
+        <Button variant="champ" size="icon-sm" icon="search" aria-label="Search" loading />
+      </div>
+    </Section>
+
+    <Section title="Chip" id="chip">
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip>EUW</Chip>
+        <Chip tone="win">Victory</Chip>
+        <Chip tone="loss">Defeat</Chip>
+        <Chip tone="remake">Remake</Chip>
+        <Chip tone="champ" icon="clock">
+          Ahri main
+        </Chip>
+      </div>
+    </Section>
+
+    <Section title="Avatar" id="avatar">
+      <div className="flex flex-wrap items-end gap-6">
+        <Avatar name="Ahri" src="/images/ahri.jpg" size={104} level={412} />
+        <Avatar name="Ahri" src="/images/ahri.jpg" size={56} level={18} />
+        <Avatar name="Vex" src="/images/vex.jpg" size={32} frame={false} />
+        <Avatar name="Midnights TS" size={56} />
+      </div>
+    </Section>
+
+    <Section title="GlassCard and Meter" id="card">
+      <div className="grid gap-5 md:grid-cols-3">
+        <GlassCard className="gap-3">
+          <span className="font-sans text-overline text-ink-faint uppercase">Win rate</span>
+          <span className="font-display text-numeral font-condensed">55%</span>
+          <Meter value={55} label="Win rate" />
+          <span className="font-mono text-data text-ink-muted">58W 47L</span>
+        </GlassCard>
+        <GlassCard interactive className="gap-3">
+          <a
+            href="#card"
+            className="font-sans text-label text-ink after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champ"
+          >
+            Interactive: the whole card is this link
+          </a>
+          <Meter value={79} tone="champ" label="LP to Platinum I" />
+          <span className="font-mono text-data text-ink-muted">79 LP to Plat I</span>
+        </GlassCard>
+        <GlassCard tint="#ff9a6b" className="gap-3">
+          <span className="font-sans text-label">Tinted card</span>
+          <Meter value={62} label="Win rate" />
+          <Button variant="champ" size="sm">
+            Primary in this tint
+          </Button>
+        </GlassCard>
+      </div>
+    </Section>
+
+    <Section title="Tooltip and time" id="tooltip">
+      <div className="flex flex-wrap items-center gap-8 font-sans text-label text-ink-muted">
+        <Tooltip label="Kill participation: the share of your team's kills you took part in.">KP</Tooltip>
+        <Tooltip label="Creep score: minions and monsters killed." side="top">
+          CS
+        </Tooltip>
+        <span>
+          Ended <RelativeTime time={now - 2 * 24 * 3_600_000} now={now} />
+        </span>
+      </div>
+    </Section>
+
+    <Section title="Skeleton" id="skeleton">
+      <SkeletonBar label="Loading the last 20 games" />
+      <SkeletonHero />
+      <div className="grid gap-5 md:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="flex flex-col gap-5">
+          <SkeletonCard media />
+          <SkeletonCard rows lines={4} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-3">
+          <SkeletonMatch />
+          <SkeletonLine width="40%" />
+        </div>
+      </div>
+    </Section>
+  </>
+);
+
+export default PrimitivesSection;
