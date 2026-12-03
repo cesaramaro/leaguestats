@@ -59,6 +59,19 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it("is a square for an icon alone, and swaps in the champ tint when selected", () => {
+    render(
+      <>
+        <Button variant="champ" size="icon-sm" icon="search" aria-label="Search" />
+        <Button selected>Champion 2</Button>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Search" })).toHaveClass("size-8", "cut-sm", "bg-champ");
+    const selected = screen.getByRole("button", { name: "Champion 2" });
+    expect(selected).toHaveClass("bg-champ/15");
+    expect(selected).not.toHaveClass("bg-fill-hover");
+  });
+
   it("swaps its variant's colors for the inert ones", () => {
     render(
       <Button variant="champ" inert>
