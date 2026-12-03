@@ -1,5 +1,6 @@
 import "server-only";
 import { testOrigin } from "@/lib/test-origin";
+import { demoEnabled, demoProfile } from "./demo";
 import { REGIONS, type Region } from "./regions";
 import type { RiotId } from "./riot-id";
 import type { Account, ChampionMastery, LeagueEntry, Match, ProfileResult, Summoner } from "./types";
@@ -72,9 +73,15 @@ const MATCH_COUNT = 10;
  * Everything the profile page needs, or null when the Riot ID doesn't exist (a 404, never a busy
  * server). Once the account and summoner are found, the rest is partial: ranks or champion mastery
  * that fail to load are null, and games that fail are counted in `missingMatches`, so the page keeps
- * what loaded and says what didn't.
+ * what loaded and says what didn't. With `DEMO_PROFILES=1`, the demo players are answered from
+ * made-up data instead (see `./demo`), which can also name the main's splash skin (`skin`); Riot
+ * doesn't say which skin a player uses, so real profiles show the default.
  */
 export async function getProfile(region: Region, riotId: RiotId): Promise<ProfileResult | null> {
+  const demo = demoEnabled() ? demoProfile(riotId) : null;
+  if (demo) {
+    return demo;
+  }
   const { platform, cluster, accounts } = REGIONS[region];
   const name = encodeURIComponent(riotId.gameName);
   const tag = encodeURIComponent(riotId.tagLine);

@@ -1,7 +1,9 @@
 import Footer from "@/components/layout/footer";
+import ProfileChips from "@/components/search/profile-chips";
 import RecentChips from "@/components/search/recent-chips";
 import SearchBar from "@/components/search/search-bar";
 import TopBar from "@/components/layout/top-bar";
+import { demoRiotIds } from "@/lib/riot/demo";
 import { getFeatured } from "./featured";
 import { FeaturedPicker, FeaturedSplash } from "./featured-splash";
 
@@ -12,6 +14,8 @@ import { FeaturedPicker, FeaturedSplash } from "./featured-splash";
  */
 const Home = async () => {
   const featured = await getFeatured();
+  // With demo profiles on, the made-up players are offered as chips, so visitors know what to search.
+  const demo = demoRiotIds().map((riotId) => ({ region: "na" as const, riotId }));
   return (
     <FeaturedSplash items={featured}>
       <div className="page-column grid min-h-screen grid-rows-[auto_1fr_auto] gap-4">
@@ -33,6 +37,7 @@ const Home = async () => {
           </p>
           <SearchBar />
           <RecentChips />
+          <ProfileChips label="Try" name="Demo profiles" profiles={demo} />
           <FeaturedPicker className="mt-4 lg:hidden" />
         </main>
         <div className="flex flex-col gap-6 pb-6 lg:flex-row lg:items-end lg:justify-between lg:pl-13">

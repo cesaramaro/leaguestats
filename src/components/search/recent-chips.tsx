@@ -1,12 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { readRecentSearches } from "@/lib/recent-searches";
-import { parseRiotId, riotIdSlug } from "@/lib/riot/riot-id";
-
-const CHIP_CLASSES =
-  "chamfer cut-sm inline-flex h-7 items-center gap-1.5 bg-fill px-2.5 font-sans text-xs font-semibold text-ink-muted no-underline backdrop-blur-glass hover:bg-fill-hover hover:text-ink focus-visible:inset-ring-2 focus-visible:inset-ring-champ focus-visible:outline-none pointer-coarse:h-9";
+import { parseRiotId } from "@/lib/riot/riot-id";
+import ProfileChips, { type ProfileChip } from "./profile-chips";
 
 /** Re-reads when another tab changes the list. */
 const subscribe = (onChange: () => void) => {
@@ -30,30 +27,11 @@ interface RecentChipsProps {
 const RecentChips = ({ className }: RecentChipsProps) => {
   const stored = useSyncExternalStore(subscribe, snapshot, () => "[]");
   const recents = JSON.parse(stored) as ReturnType<typeof readRecentSearches>;
-  if (recents.length === 0) {
-    return null;
-  }
-  return (
-    <nav aria-label="Recent searches" className={className}>
-      <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
-        <li className="mr-1 eyebrow text-shadow-art">Recent</li>
-        {recents.map(({ riotId, region }) => {
-          const id = parseRiotId(riotId, region);
-          if (!id) {
-            return null;
-          }
-          return (
-            <li key={`${region}/${riotId}`}>
-              <Link href={`/${region}/${riotIdSlug(id)}`} className={CHIP_CLASSES}>
-                <span translate="no">{id.gameName}</span>
-                <span className="font-mono text-data-sm text-ink-faint">#{id.tagLine}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  const profiles = recents.flatMap(({ riotId, region }): ProfileChip[] => {
+    const id = parseRiotId(riotId, region);
+    return id ? [{ region, riotId: id }] : [];
+  });
+  return <ProfileChips label="Recent" name="Recent searches" profiles={profiles} className={className} />;
 };
 
 export default RecentChips;

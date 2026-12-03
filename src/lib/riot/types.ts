@@ -95,4 +95,9 @@ export interface ProfileResult {
   profile: SummonerProfile;
   matches: Match[];
   missingMatches: number;
+  /**
+   * The main's splash skin. Riot doesn't say which skin a player uses, so real profiles show the
+   * default; only the demo players set it.
+   */
+  skin?: number;
 }

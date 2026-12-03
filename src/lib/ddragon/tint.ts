@@ -23,8 +23,8 @@ export async function tintFromImage(image: Buffer): Promise<string> {
   return champTint(averageColor(pixels));
 }
 
-async function sampleSplash(championKey: string): Promise<string | null> {
-  const res = await fetch(`${origin()}/cdn/img/champion/splash/${encodeURIComponent(championKey)}_0.jpg`, {
+async function sampleSplash(championKey: string, skin: number): Promise<string | null> {
+  const res = await fetch(`${origin()}/cdn/img/champion/splash/${encodeURIComponent(championKey)}_${skin}.jpg`, {
     cache: "no-store", // the tint is cached below; the image itself isn't needed again
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
@@ -38,15 +38,15 @@ async function sampleSplash(championKey: string): Promise<string | null> {
 }
 
 /**
- * The tint (`--champ`, a hex color) for a champion, computed on the server from its Data Dragon splash, so the page arrives
+ * The tint (`--champ`, a hex color) for a champion (its default skin unless `skin` says otherwise), computed on the server from its Data Dragon splash, so the page arrives
  * already tinted (no canvas, no CORS, no flash of the default color). Null when the champion has no
  * splash. Cached per champion for a day: splash URLs don't change with the patch, so the patch isn't
  * part of the key. A download that fails or times out throws and isn't cached, so the next view tries
  * again.
  */
-export function getChampionTint(championKey: string): Promise<string | null> {
+export function getChampionTint(championKey: string, skin = 0): Promise<string | null> {
   // "hex" names what's cached, so entries from when this cached an object aren't read back as one.
-  return unstable_cache(() => sampleSplash(championKey), ["champion-tint", "hex", championKey], {
+  return unstable_cache(() => sampleSplash(championKey, skin), ["champion-tint", "hex", championKey, String(skin)], {
     revalidate: REVALIDATE_SECONDS,
   })();
 }

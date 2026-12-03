@@ -12,6 +12,7 @@ describe("Data Dragon URLs", () => {
 
   it("builds unversioned splash and rune paths", () => {
     expect(championSplash("Ahri")).toBe(`${CDN}/img/champion/splash/Ahri_0.jpg`);
+    expect(championSplash("Soraka", 37)).toBe(`${CDN}/img/champion/splash/Soraka_37.jpg`);
     expect(runeStyleIcon(8100)).toBe(`${CDN}/img/perk-images/Styles/7200_Domination.png`);
     expect(runeStyleIcon(1)).toBeUndefined();
   });

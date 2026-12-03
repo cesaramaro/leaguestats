@@ -1,39 +1,25 @@
 import { summarizeMatch, type MatchSummary } from "@/lib/riot/match-summary";
+import { buildParticipant } from "@/lib/riot/build-participant";
 import type { LeagueEntry, Match, Participant, SummonerProfile } from "@/lib/riot/types";
 
 export function participant(overrides: Partial<Participant> = {}): Participant {
   return {
-    puuid: "puuid-ahri",
-    teamId: 100,
-    riotIdGameName: "Midnights TS",
-    riotIdTagline: "7777",
-    summonerName: "Midnights TS",
-    championId: 103,
-    championName: "Ahri",
-    champLevel: 18,
-    kills: 12,
-    deaths: 3,
-    assists: 9,
-    win: true,
-    item0: 3165,
-    item1: 3020,
-    item2: 4645,
-    item3: 3089,
-    item4: 3135,
-    item5: 0,
-    item6: 3340,
-    summoner1Id: 4,
-    summoner2Id: 14,
-    perks: {
-      styles: [
-        { style: 8100, selections: [{ perk: 8112 }] },
-        { style: 8200, selections: [{ perk: 8226 }] },
-      ],
-    },
-    totalMinionsKilled: 200,
-    neutralMinionsKilled: 12,
-    goldEarned: 14820,
-    totalDamageDealtToChampions: 28_400,
+    ...buildParticipant({
+      puuid: "puuid-ahri",
+      gameName: "Midnights TS",
+      tagLine: "7777",
+      teamId: 100,
+      win: true,
+      championId: 103,
+      championName: "Ahri",
+      kda: [12, 3, 9],
+      damage: 28_400,
+      cs: [200, 12],
+      gold: 14_820,
+      items: [3165, 3020, 4645, 3089, 3135, 0, 3340],
+      spells: [4, 14],
+      runes: [8100, 8112, 8200, 8226],
+    }),
     ...overrides,
   };
 }

@@ -45,6 +45,13 @@ describe("getChampionTint", () => {
     expect(fetchMock.mock.lastCall?.[0]).toBe("http://127.0.0.1:4010/cdn/img/champion/splash/MonkeyKing_0.jpg");
   });
 
+  it("samples another skin's splash when asked", async () => {
+    vi.stubEnv("DDRAGON_ORIGIN", "http://127.0.0.1:4010");
+    fetchMock.mockResolvedValue(new Response(new Uint8Array(await splash())));
+    await getChampionTint("Soraka", 37);
+    expect(fetchMock.mock.lastCall?.[0]).toBe("http://127.0.0.1:4010/cdn/img/champion/splash/Soraka_37.jpg");
+  });
+
   it("is null for a champion without a splash, so the answer can be cached", async () => {
     fetchMock.mockResolvedValue(new Response("", { status: 404 }));
     await expect(getChampionTint("Nobody")).resolves.toBeNull();

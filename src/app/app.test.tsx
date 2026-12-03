@@ -41,6 +41,20 @@ describe("pages", () => {
     expect(within(recent).getByRole("link", { name: /Caps/ })).toHaveAttribute("href", "/euw/Caps-EUW");
   });
 
+  it("home offers the demo profiles as chips when they're on", async () => {
+    vi.stubEnv("DEMO_PROFILES", "1");
+    render(await Home());
+    const demo = screen.getByRole("navigation", { name: "Demo profiles" });
+    expect(within(demo).getByRole("link", { name: /Foxfire/ })).toHaveAttribute("href", "/na/Foxfire-DEMO");
+    expect(within(demo).getAllByRole("link")).toHaveLength(4);
+    vi.unstubAllEnvs();
+  });
+
+  it("home has no demo chips by default", async () => {
+    render(await Home());
+    expect(screen.queryByRole("navigation", { name: "Demo profiles" })).not.toBeInTheDocument();
+  });
+
   it("about renders", () => {
     render(<About />);
     expect(screen.getByRole("heading", { name: "about" })).toBeInTheDocument();

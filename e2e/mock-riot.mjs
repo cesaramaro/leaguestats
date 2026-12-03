@@ -4,6 +4,8 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import process from "node:process";
+// Node runs TypeScript with its types stripped, so the mock builds its players like the app's tests.
+import { buildParticipant } from "../src/lib/riot/build-participant.ts";
 
 const PUUID = "puuid-midnights-ts";
 const now = Date.now();
@@ -16,38 +18,23 @@ const CHAMPIONS = {
   Teemo: { key: "17", name: "Teemo" },
 };
 
-const participant = (puuid, gameName, teamId, win, champion, [kills, deaths, assists], damage) => ({
-  puuid,
-  teamId,
-  riotIdGameName: gameName,
-  riotIdTagline: "7777",
-  championId: Number(CHAMPIONS[champion].key),
-  championName: champion,
-  champLevel: 18,
-  kills,
-  deaths,
-  assists,
-  win,
-  item0: 3165,
-  item1: 3020,
-  item2: 4645,
-  item3: 3089,
-  item4: 3135,
-  item5: 0,
-  item6: 3340,
-  summoner1Id: 4,
-  summoner2Id: 14,
-  perks: {
-    styles: [
-      { style: 8100, selections: [{ perk: 8112 }] },
-      { style: 8200, selections: [{ perk: 8226 }] },
-    ],
-  },
-  totalMinionsKilled: 200,
-  neutralMinionsKilled: 12,
-  goldEarned: 14820,
-  totalDamageDealtToChampions: damage,
-});
+const participant = (puuid, gameName, teamId, win, champion, kda, damage) =>
+  buildParticipant({
+    puuid,
+    gameName,
+    tagLine: "7777",
+    teamId,
+    win,
+    championId: Number(CHAMPIONS[champion].key),
+    championName: champion,
+    kda,
+    damage,
+    cs: [200, 12],
+    gold: 14_820,
+    items: [3165, 3020, 4645, 3089, 3135, 0, 3340],
+    spells: [4, 14],
+    runes: [8100, 8112, 8200, 8226],
+  });
 
 // The searched player's games, newest first: [champion, won, K/D/A, damage, queue, minutes ago, with Duo].
 const GAMES = [

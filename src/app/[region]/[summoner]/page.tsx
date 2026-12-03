@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const renderedAt = () => Date.now();
 
 /** A champion's tint as a hex color, or undefined when its art can't be read (the page's tint shows instead). */
-const tintFor = (key: string) =>
-  getChampionTint(key)
+const tintFor = (key: string, skin?: number) =>
+  getChampionTint(key, skin)
     .then((t) => t ?? undefined)
     .catch(() => undefined);
 
@@ -79,15 +79,20 @@ const Profile = async ({ region, riotId, queue }: ProfileProps) => {
 
   const mainChampion = data.profile.mastery?.[0]?.championId;
   const main = mainChampion === undefined ? undefined : champions.get(mainChampion);
-  const splash = main ? championSplash(main.key) : "/images/morgana.jpg";
+  const splash = main ? championSplash(main.key, data.skin) : "/images/morgana.jpg";
   // Tints are decoration too: the page's comes from the main, each match card's from the champion in
   // it. The page's is worth waiting for (up to the download's own timeout); a card's isn't, so the
   // cards wait briefly and show the page's tint until their champion's sample is cached.
   const keys = [...new Set(matches.flatMap((m) => (m.player ? [m.player.championKey] : [])))];
-  // One sample per champion, so a card of the main shares the page's.
-  const samples = new Map([...keys, ...(main ? [main.key] : [])].map((key) => [key, tintFor(key)]));
+  // One sample per champion, so a card of the main shares the page's (unless the page shows another skin).
+  const samples = new Map(keys.map((key) => [key, tintFor(key)]));
+  const mainTint = main
+    ? data.skin
+      ? tintFor(main.key, data.skin)
+      : (samples.get(main.key) ?? tintFor(main.key))
+    : undefined;
   const [tint, ...cardTints] = await Promise.all([
-    main ? samples.get(main.key) : undefined,
+    mainTint,
     ...keys.map((key) => withDeadline(samples.get(key) ?? Promise.resolve(undefined), CARD_TINT_WAIT_MS)),
   ]);
   const tints = new Map(keys.map((key, n) => [key, cardTints[n]]));
