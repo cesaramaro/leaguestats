@@ -12,14 +12,14 @@ const Spells = ({ player }: SpellsProps) => {
       <div className="flex shrink-0 md:shrink">
         {/* Summoner Spells */}
         <div className="flex flex-col justify-center gap-1 w-max">
-          <span className="flex h-30 rounded-lg overflow-hidden" />
-          <span className="flex h-30 rounded-lg overflow-hidden" />
+          <span className="flex h-8 rounded-md overflow-hidden" />
+          <span className="flex h-8 rounded-md overflow-hidden" />
         </div>
 
         {/* Runes */}
         <div className="flex flex-col justify-center pl-1 w-max">
-          <span className="flex h-20 rounded-lg overflow-hidden" />
-          <span className="flex h-20 rounded-lg overflow-hidden" />
+          <span className="flex h-5 rounded-md overflow-hidden" />
+          <span className="flex h-5 rounded-md overflow-hidden" />
         </div>
       </div>
     );
@@ -37,20 +37,20 @@ const Spells = ({ player }: SpellsProps) => {
     <div className="flex shrink-0 md:shrink">
       {/* Summoner Spells */}
       <div className="flex flex-col justify-center gap-1 w-max">
-        <span className="flex h-30 rounded-lg overflow-hidden">
+        <span className="flex h-8 rounded-md overflow-hidden">
           <Image className="object-cover" src={dSpell} alt="" width={30} height={30} />
         </span>
-        <span className="flex h-30 rounded-lg overflow-hidden">
+        <span className="flex h-8 rounded-md overflow-hidden">
           <Image className="object-cover" src={fSpell} alt="" width={30} height={30} />
         </span>
       </div>
 
       {/* Runes */}
       <div className="flex flex-col justify-center pl-1 w-max">
-        <span className="flex h-20 rounded-lg overflow-hidden">
+        <span className="flex h-5 rounded-md overflow-hidden">
           {rune1 ? <Image className="object-cover" src={rune1} alt="" width={20} height={20} /> : null}
         </span>
-        <span className="flex h-20 rounded-lg overflow-hidden">
+        <span className="flex h-5 rounded-md overflow-hidden">
           {rune2 ? <Image className="object-cover" src={rune2} alt="" width={20} height={20} /> : null}
         </span>
       </div>

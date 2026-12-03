@@ -15,7 +15,7 @@ const Time = ({ match }: TimeProps) => {
 
   return (
     <div className="flex flex-col place-items-center text-sm flex-1 md:flex-initial md:w-1/6 gap-1">
-      <div className="w-30">
+      <div className="w-8">
         <ClockIcon height="100%" />
       </div>
       <p className="flex">{duration}</p>

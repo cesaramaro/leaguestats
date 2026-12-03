@@ -133,7 +133,7 @@ describe("Card", () => {
     const { container } = render(<Card>x</Card>);
     const div = container.firstElementChild;
     expect(div?.className).not.toContain("undefined");
-    expect(div?.className).toContain("bg-(--champ)/80");
+    expect(div?.className).toContain("bg-(--tint)/80");
   });
 });
 

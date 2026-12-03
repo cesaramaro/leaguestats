@@ -49,9 +49,9 @@ describe("profile route", () => {
       <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" />,
     );
     const tint = (container.firstElementChild as HTMLElement).style;
-    expect(tint.getPropertyValue("--champ")).toBe("#c4304a");
-    expect(tint.getPropertyValue("--champ-dark")).toBe("#9b263b");
-    expect(tint.getPropertyValue("--champ-accent")).toBe("#dd4963");
+    expect(tint.getPropertyValue("--tint")).toBe("#c4304a");
+    expect(tint.getPropertyValue("--tint-dark")).toBe("#9b263b");
+    expect(tint.getPropertyValue("--tint-accent")).toBe("#dd4963");
   });
 
   it("has loading, not-found and error states", () => {

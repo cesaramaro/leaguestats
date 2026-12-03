@@ -52,10 +52,10 @@ export const BackgroundHome = ({ children, imageSrc = DEFAULT_BACKDROP }: Backgr
  *
  * @param children - html code between tags
  * @param imageSrc - string with image src as follows '/images/{image}'  
- * The gradient is the page tint, darker (`--champ-dark`, set by ProfileTint); gray without one (the default in globals.css).
+ * The gradient is the page tint, darker (`--tint-dark`, set by ProfileTint); gray without one (the default in globals.css).
  */
 export const BackgroundSummoner = ({ children, imageSrc = DEFAULT_BACKDROP }: BackgroundProps) => {
-  const darker = "var(--champ-dark)";
+  const darker = "var(--tint-dark)";
 
   // * creates styles for background and for gradient layer
   const style = {

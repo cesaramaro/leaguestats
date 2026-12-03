@@ -11,8 +11,8 @@ const Home = () => {
           <NavBar />
         </header>
         <div className="flex flex-col row-start-2 justify-center place-items-center">
-          <p className="font-Inter text-6xl sm:text-8xl font-black text-white text-center pb-6">nerf this.</p>
-          <span className="w-full max-w-640 px-4">
+          <p className="text-5xl sm:text-8xl font-black text-white text-center pb-6">nerf this.</p>
+          <span className="w-full max-w-160 px-4">
             {" "}
             <SearchBar />{" "}
           </span>

@@ -15,8 +15,8 @@ const OUTCOME_GRADIENT: Record<Outcome, string> = {
   remake: "linear-gradient(90deg, #89867f66 0%, #ffffff00 25%)",
 };
 
-/** Tinted glass: the page tint (`--champ`, set by ProfileTint) at 80%; black outside a profile (the default in globals.css). */
-const GLASS = "bg-(--champ)/80";
+/** Tinted glass: the page tint (`--tint`, set by ProfileTint) at 80%; black outside a profile (the default in globals.css). */
+const GLASS_CLASSES = "bg-(--tint)/80";
 
 /**
  * Wraps children in a rounded card. A match card also gets its result's color.
@@ -25,10 +25,10 @@ const GLASS = "bg-(--champ)/80";
  */
 const Card = ({ children, className, outcome }: CardProps) => {
   if (!outcome) {
-    return <div className={`${className ?? ""} ${GLASS} text-white rounded-2xl p-6`}>{children}</div>;
+    return <div className={`${className ?? ""} ${GLASS_CLASSES} text-white rounded-2xl p-6`}>{children}</div>;
   }
   return (
-    <div className={`${GLASS} rounded-2xl`}>
+    <div className={`${GLASS_CLASSES} rounded-2xl`}>
       <div
         className={`${className ?? ""} text-white rounded-2xl p-6`}
         style={{ background: OUTCOME_GRADIENT[outcome] }}

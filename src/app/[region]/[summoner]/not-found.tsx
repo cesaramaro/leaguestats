@@ -6,7 +6,7 @@ import { REGIONS } from "@/lib/riot/regions";
 const SummonerNotFound = () => {
   return (
     <BackgroundSummoner imageSrc={"/images/vex.jpg"}>
-      <div className="flex flex-col w-full max-w-1072 min-h-screen m-auto px-4 xl:px-0">
+      <div className="flex flex-col w-full max-w-268 min-h-screen m-auto px-4 xl:px-0">
         <NavBarWSearch />
 
         <div className="flex flex-col h-full place-content-center px-6 font-bold text-2xl sm:text-4xl text-gray-300">

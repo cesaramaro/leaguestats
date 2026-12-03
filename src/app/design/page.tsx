@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import TokensSection from "./tokens-section";
+
+export const metadata: Metadata = { title: "Design system", robots: { index: false, follow: false } };
+
+/**
+ * A preview of the design system's tokens and components, for checking them in a browser and for the
+ * end-to-end screenshots. It only exists where `DESIGN_PREVIEW=1` is set (the end-to-end tests set it,
+ * and so can `npm run dev`); everywhere else, including production, it's a 404.
+ */
+const DesignPage = async () => {
+  // Read the flag per request, not once at build time.
+  await connection();
+  if (process.env.DESIGN_PREVIEW !== "1") {
+    notFound();
+  }
+  return (
+    <main className="mx-auto flex max-w-290 flex-col gap-12 px-4 py-8 sm:px-6">
+      <h1 className="font-display font-expanded text-title">Design system</h1>
+      <TokensSection />
+    </main>
+  );
+};
+
+export default DesignPage;

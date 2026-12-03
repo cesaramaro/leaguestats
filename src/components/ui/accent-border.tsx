@@ -17,9 +17,9 @@ interface AccentBorderProps {
  */
 const AccentBorder = ({ children, borderRadius = "0px", borderWidth = "2px", className, name }: AccentBorderProps) => {
   const style = {
-    borderColor: "var(--champ-accent)",
-    backgroundColor: "var(--champ-accent-bg)",
-    color: "var(--champ-text)",
+    borderColor: "var(--tint-accent)",
+    backgroundColor: "var(--tint-accent-bg)",
+    color: "var(--tint-text)",
     borderRadius,
     borderWidth,
   };

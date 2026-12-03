@@ -1,0 +1,13 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import TokensSection from "./tokens-section";
+
+describe("design preview", () => {
+  it("shows every semantic color and a re-tinted subtree", () => {
+    render(<TokensSection />);
+    expect(screen.getByRole("heading", { name: "Colors" })).toBeInTheDocument();
+    expect(screen.getByText("champ-accent")).toBeInTheDocument();
+    expect(screen.getByTestId("tint-#ff9a6b").style.getPropertyValue("--champ")).toBe("#ff9a6b");
+    expect(screen.getByTestId("tint-default").getAttribute("style")).toBeNull();
+  });
+});

@@ -12,7 +12,7 @@ const About = () => {
         <header>
           <NavBar />
         </header>
-        <p className="font-Inter text-5xl sm:text-8xl font-black text-white text-center">🧍‍♂️ about 💅 </p>
+        <p className="text-5xl sm:text-8xl font-black text-white text-center">🧍‍♂️ about 💅 </p>
         <footer className="flex row-start-3 items-end place-content-center p-5">
           <Footer />
         </footer>

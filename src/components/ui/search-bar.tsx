@@ -17,8 +17,8 @@ const SearchBar = () => {
   const [state, action] = useActionState(searchSummoner, INITIAL);
 
   return (
-    <form action={action} className="relative flex font-Inter text-2xl justify-center">
-      <Card className="flex flex-row place-items-center w-full h-80 gap-6 focus-within:ring-2 focus-within:ring-white/80">
+    <form action={action} className="relative flex text-2xl justify-center">
+      <Card className="flex flex-row place-items-center w-full h-20 gap-6 focus-within:ring-2 focus-within:ring-white/80">
         {/* Each search that comes back remounts the field (it's keyed by the attempt), and after one
             that can't go anywhere it takes focus so the input can be fixed. Without JavaScript the
             server-rendered autofocus does the same. */}
@@ -48,7 +48,7 @@ const SearchBar = () => {
           className="focus-visible:outline-hidden bg-transparent font-semibold"
         >
           {Object.entries(REGIONS).map(([code, r]) => (
-            <option key={code} value={code} title={r.name} className="text-black">
+            <option key={code} value={code} title={r.name} className="bg-surface text-ink">
               {code.toUpperCase()}
             </option>
           ))}

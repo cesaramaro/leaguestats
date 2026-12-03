@@ -8,7 +8,7 @@ import Card from "./card";
  * Reusable component for navigation top bar
  * Contains Navigation Bar and Github Icon  
  * Stays fixed to the top and takes up screen widht
- * Contained withing a nav and with fixed h-20 height
+ * Contained withing a nav and with fixed h-[5rem] height
  * Navigation bar takes up only space needed
  * for its content and keeps to the left
  * Navigation bar should follow .card
@@ -17,8 +17,8 @@ import Card from "./card";
 
 const NavBar = () => {
   return (
-    <nav className="flex fixed w-full p-4 sm:p-6 font-Inter font-semibold text-xl sm:text-2xl">
-      <Card className="flex items-center h-80 card">
+    <nav className="flex fixed w-full p-6 font-semibold text-2xl">
+      <Card className="flex items-center h-20">
         <Link href={"/"} className="h-10">
           <LogoIcon height="100%" />
         </Link>
@@ -31,7 +31,7 @@ const NavBar = () => {
       </Card>
 
       <div className="flex items-center p-2 sm:p-6 justify-end ml-auto">
-        <a className=" text-white w-40" href="https://github.com/cesaramaro/leaguestats">
+        <a className="text-white w-10" href="https://github.com/cesaramaro/leaguestats">
           <GitHub height="100%" />
         </a>
       </div>

@@ -33,7 +33,7 @@ export default defineConfig({
       command: "npx next start -p 3100 -H 127.0.0.1",
       url: "http://127.0.0.1:3100",
       reuseExistingServer: !process.env.CI,
-      env: { RIOT_API_KEY: "e2e", RIOT_API_ORIGIN: MOCK, DDRAGON_ORIGIN: MOCK },
+      env: { RIOT_API_KEY: "e2e", RIOT_API_ORIGIN: MOCK, DDRAGON_ORIGIN: MOCK, DESIGN_PREVIEW: "1" },
     },
   ],
 });

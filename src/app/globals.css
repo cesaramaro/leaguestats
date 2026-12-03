@@ -1,54 +1,237 @@
-/* Unlayered on purpose: naming `base` here first would put it ahead of Tailwind's `theme` layer. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
-
 @import "tailwindcss";
 
 /*
-  The page tint's defaults outside a profile (Home, About, and the profile's loading, error and
-  not-found screens): black glass, a gray backdrop and gray accent borders. On a profile,
-  ProfileTint sets each of these from the main champion's splash.
+  Design tokens, in two tiers.
+
+  Primitives say what a value is. They are plain custom properties, not theme variables, so Tailwind
+  never turns them into utilities: components can't reach for `neutral-950` or `violet-300`.
+
+  Semantic tokens say what a value is for, and each aliases one primitive. Components use these only.
+  Retune a primitive to change the palette; re-point an alias to change a role. Setting `--champ` and
+  `--champ-accent` on an element re-tints everything inside it, which is what a champion tint will do.
 */
 :root {
-  --champ: #000000;
-  --champ-dark: #666666;
-  --champ-accent: #999999;
-  --champ-accent-bg: #b2b2b2;
-  --champ-text: #4d4d4d;
-}
+  /* Primitives */
+  --neutral-950: #0b0a10;
+  --neutral-900: #16141d;
+  --neutral-800: #24212d;
+  --neutral-400: #9a97a6;
+  --neutral-200: #cfcdd8;
+  --neutral-0: #ffffff;
+  --glass-950-a85: rgb(14 13 20 / 0.85);
+  --neutral-950-a88: rgb(11 10 16 / 0.88);
+  --white-a06: rgb(255 255 255 / 0.06);
+  --white-a07: rgb(255 255 255 / 0.07);
+  --white-a10: rgb(255 255 255 / 0.1);
+  --white-a12: rgb(255 255 255 / 0.12);
+  --white-a16: rgb(255 255 255 / 0.16);
+  --black-a35: rgb(0 0 0 / 0.35);
+  --black-a45: rgb(0 0 0 / 0.45);
+  --black-a85: rgb(0 0 0 / 0.85);
+  --violet-300: #b49cff;
+  --violet-975: #14101f;
+  --lime-200: #e2f7a1;
+  --red-400: #ff5c6c;
+  --teal-300: #5eead4;
+  --yellow-300: #fde047;
+  --orange-400: #fb923c;
+  --pink-400: #f472b6;
 
-@theme {
-  --spacing-20: 1.25rem;
-  --spacing-25: 1.563rem;
-  --spacing-30: 1.875rem;
-  --spacing-35: 2.188rem;
-  --spacing-40: 2.5rem;
-  --spacing-45: 2.813rem;
-  --spacing-80: 5rem;
-  --spacing-100: 6.25rem;
-  --spacing-115: 7.188rem;
-  --spacing-150: 9.375rem;
-  --spacing-165: 10.313rem;
-  --spacing-280: 17.5rem;
-  --spacing-300: 18.75rem;
-  --spacing-500: 31.25rem;
-  --spacing-550: 34.375rem;
-  --spacing-600: 37.5rem;
-  --spacing-640: 40rem;
-  --spacing-660: 41.25rem;
-  --spacing-700: 43.75rem;
-  --spacing-1072: 67rem;
-  --spacing-1080: 67.5rem;
+  /* Semantic colors */
+  --ground: var(--neutral-950);
+  --surface: var(--neutral-900);
+  --surface-raised: var(--neutral-800);
+  --glass: var(--glass-950-a85);
+  --scrim: var(--neutral-950-a88);
+  --glass-edge: var(--white-a07);
+  --glass-edge-strong: var(--white-a16);
+  --glass-highlight: var(--white-a06);
+  --fill: var(--white-a07);
+  --fill-hover: var(--white-a12);
+  --well: var(--black-a35);
+  --veil: var(--black-a45);
+  --vignette: var(--black-a85);
+  --line: var(--white-a10);
+  --ink: var(--neutral-0);
+  --ink-muted: var(--neutral-200);
+  --ink-faint: var(--neutral-400);
+  --champ: var(--violet-300);
+  --champ-ink: var(--violet-975);
+  --champ-accent: var(--lime-200);
+  --danger: var(--red-400);
+  --warn: var(--yellow-300);
+  --stat-cs: var(--teal-300);
+  --stat-gold: var(--yellow-300);
+  --stat-dmg: var(--orange-400);
+  --stat-kp: var(--pink-400);
+
+  /* Chamfer sizes: how deep the 45° cut on solid controls goes. */
+  --cut-xs: 3px;
+  --cut-sm: 6px;
+  --cut-md: 10px;
+  --cut-lg: 16px;
+
+  /* Text set straight on art: the wordmark and the hero name. */
+  --shadow-text: 0 2px 24px rgb(0 0 0 / 0.55);
 }
 
 /*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
+  The current cards' tint defaults outside a profile (Home, About, and the profile's loading, error
+  and not-found screens): black glass, a gray backdrop and gray accent borders. On a profile,
+  ProfileTint sets each of these from the main champion's splash.
 */
+:root {
+  --tint: #000000;
+  --tint-dark: #666666;
+  --tint-accent: #999999;
+  --tint-accent-bg: #b2b2b2;
+  --tint-text: #4d4d4d;
+}
+
+/*
+  The semantic colors as utilities (`bg-champ`, `text-ink-muted`, `bg-champ/15`). `inline` makes each
+  utility read the token variable itself, so a `--champ` set on an element re-tints its subtree.
+*/
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-glass: var(--glass);
+  --color-scrim: var(--scrim);
+  --color-glass-edge: var(--glass-edge);
+  --color-glass-edge-strong: var(--glass-edge-strong);
+  --color-glass-highlight: var(--glass-highlight);
+  --color-fill: var(--fill);
+  --color-fill-hover: var(--fill-hover);
+  --color-well: var(--well);
+  --color-veil: var(--veil);
+  --color-vignette: var(--vignette);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-champ: var(--champ);
+  --color-champ-ink: var(--champ-ink);
+  --color-champ-accent: var(--champ-accent);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-stat-cs: var(--stat-cs);
+  --color-stat-gold: var(--stat-gold);
+  --color-stat-dmg: var(--stat-dmg);
+  --color-stat-kp: var(--stat-kp);
+
+  /* The families come from next/font (see the root layout). */
+  --font-display: var(--font-archivo), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@theme {
+  /* The body text weight, between normal (400) and medium (500): `font-book`. */
+  --font-weight-book: 450;
+
+  /* Type styles: `text-wordmark` … `text-data-sm`. Pair with a family and, for Archivo, a width. */
+  --text-wordmark: 144px;
+  --text-wordmark--line-height: 0.82;
+  --text-wordmark--letter-spacing: -0.045em;
+  --text-wordmark--font-weight: var(--font-weight-black);
+  --text-hero: 56px;
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: var(--font-weight-black);
+  --text-title: 36px;
+  --text-title--line-height: 40px;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: var(--font-weight-extrabold);
+  --text-numeral: 30px;
+  --text-numeral--line-height: 32px;
+  --text-numeral--letter-spacing: -0.01em;
+  --text-numeral--font-weight: var(--font-weight-extrabold);
+  --text-result: 28px;
+  --text-result--line-height: 28px;
+  --text-result--font-weight: var(--font-weight-black);
+  --text-stat-lg: 24px;
+  --text-stat-lg--line-height: 28px;
+  --text-stat-lg--font-weight: var(--font-weight-extrabold);
+  --text-search: 18px;
+  --text-search--line-height: 24px;
+  --text-search--font-weight: var(--font-weight-medium);
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-body--font-weight: var(--font-weight-book);
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-label--font-weight: var(--font-weight-semibold);
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
+  --text-overline--letter-spacing: 0.12em;
+  --text-overline--font-weight: var(--font-weight-semibold);
+  --text-data: 12px;
+  --text-data--line-height: 16px;
+  --text-data--font-weight: var(--font-weight-medium);
+  --text-data-sm: 11px;
+  --text-data-sm--line-height: 14px;
+  --text-data-sm--font-weight: var(--font-weight-medium);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-card: 0 10px 30px -10px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --shadow-card-hover: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.5);
+
+  --drop-shadow-art: 0 2px 24px rgb(0 0 0 / 0.55);
+
+  --blur-glass: 18px;
+
+  /* Container-query breakpoints: components respond to their own width. */
+  --container-sm: 24rem;
+  --container-md: 28rem;
+  --container-lg: 32rem;
+  --container-xl: 36rem;
+  --container-2xl: 42rem;
+  --container-3xl: 48rem;
+  --container-4xl: 56rem;
+}
+
+/* Archivo's width axis: Expanded is the brand voice, Condensed the scoreboard voice. */
+@utility font-expanded {
+  font-stretch: 125%;
+}
+
+@utility font-wide {
+  font-stretch: 115%;
+}
+
+@utility font-narrow {
+  font-stretch: 80%;
+}
+
+@utility font-condensed {
+  font-stretch: 75%;
+}
+
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /*
+    The default border color has changed to `currentcolor` in Tailwind CSS v4,
+    so we've added these compatibility styles to make sure everything still
+    looks the same as it did with Tailwind CSS v3.
+
+    If we ever want to remove these styles, we need to add an explicit border
+    color utility to any element that depends on these defaults.
+  */
   *,
   ::after,
   ::before,
