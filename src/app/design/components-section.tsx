@@ -37,7 +37,7 @@ const ComponentsSection = () => (
 
     <Section title="Stats, KDA and form" id="stats">
       <div className="grid gap-5 md:grid-cols-3">
-        <GlassCard className="flex-col">
+        <GlassCard className="gap-5">
           <KDA kills={12} deaths={3} assists={9} />
           <KDA kills={7} deaths={0} assists={11} />
           <StatList cs={212} minutes={31} gold={14_820} damage={186_400} kp={64} layout="grid" />
@@ -45,7 +45,7 @@ const ComponentsSection = () => (
         <GlassCard>
           <FormGuide results={["W", "W", "W", "L", "R", "W", "L", "L", "W", "W"]} />
         </GlassCard>
-        <GlassCard className="flex-col">
+        <GlassCard>
           <StatList cs={98} minutes={0} gold={950} damage={600} kp={null} inline />
         </GlassCard>
       </div>

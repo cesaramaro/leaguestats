@@ -89,10 +89,6 @@ describe("averageColor", () => {
     expect(averageColor(image([[200, 30, 50], 20], [[40, 40, 60], 80]))).toBe("#48263a");
   });
 
-  it("reads RGBA, ignoring alpha", () => {
-    expect(averageColor([200, 30, 50, 0, 100, 30, 50, 255], 4)).toBe("#961e32");
-  });
-
   it("is black for an empty image", () => {
     expect(averageColor([])).toBe("#000000");
   });

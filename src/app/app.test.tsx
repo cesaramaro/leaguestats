@@ -83,7 +83,7 @@ describe("profile route", () => {
 
   it("has loading, not-found and error states", () => {
     const { container, unmount } = render(<LoadingProfile />);
-    expect(container.querySelector(".animate-shimmer")).toBeInTheDocument();
+    expect(container.querySelector(".skeleton")).toBeInTheDocument();
     unmount();
     render(<SummonerNotFound />);
     expect(screen.getByText(/couldn't find that summoner/)).toBeInTheDocument();
