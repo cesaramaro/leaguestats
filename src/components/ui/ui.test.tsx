@@ -10,9 +10,24 @@ import Loading from "./loading";
 import NavBar from "./nav-bar";
 import NavBarWSearch from "./nav-bar-with-search";
 import SearchBar from "./search-bar";
+import VercelInsights from "./vercel-insights";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const insights = vi.hoisted(() => ({ analytics: vi.fn(), speedInsights: vi.fn() }));
+vi.mock("@vercel/analytics/next", () => ({
+  Analytics: (props: unknown) => {
+    insights.analytics(props);
+    return null;
+  },
+}));
+vi.mock("@vercel/speed-insights/next", () => ({
+  SpeedInsights: (props: unknown) => {
+    insights.speedInsights(props);
+    return null;
+  },
+}));
 
 describe("SearchBar", () => {
   beforeEach(() => {
@@ -198,5 +213,19 @@ describe("useDominantColor", () => {
   it("does nothing without a source", () => {
     const { result } = renderHook(() => useDominantColor(undefined));
     expect(result.current).toEqual({ data: undefined, loading: false, error: undefined });
+  });
+});
+
+describe("VercelInsights", () => {
+  it("redacts profile URLs in both Web Analytics and Speed Insights", () => {
+    render(<VercelInsights />);
+    for (const component of [insights.analytics, insights.speedInsights]) {
+      const { beforeSend } = component.mock.lastCall?.[0] as {
+        beforeSend: (event: { type: string; url: string }) => { url: string } | null;
+      };
+      expect(beforeSend({ type: "pageview", url: "https://x.gg/na/Midnights%20TS-7777" })?.url).toBe(
+        "https://x.gg/[region]/[summoner]",
+      );
+    }
   });
 });
