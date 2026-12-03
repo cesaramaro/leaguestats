@@ -17,7 +17,6 @@ const ComponentsSection = () => (
   <>
     <Section title="SearchBar" id="search">
       <SearchBar shortcut={false} />
-      <SearchBar size="sm" shortcut={false} />
       <div className="max-w-140">
         <SearchBar inline shortcut={false} />
       </div>

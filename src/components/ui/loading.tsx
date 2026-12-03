@@ -1,24 +1,28 @@
 import { SkeletonBar, SkeletonCard, SkeletonMatch } from "./skeleton";
-import NavBarWSearch from "@/components/ui/nav-bar-with-search";
-import { BackgroundSummoner } from "@/components/ui/background-layer";
+import Footer from "@/components/layout/footer";
+import Backdrop from "@/components/layout/backdrop";
+import ProfileLayout from "@/components/layout/profile-layout";
+import TopBar from "@/components/layout/top-bar";
 
 /** The profile in skeletons while it loads. The not-found screen is its own page (not-found.tsx). */
 const Loading = () => {
   return (
-    <BackgroundSummoner>
+    <Backdrop fade>
       <SkeletonBar label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
-      <div className="w-full max-w-268 m-auto px-4 xl:px-0">
-        <NavBarWSearch />
-        <div className="flex flex-col items-center xl:flex-row xl:items-start justify-center gap-6">
-          <SkeletonCard media lines={2} className="w-75" />
-          <div className="flex w-175 flex-col gap-6">
+      <TopBar className="mx-auto max-w-page px-4 sm:px-6" />
+      <ProfileLayout
+        className="pt-8 pb-12"
+        aside={<SkeletonCard media lines={2} />}
+        main={
+          <>
             <SkeletonMatch />
             <SkeletonMatch />
             <SkeletonMatch />
-          </div>
-        </div>
-      </div>
-    </BackgroundSummoner>
+          </>
+        }
+      />
+      <Footer className="px-4 pb-6 sm:px-6" />
+    </Backdrop>
   );
 };
 

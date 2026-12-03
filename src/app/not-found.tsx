@@ -1,21 +1,15 @@
-import Link from "next/link";
-import NavBar from "@/components/ui/nav-bar";
-import { BackgroundHome } from "@/components/ui/background-layer";
+import Button from "@/components/ui/button";
+import PageShell from "@/components/layout/page-shell";
 
 const NotFound = () => {
   return (
-    <BackgroundHome imageSrc="/images/morgana.jpg">
-      <div className="flex flex-col min-h-screen w-full">
-        <NavBar />
-        <div className="flex flex-col flex-1 justify-center items-center gap-6 text-white">
-          <p className="text-8xl font-black">404</p>
-          <p className="text-2xl font-semibold">This page doesn&apos;t exist.</p>
-          <Link href="/" className="text-xl underline underline-offset-4">
-            Back home
-          </Link>
-        </div>
-      </div>
-    </BackgroundHome>
+    <PageShell src="/images/morgana.jpg" muted className="flex-col items-center justify-center gap-6 text-center">
+      <p className="m-0 font-display text-display-lg text-hollow font-expanded">404</p>
+      <h1 className="m-0 font-sans text-search text-ink-muted">This page doesn&apos;t exist.</h1>
+      <Button href="/" variant="champ">
+        Back home
+      </Button>
+    </PageShell>
   );
 };
 

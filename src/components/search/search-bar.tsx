@@ -35,9 +35,7 @@ const typing = (target: EventTarget | null) =>
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
 interface SearchBarProps {
-  /** `lg` for the home hero; `sm` for a page's own search. */
-  size?: "lg" | "sm";
-  /** The compact bar inside the TopBar. */
+  /** The compact bar inside the TopBar; without it, the large hero search on Home. */
   inline?: boolean;
   /** Focuses the search when "/" is pressed anywhere on the page. One search per page should have it. */
   shortcut?: boolean;
@@ -58,7 +56,7 @@ interface SearchBarProps {
  *
  * Only `#` splits the name from the tag: dashes belong to names.
  */
-const SearchBar = ({ size = "lg", inline = false, shortcut = true }: SearchBarProps) => {
+const SearchBar = ({ inline = false, shortcut = true }: SearchBarProps) => {
   // useActionState reads its initial state once, on mount.
   const [state, action, pending] = useActionState(
     searchSummoner,
@@ -107,7 +105,6 @@ const SearchBar = ({ size = "lg", inline = false, shortcut = true }: SearchBarPr
   const options = suggestions.length + (needle ? 1 : 0);
   const listOpen = open && options > 0;
   const missingTag = needle.length > 2 && !value.includes("#");
-  const small = size === "sm" || inline;
 
   const change = (next: string) => {
     setValue(next);
@@ -184,15 +181,10 @@ const SearchBar = ({ size = "lg", inline = false, shortcut = true }: SearchBarPr
         className={
           inline
             ? "relative flex h-10 items-center gap-2 rounded-md bg-fill pr-1 pl-3 text-sm inset-ring inset-ring-glass-edge focus-within:bg-surface focus-within:ring-2 focus-within:ring-champ hover:bg-fill-hover"
-            : cx(
-                "glass lit-edge relative flex items-center rounded-lg pr-2 focus-within:shadow-[var(--shadow-card),0_0_0_2px_var(--champ)]",
-                size === "sm"
-                  ? "h-13 gap-2 pl-4 text-body/5 font-medium"
-                  : "h-14 gap-3 pl-4 text-base @md:h-16 @md:pl-5 @md:text-search",
-              )
+            : "glass lit-edge relative flex h-14 items-center gap-3 rounded-lg pr-2 pl-4 text-base focus-within:shadow-[var(--shadow-card),0_0_0_2px_var(--champ)] @md:h-16 @md:pl-5 @md:text-search"
         }
       >
-        <Icon name="search" size={small ? 15 : 18} className="text-ink-faint" />
+        <Icon name="search" size={inline ? 15 : 18} className="text-ink-faint" />
         {/* Keyed by the count of searches that came back, so the field remounts after each one and,
             when it couldn't go anywhere, takes focus to be fixed (server-rendered too, without JS). */}
         <input
@@ -218,7 +210,7 @@ const SearchBar = ({ size = "lg", inline = false, shortcut = true }: SearchBarPr
           required
           autoComplete="off"
           spellCheck={false}
-          placeholder={small ? "name#tag…" : "Search a Riot ID, name#tag…"}
+          placeholder={inline ? "name#tag…" : "Search a Riot ID, name#tag…"}
           aria-label="Riot ID"
           role="combobox"
           aria-autocomplete="list"
@@ -229,7 +221,7 @@ const SearchBar = ({ size = "lg", inline = false, shortcut = true }: SearchBarPr
           aria-invalid={state.error ? true : undefined}
           className="min-w-0 flex-1 border-0 bg-transparent font-semibold text-ink outline-none placeholder:font-book placeholder:text-ink-faint"
         />
-        {shortcut && !value && !small ? (
+        {shortcut && !value && !inline ? (
           <kbd
             title="Press / to search"
             className="chamfer cut-xs hidden h-5 min-w-5 place-items-center bg-fill px-1.5 font-mono text-xs leading-none text-ink-faint @sm:inline-grid"
@@ -273,7 +265,7 @@ const SearchBar = ({ size = "lg", inline = false, shortcut = true }: SearchBarPr
           loading={pending}
           aria-label="Search"
           // The hero's grows with its field.
-          className={inline || size === "sm" ? undefined : "@md:size-12"}
+          className={inline ? undefined : "@md:size-12"}
         />
 
         <ul

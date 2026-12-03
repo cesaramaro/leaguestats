@@ -27,7 +27,7 @@ describe("design preview", () => {
 
   it("shows every component, with working filters and a dismissible toast", async () => {
     render(<ComponentsSection />);
-    expect(screen.getAllByRole("search")).toHaveLength(3);
+    expect(screen.getAllByRole("search")).toHaveLength(2);
     await userEvent.click(screen.getByRole("button", { name: "Remove Ahri filter" }));
     expect(screen.queryByRole("button", { name: "Remove Ahri filter" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Result/ }));

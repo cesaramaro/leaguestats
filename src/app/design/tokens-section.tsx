@@ -27,6 +27,10 @@ const COLORS = [
 
 const TYPE = [
   ["text-wordmark", "font-display font-expanded", "nerf this."],
+  ["text-display-xl", "font-display font-expanded", "404"],
+  ["text-display-lg", "font-display font-expanded", "404"],
+  ["text-display-md", "font-display font-expanded", "nerf this."],
+  ["text-display-sm", "font-display font-expanded", "Midnights TS"],
   ["text-hero", "font-display font-expanded", "Midnights TS"],
   ["text-title", "font-display font-expanded", "We couldn't find that summoner"],
   ["text-numeral", "font-display font-condensed", "55%"],

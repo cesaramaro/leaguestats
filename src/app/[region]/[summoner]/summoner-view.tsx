@@ -1,7 +1,9 @@
 import SummonerCard from "@/components/summoner/summoner-card";
 import ProfileTint from "@/components/summoner/profile-tint";
-import NavBarWSearch from "@/components/ui/nav-bar-with-search";
-import { BackgroundSummoner } from "@/components/ui/background-layer";
+import Backdrop from "@/components/layout/backdrop";
+import ProfileLayout from "@/components/layout/profile-layout";
+import TopBar from "@/components/layout/top-bar";
+import Footer from "@/components/layout/footer";
 import Matches from "@/components/match/matches";
 import type { ChampionTint } from "@/lib/ddragon/tint";
 import type { MatchSummary } from "@/lib/riot/match-summary";
@@ -27,24 +29,20 @@ interface Props {
 const SummonerView = ({ profile, matches, version, splash, tint, now }: Props) => {
   return (
     <ProfileTint tint={tint}>
-      <BackgroundSummoner imageSrc={splash}>
-        <div className="w-full max-w-268 m-auto xl:overflow-hidden">
-          <div className="px-4 xl:fixed xl:px-0">
-            <NavBarWSearch />
-            <div className="flex justify-center xl:block xl:pl-6">
-              <SummonerCard profile={profile} version={version} />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-center xl:justify-end w-full max-w-270 xl:h-screen m-auto py-6 xl:pb-0 xl:pt-32">
-          <div className="w-full xl:w-auto xl:overflow-y-auto">
-            <div className="px-4 xl:px-0 xl:mr-5">
+      <Backdrop src={splash} tint={tint?.champ} fade>
+        <TopBar patch={version} className="mx-auto max-w-page px-4 sm:px-6" />
+        <ProfileLayout
+          className="pt-8 pb-12"
+          aside={<SummonerCard profile={profile} version={version} />}
+          main={
+            // The match cards keep their fixed width for now; on narrow screens they scroll inside here.
+            <div className="overflow-x-auto">
               <Matches matches={matches} version={version} now={now} />
             </div>
-          </div>
-        </div>
-      </BackgroundSummoner>
+          }
+        />
+        <Footer patch={version} className="px-4 pb-6 sm:px-6" />
+      </Backdrop>
     </ProfileTint>
   );
 };

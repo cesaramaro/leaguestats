@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
-import NavBar from "@/components/ui/nav-bar";
-import Footer from "@/components/layout/footer";
-import { BackgroundHome } from "@/components/ui/background-layer";
+import PageShell from "@/components/layout/page-shell";
 
 export const metadata: Metadata = { title: "About" };
 
 const About = () => {
   return (
-    <BackgroundHome imageSrc="/images/ahri.jpg">
-      <div className="grid grid-cols-1 grid-rows-3 min-h-screen w-full" id="home">
-        <header>
-          <NavBar />
-        </header>
-        <p className="text-5xl sm:text-8xl font-black text-white text-center">🧍‍♂️ about 💅 </p>
-        <footer className="flex row-start-3 items-end place-content-center p-5">
-          <Footer />
-        </footer>
-      </div>
-    </BackgroundHome>
+    <PageShell
+      src="/images/ahri.jpg"
+      links={[{ label: "About", href: "/about", active: true }]}
+      className="items-center justify-center"
+    >
+      <h1 className="m-0 text-center font-display text-title text-shadow-art font-expanded sm:text-hero sm:leading-none">
+        about
+      </h1>
+    </PageShell>
   );
 };
 

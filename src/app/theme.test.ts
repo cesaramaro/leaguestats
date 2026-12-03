@@ -56,6 +56,7 @@ describe("signature utilities", () => {
     "cut-lg",
     "glass",
     "glass-plain",
+    "champ-ground",
     "lit-edge",
     "lit-edge-hover",
     "text-hollow",

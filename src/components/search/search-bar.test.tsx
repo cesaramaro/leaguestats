@@ -184,7 +184,7 @@ describe("SearchBar", () => {
 
   it("picks a suggestion with the mouse", async () => {
     localStorage.setItem("nt-recent-searches", JSON.stringify([{ riotId: "Caps#EUW", region: "euw" }]));
-    render(<SearchBar size="sm" />);
+    render(<SearchBar />);
     await userEvent.click(riotId());
     fireEvent.mouseDown(screen.getByRole("option", { name: /Caps/ }));
     await waitFor(() => {

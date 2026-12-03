@@ -1,27 +1,23 @@
-import NavBar from "@/components/ui/nav-bar";
-import SearchBar from "@/components/search/search-bar";
 import Footer from "@/components/layout/footer";
-import { BackgroundHome } from "@/components/ui/background-layer";
+import SearchBar from "@/components/search/search-bar";
+import Backdrop from "@/components/layout/backdrop";
+import TopBar from "@/components/layout/top-bar";
 
 const Home = () => {
   return (
-    <BackgroundHome imageSrc="/images/beemo.jpg">
-      <div className="grid grid-cols-1 grid-rows-3 min-h-screen w-full" id="home">
-        <header>
-          <NavBar />
-        </header>
-        <div className="flex flex-col row-start-2 justify-center place-items-center">
-          <p className="text-5xl sm:text-8xl font-black text-white text-center pb-6">nerf this.</p>
-          <span className="w-full max-w-160 px-4">
-            {" "}
-            <SearchBar />{" "}
-          </span>
-        </div>
-        <footer className="flex row-start-3 items-end place-content-center p-5">
-          <Footer />
-        </footer>
+    <Backdrop src="/images/beemo.jpg" credit="Beemo">
+      <div className="mx-auto flex min-h-screen max-w-page flex-col px-4 sm:px-6">
+        {/* The hero search is the page, so the bar has none. */}
+        <TopBar transparent search={false} />
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col items-center justify-center gap-6 outline-none">
+          <h1 className="m-0 text-center font-display text-display-md leading-wordmark tracking-wordmark text-shadow-art font-expanded sm:text-display-lg">
+            nerf this.
+          </h1>
+          <SearchBar />
+        </main>
+        <Footer className="pb-6" />
       </div>
-    </BackgroundHome>
+    </Backdrop>
   );
 };
 

@@ -17,10 +17,12 @@ vi.mock("next/image", () => ({
     alt,
     fill: _fill,
     priority: _priority,
+    preload: _preload,
     ...rest
   }: Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
     src: string | { src: string };
     fill?: boolean;
     priority?: boolean;
+    preload?: boolean;
   }) => createElement("img", { ...rest, alt, src: typeof src === "string" ? src : src.src }),
 }));

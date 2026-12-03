@@ -19,13 +19,13 @@ vi.mock("@/lib/search-action", () => ({ searchSummoner: vi.fn() }));
 describe("pages", () => {
   it("home has the title and search", () => {
     render(<Home />);
-    expect(screen.getByText("nerf this.", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "nerf this." })).toBeInTheDocument();
     expect(screen.getByLabelText("Riot ID")).toBeInTheDocument();
   });
 
   it("about renders", () => {
     render(<About />);
-    expect(screen.getByText(/about/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "about" })).toBeInTheDocument();
   });
 
   it("404 links home", () => {
@@ -49,7 +49,7 @@ describe("profile route", () => {
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
     expect(container.querySelector('img[src*="/cdn/16.1.1/img/item/"]')).toBeInTheDocument();
-    expect(container.querySelector<HTMLElement>("#summoner-bg")?.style.backgroundImage).toContain("/splash.jpg");
+    expect(container.querySelector("[data-testid=backdrop-art] img")?.getAttribute("src")).toContain("/splash.jpg");
   });
 
   it("tints the page with the main champion through CSS variables", () => {

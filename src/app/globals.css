@@ -136,11 +136,34 @@
   /* The body text weight, between normal (400) and medium (500): `font-book`. */
   --font-weight-book: 450;
 
+  /* Tracking and leading the type styles share: `tracking-wordmark`, `leading-wordmark` and so on. */
+  --tracking-wordmark: -0.045em;
+  --tracking-display: -0.04em;
+  --tracking-overline: 0.12em;
+  --leading-wordmark: 0.82;
+
   /* Type styles: `text-wordmark` … `text-data-sm`. Pair with a family and, for Archivo, a width. */
   --text-wordmark: 144px;
-  --text-wordmark--line-height: 0.82;
-  --text-wordmark--letter-spacing: -0.045em;
+  --text-wordmark--line-height: var(--leading-wordmark);
+  --text-wordmark--letter-spacing: var(--tracking-wordmark);
   --text-wordmark--font-weight: var(--font-weight-black);
+  /* The display ramp, for big type set on its own: 404s, page names, the home wordmark at smaller sizes. */
+  --text-display-xl: 128px;
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: var(--tracking-display);
+  --text-display-xl--font-weight: var(--font-weight-black);
+  --text-display-lg: 96px;
+  --text-display-lg--line-height: 1;
+  --text-display-lg--letter-spacing: var(--tracking-display);
+  --text-display-lg--font-weight: var(--font-weight-black);
+  --text-display-md: 64px;
+  --text-display-md--line-height: 1;
+  --text-display-md--letter-spacing: var(--tracking-display);
+  --text-display-md--font-weight: var(--font-weight-black);
+  --text-display-sm: 40px;
+  --text-display-sm--line-height: 1;
+  --text-display-sm--letter-spacing: var(--tracking-display);
+  --text-display-sm--font-weight: var(--font-weight-black);
   --text-hero: 56px;
   --text-hero--line-height: 0.95;
   --text-hero--letter-spacing: -0.03em;
@@ -171,7 +194,7 @@
   --text-label--font-weight: var(--font-weight-semibold);
   --text-overline: 11px;
   --text-overline--line-height: 16px;
-  --text-overline--letter-spacing: 0.12em;
+  --text-overline--letter-spacing: var(--tracking-overline);
   --text-overline--font-weight: var(--font-weight-semibold);
   --text-data: 12px;
   --text-data--line-height: 16px;
@@ -179,6 +202,9 @@
   --text-data-sm: 11px;
   --text-data-sm--line-height: 14px;
   --text-data-sm--font-weight: var(--font-weight-medium);
+
+  /* The page column: content and bars line up on it. `max-w-page`. */
+  --container-page: 1160px;
 
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -295,6 +321,14 @@
   --tint-accent: rgb(from var(--tint) calc(r + 25) calc(g + 25) calc(b + 25));
   --tint-accent-bg: rgb(from var(--tint-accent) calc(r + 25) calc(g + 25) calc(b + 25));
   --tint-text: hsl(from var(--tint) h s calc(l - 20));
+}
+
+/*
+  The page's ground with the champ wash mixed in, so the splash fades into the champion's color instead
+  of plain black. The Backdrop sets it, so everything on `ground` inside the page takes it too.
+*/
+@utility champ-ground {
+  --ground: color-mix(in srgb, var(--champ) var(--champ-wash), var(--neutral-950));
 }
 
 /* The one surface: blurred glass with the champ wash and the card shadow. */
@@ -445,6 +479,10 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* The TopBar sticks to the top: keep focused elements and anchors from landing under it. */
+    scroll-padding-top: 5rem;
+    /* No double-tap zoom delay on taps. */
+    touch-action: manipulation;
   }
 
   body {

@@ -2,8 +2,8 @@
 
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BackgroundSummoner } from "@/components/ui/background-layer";
-import NavBarWSearch from "@/components/ui/nav-bar-with-search";
+import Button from "@/components/ui/button";
+import PageShell from "@/components/layout/page-shell";
 
 interface ProfileErrorProps {
   reset: () => void;
@@ -20,22 +20,17 @@ const ProfileError = ({ reset }: ProfileErrorProps) => {
     });
   };
   return (
-    <BackgroundSummoner imageSrc="/images/vex.jpg">
-      <div className="flex flex-col w-full max-w-268 min-h-screen m-auto px-4 xl:px-0">
-        <NavBarWSearch />
-        <div className="flex flex-col h-full place-content-center gap-6 px-6 font-bold text-gray-300">
-          <p className="text-2xl sm:text-4xl">We couldn&apos;t load this profile right now.</p>
-          <p className="text-xl sm:text-2xl">Riot&apos;s servers may be busy. Wait a moment and try again.</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="self-start rounded-2xl bg-black/80 px-6 py-3 text-xl text-white hover:bg-black"
-          >
-            Try again
-          </button>
-        </div>
+    <PageShell src="/images/vex.jpg" muted className="flex-col justify-center gap-4 py-12">
+      <h1 className="m-0 font-display text-title font-expanded">We couldn&apos;t load this profile right now.</h1>
+      <p className="m-0 max-w-[60ch] text-body text-ink-muted">
+        Riot&apos;s servers may be busy. Wait a moment and try again.
+      </p>
+      <div>
+        <Button variant="champ" onClick={retry}>
+          Try again
+        </Button>
       </div>
-    </BackgroundSummoner>
+    </PageShell>
   );
 };
 
