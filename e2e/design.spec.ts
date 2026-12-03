@@ -13,7 +13,7 @@ test.describe("design system preview", () => {
     await page.goto("/design");
     const body = await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily);
     expect(body).toMatch(/Geist/);
-    await expect(page.getByText("nerf this.", { exact: true })).toHaveCSS("font-stretch", "125%");
+    await expect(page.getByText("nerf this.", { exact: true }).first()).toHaveCSS("font-stretch", "125%");
   });
 });
 

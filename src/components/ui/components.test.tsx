@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { SyntheticEvent } from "react";
 import { renderToString } from "react-dom/server";
@@ -13,15 +13,29 @@ import RelativeTime from "./relative-time";
 import { SkeletonBar, SkeletonCard, SkeletonHero, SkeletonLine, SkeletonMatch } from "./skeleton";
 import Spinner from "./spinner";
 import Tooltip from "./tooltip";
+import Notice from "./notice";
+import StatList from "./stat-list";
+import Tabs from "./tabs";
 
 describe("Icon", () => {
-  it.each(["clock", "damage", "github", "gold", "home", "info", "kp", "logo", "minion", "search"] as const)(
-    "draws %s",
-    (name) => {
-      const { container } = render(<Icon name={name} />);
-      expect(container.querySelector(`svg[data-icon$="${name}-icon"]`)).toBeInTheDocument();
-    },
-  );
+  it.each([
+    "check",
+    "clock",
+    "close",
+    "damage",
+    "github",
+    "gold",
+    "home",
+    "info",
+    "kp",
+    "logo",
+    "minion",
+    "search",
+    "share",
+  ] as const)("draws %s", (name) => {
+    const { container } = render(<Icon name={name} />);
+    expect(container.querySelector(`svg[data-icon$="${name}-icon"]`)).toBeInTheDocument();
+  });
 
   it("is decoration unless it has a label", () => {
     const { container } = render(<Icon name="search" />);
@@ -312,5 +326,78 @@ describe("RelativeTime", () => {
       vi.advanceTimersByTime(15_000);
     });
     expect(screen.getByText("3 mins ago")).toBeInTheDocument();
+  });
+});
+
+describe("Tabs", () => {
+  it("links each filter to its query parameter, keeping the others, and marks the current one", () => {
+    render(
+      <Tabs
+        label="Queue"
+        value="flex"
+        query={{ champ: "ahri" }}
+        items={[
+          { label: "Solo/Duo", value: "solo", count: 72 },
+          { label: "Flex", value: "flex" },
+        ]}
+      />,
+    );
+    const nav = screen.getByRole("navigation", { name: "Queue" });
+    const flex = within(nav).getByRole("link", { name: "Flex" });
+    expect(flex).toHaveAttribute("aria-current", "true");
+    expect(flex).toHaveAttribute("href", "?champ=ahri&queue=flex");
+    expect(within(nav).getByRole("link", { name: /Solo\/Duo/ })).not.toHaveAttribute("aria-current");
+    expect(screen.getByText("72")).toBeInTheDocument();
+  });
+
+  it("selects the first item by default", () => {
+    render(<Tabs label="Queue" param="q" items={[{ label: "All", value: "all" }]} />);
+    expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("href", "?q=all");
+    expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "true");
+  });
+});
+
+describe("StatList", () => {
+  it("reads like a player: units after, k for thousands, CS per minute", () => {
+    render(<StatList cs={212} minutes={31} gold={14_820} damage={186_400} kp={63.6} layout="grid" />);
+    expect(screen.getByText("212 (6.8) cs")).toHaveClass("text-stat-cs");
+    expect(screen.getByText("14.8k gold")).toHaveClass("text-stat-gold");
+    expect(screen.getByText("186k dmg")).toHaveClass("text-stat-dmg");
+    expect(screen.getByText("64% kp")).toHaveClass("text-stat-kp");
+  });
+
+  it("copes with a zero-minute game and unknown kill participation", () => {
+    render(<StatList cs={98} minutes={0} gold={950} damage={600} kp={null} inline />);
+    expect(screen.getByText("98 cs")).toBeInTheDocument();
+    expect(screen.getByText("–% kp")).toBeInTheDocument();
+  });
+});
+
+describe("Notice", () => {
+  it("interrupts for errors, with a champ retry and a dismiss button", async () => {
+    const onAction = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <Notice tone="error" title="Couldn't refresh" action="Retry" onAction={onAction} onClose={onClose} floating>
+        League&apos;s servers didn&apos;t answer.
+      </Notice>,
+    );
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't refresh");
+    await userEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    await userEvent.click(within(alert).getByRole("button", { name: "Dismiss" }));
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(within(alert).getByRole("button", { name: "Retry" })).toHaveClass("bg-champ");
+  });
+
+  it.each(["info", "update", "success", "warn"] as const)("waits its turn as a status (%s)", (tone) => {
+    render(<Notice tone={tone} title="Heads up" action="Show" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Heads up");
+  });
+
+  it("shows a spinner while loading", () => {
+    render(<Notice tone="update" loading title="Loading the last 20 games…" />);
+    expect(screen.getByRole("status").querySelector(".animate-spin-fast")).toBeInTheDocument();
   });
 });

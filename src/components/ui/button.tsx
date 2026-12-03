@@ -56,6 +56,9 @@ interface ButtonProps {
   title?: string;
   className?: string;
   "aria-label"?: string;
+  /** For a button that opens a menu or panel. */
+  "aria-expanded"?: boolean;
+  "aria-controls"?: string;
 }
 
 /** A chamfered button (or link). */
@@ -74,6 +77,8 @@ const Button = ({
   title,
   className,
   "aria-label": ariaLabel,
+  "aria-expanded": ariaExpanded,
+  "aria-controls": ariaControls,
 }: ButtonProps) => {
   const iconSize = ICON_SIZES[size];
   const classes = cx(
@@ -114,6 +119,8 @@ const Button = ({
       aria-label={ariaLabel}
       aria-disabled={inert || undefined}
       aria-busy={loading || undefined}
+      aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
       disabled={disabled || loading}
       onClick={inert ? undefined : onClick}
       className={classes}

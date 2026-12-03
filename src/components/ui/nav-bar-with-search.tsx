@@ -1,4 +1,4 @@
-import SearchBar from "./search-bar";
+import SearchBar from "@/components/search/search-bar";
 import GitHub from "@/assets/icons/github-icon.svg";
 import HomeIcon from "@/assets/icons/home-icon.svg";
 import InfoIcon from "@/assets/icons/info-icon.svg";
@@ -37,7 +37,7 @@ const NavBarWSearch = () => {
         <IconNavBar />
       </div>
       <div className="w-full md:flex-1 xl:w-175 xl:flex-none">
-        <SearchBar />
+        <SearchBar size="sm" />
       </div>
     </nav>
   );

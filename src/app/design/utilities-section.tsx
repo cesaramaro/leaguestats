@@ -1,13 +1,13 @@
 import Section, { Specimen } from "./section";
 
-const CUTS = ["cut-xs", "cut-sm", "cut-md", "cut-lg"] as const;
+const CUT_CLASSES = ["cut-xs", "cut-sm", "cut-md", "cut-lg"] as const;
 
 /** The signature utilities, each on its own, over a strip of champ so the glass has something to blur. */
 const UtilitiesSection = () => (
   <>
     <Section title="Chamfer" id="chamfer">
       <div className="flex flex-wrap items-end gap-5">
-        {CUTS.map((cut) => (
+        {CUT_CLASSES.map((cut) => (
           <Specimen key={cut} name={cut}>
             <span className={`chamfer ${cut} block size-20 bg-champ`} />
           </Specimen>
