@@ -130,7 +130,7 @@ const SummonerView = ({ region, profile, matches, version, splash, main, tint, t
 
   return (
     <Backdrop src={splash} tint={tint} fade>
-      <TopBar search={{ keepFromPath: true }} patch={version} className={SHELL_CLASSES} />
+      <TopBar patch={version} className={SHELL_CLASSES} />
       {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
       <div>
         <div className={`${SHELL_CLASSES} mt-16 mb-5 sm:mt-24 lg:mt-28`}>

@@ -15,41 +15,23 @@ interface ChipProps {
   children: ReactNode;
   tone?: keyof typeof TONE_CLASSES;
   icon?: IconName;
-  /** With `onClick`: a toggle that's on. Shown in `champ-accent`, the selection color. */
-  selected?: boolean;
-  /** Makes the chip a toggle button. */
-  onClick?: () => void;
   title?: string;
   className?: string;
 }
 
-/** A small chamfered label (`cut-sm`), or a toggle when it has `onClick`. */
-const Chip = ({ children, tone = "neutral", icon, selected = false, onClick, title, className }: ChipProps) => {
-  const classes = cx(
-    "chamfer cut-sm inline-flex h-6 items-center gap-1 box-border border-0 px-2 font-sans text-overline leading-none uppercase whitespace-nowrap",
-    TONE_CLASSES[tone],
-    onClick && "cursor-pointer hover:bg-fill-hover hover:text-ink pointer-coarse:h-8 pointer-coarse:px-3",
-    selected && "bg-champ-accent! text-champ-ink!",
-    className,
-  );
-  const content = (
-    <>
-      {icon ? <Icon name={icon} size={11} /> : null}
-      {children}
-    </>
-  );
-  if (!onClick) {
-    return (
-      <span title={title} className={classes}>
-        {content}
-      </span>
-    );
-  }
-  return (
-    <button type="button" title={title} aria-pressed={selected} onClick={onClick} className={classes}>
-      {content}
-    </button>
-  );
-};
+/** A small chamfered label (`cut-sm`). */
+const Chip = ({ children, tone = "neutral", icon, title, className }: ChipProps) => (
+  <span
+    title={title}
+    className={cx(
+      "chamfer cut-sm inline-flex h-6 items-center gap-1 box-border px-2 font-sans text-overline leading-none uppercase whitespace-nowrap",
+      TONE_CLASSES[tone],
+      className,
+    )}
+  >
+    {icon ? <Icon name={icon} size={11} /> : null}
+    {children}
+  </span>
+);
 
 export default Chip;

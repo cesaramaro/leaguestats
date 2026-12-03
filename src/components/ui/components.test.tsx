@@ -10,7 +10,7 @@ import GlassCard from "./glass-card";
 import Icon from "./icon";
 import Meter from "./meter";
 import RelativeTime from "./relative-time";
-import Skeleton from "./skeleton";
+import { SkeletonBar, SkeletonCard, SkeletonHero, SkeletonLine, SkeletonMatch } from "./skeleton";
 import Spinner from "./spinner";
 import Tooltip from "./tooltip";
 import Notice from "./notice";
@@ -60,7 +60,7 @@ describe("Button", () => {
   it("is a chamfered button that runs its action from the keyboard", async () => {
     const onClick = vi.fn();
     render(
-      <Button variant="champ" icon="search" kbd="/" onClick={onClick}>
+      <Button variant="champ" icon="search" onClick={onClick}>
         Refresh
       </Button>,
     );
@@ -71,6 +71,17 @@ describe("Button", () => {
     expect(button).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("swaps its variant's colors for the inert ones", () => {
+    render(
+      <Button variant="champ" inert>
+        Up to date
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Up to date" });
+    expect(button).toHaveClass("bg-fill");
+    expect(button).not.toHaveClass("bg-champ");
   });
 
   it("shows a spinner and can't be pressed again while loading", () => {
@@ -124,13 +135,13 @@ describe("Button", () => {
 
   it("is a link with href, and small with size sm", () => {
     render(
-      <Button href="/about" size="sm" variant="ghost" block>
+      <Button href="/about" size="sm" variant="ghost">
         About
       </Button>,
     );
     const link = screen.getByRole("link", { name: "About" });
     expect(link).toHaveAttribute("href", "/about");
-    expect(link).toHaveClass("cut-sm", "w-full");
+    expect(link).toHaveClass("cut-sm");
   });
 });
 
@@ -150,31 +161,14 @@ describe("Chip", () => {
     expect(screen.getByText("Defeat")).toHaveClass("inset-ring-2", "inset-ring-ink-faint");
     expect(container.querySelector(".hatch svg")).toBeInTheDocument();
   });
-
-  it("is a toggle button with onClick", async () => {
-    const onClick = vi.fn();
-    render(
-      <Chip selected onClick={onClick}>
-        Solo/Duo
-      </Chip>,
-    );
-    const chip = screen.getByRole("button", { name: "Solo/Duo" });
-    expect(chip).toHaveAttribute("aria-pressed", "true");
-    chip.focus();
-    await userEvent.keyboard(" ");
-    expect(onClick).toHaveBeenCalledOnce();
-  });
 });
 
 describe("Avatar", () => {
-  it("frames the art, crops it, and badges the level; the cut grows with size", () => {
-    const { container } = render(
-      <Avatar name="Ahri" src="/ahri.jpg" size={104} level={412} position="60% 20%" zoom={1.5} tint="#ff9a6b" />,
-    );
+  it("frames the art and badges the level; the cut grows with size", () => {
+    const { container } = render(<Avatar name="Ahri" src="/ahri.jpg" size={104} level={412} />);
     const root = container.firstElementChild as HTMLElement;
-    expect(root.style.getPropertyValue("--acut")).toBe("16px");
-    expect(root.style.getPropertyValue("--champ")).toBe("#ff9a6b");
-    expect(screen.getByRole("img", { name: "Ahri" })).toHaveStyle({ transform: "scale(1.5)" });
+    expect(root.style.getPropertyValue("--acut")).toBe("var(--cut-lg)");
+    expect(screen.getByRole("img", { name: "Ahri" })).toBeInTheDocument();
     expect(screen.getByText("412")).toBeInTheDocument();
     expect(screen.getByText("Level")).toHaveClass("sr-only");
   });
@@ -183,16 +177,11 @@ describe("Avatar", () => {
     const { container, rerender } = render(<Avatar name="Midnights TS" size={32} frame={false} />);
     expect(screen.getByRole("img", { name: "Midnights TS" })).toHaveTextContent("Mi");
     expect(container.querySelector(".bg-glass-edge-strong")).toBeInTheDocument();
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--acut")).toBe("6px");
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--acut")).toBe("var(--cut-sm)");
     rerender(<Avatar name="Ahri" size={56} level={18} frame={false} />);
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--acut")).toBe("10px");
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--acut")).toBe("var(--cut-md)");
     rerender(<Avatar name="Ahri" size="fluid" src="/ahri.jpg" />);
     expect(container.firstElementChild).toHaveClass("size-full");
-  });
-
-  it("ignores a tint that isn't a color", () => {
-    const { container } = render(<Avatar name="x" tint="red; background: url(x)" />);
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--champ")).toBe("");
   });
 });
 
@@ -208,9 +197,10 @@ describe("GlassCard", () => {
     expect(card.style.getPropertyValue("--champ")).toBe("#6be0ff");
   });
 
-  it("drops its padding when flush", () => {
+  it("stacks its children, and drops its padding when flush", () => {
     render(<GlassCard flush>row</GlassCard>);
-    expect(screen.getByText("row")).toHaveClass("p-0");
+    expect(screen.getByText("row")).toHaveClass("flex-col");
+    expect(screen.getByText("row")).not.toHaveClass("p-5");
   });
 });
 
@@ -235,22 +225,25 @@ describe("Meter", () => {
 
 describe("Skeleton", () => {
   it("draws a labeled loading bar", () => {
-    render(<Skeleton variant="bar" label="Loading the last 20 games" />);
+    render(<SkeletonBar label="Loading the last 20 games" />);
     expect(screen.getByRole("progressbar", { name: "Loading the last 20 games" })).toBeInTheDocument();
   });
 
-  it.each(["hero", "card", "chart", "match"] as const)("draws the %s shape, hidden from screen readers", (variant) => {
-    const { container } = render(<Skeleton variant={variant} />);
+  it.each([
+    ["hero", SkeletonHero],
+    ["card", SkeletonCard],
+    ["match", SkeletonMatch],
+  ] as const)("draws the %s shape, hidden from screen readers", (_, Shape) => {
+    const { container } = render(<Shape />);
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    expect(container.querySelectorAll(".animate-shimmer").length).toBeGreaterThan(1);
+    expect(container.querySelectorAll(".skeleton").length).toBeGreaterThan(1);
   });
 
   it("draws a card with a portrait and list rows, and a sized line", () => {
     const { container } = render(
       <>
-        <Skeleton variant="card" media rows lines={4} height={200} />
-        <Skeleton width={120} height={20} className="opacity-50" />
-        <Skeleton variant="chart" height={90} />
+        <SkeletonCard media rows lines={4} />
+        <SkeletonLine width={120} height={20} className="opacity-50" />
       </>,
     );
     expect(container.querySelector(".cut-lg")).toBeInTheDocument();

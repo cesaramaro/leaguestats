@@ -43,7 +43,7 @@ async function sampleSplash(championKey: string): Promise<ChampionTint | null> {
     .removeAlpha()
     .raw()
     .toBuffer();
-  const sampled = averageColor(pixels, 3);
+  const sampled = averageColor(pixels);
   const champ = champTint(sampled);
   return { sampled, champ, accent: accentFor(champ) };
 }

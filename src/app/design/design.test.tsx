@@ -27,7 +27,7 @@ describe("design preview", () => {
 
   it("shows every component, with working filters and a dismissible toast", async () => {
     render(<ComponentsSection />);
-    expect(screen.getAllByRole("search")).toHaveLength(3);
+    expect(screen.getAllByRole("search")).toHaveLength(2);
     await userEvent.click(screen.getByRole("button", { name: "Remove Ahri filter" }));
     expect(screen.queryByRole("button", { name: "Remove Ahri filter" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Result/ }));
@@ -39,16 +39,10 @@ describe("design preview", () => {
     expect(screen.queryByText("Couldn't refresh")).not.toBeInTheDocument();
   });
 
-  it("shows every primitive, with chips that toggle", async () => {
+  it("shows every primitive", () => {
     render(<PrimitivesSection now={Date.UTC(2026, 10, 30, 12, 0, 0)} />);
     for (const heading of ["Icon and Spinner", "Button", "Chip", "Avatar", "GlassCard and Meter", "Skeleton"]) {
       expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     }
-    const flex = screen.getByRole("button", { name: "Flex" });
-    const solo = screen.getByRole("button", { name: "Solo/Duo" });
-    await userEvent.click(flex);
-    await userEvent.click(solo);
-    expect(flex).toHaveAttribute("aria-pressed", "true");
-    expect(solo).toHaveAttribute("aria-pressed", "false");
   });
 });
