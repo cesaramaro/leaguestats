@@ -6,14 +6,13 @@ import { flushSync } from "react-dom";
 import Button from "@/components/ui/button";
 import Caret from "@/components/ui/caret";
 import Icon from "@/components/ui/icon";
+import RiotIdTag from "@/components/ui/riot-id-tag";
 import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
 import { REGIONS, isRegion, type Region } from "@/lib/riot/regions";
 import { formatRiotId, parseRiotId, regionFromTag } from "@/lib/riot/riot-id";
 import type { SearchState } from "@/lib/search";
 import { searchSummoner } from "@/lib/search-action";
-
-const OVERLINE_CLASSES = "font-sans text-overline uppercase text-ink-faint";
 
 /** The Riot ID and region in a profile URL (`/euw/Name-TAG`), so a not-found page keeps what was searched. */
 function searchFromPath(path: string): SearchState | null {
@@ -276,7 +275,7 @@ const SearchBar = ({ inline = false, shortcut = true }: SearchBarProps) => {
           className="popover inset-x-0 m-0 list-none p-1.5"
         >
           {suggestions.length > 0 ? (
-            <li role="presentation" className={cx(OVERLINE_CLASSES, "px-3 pt-1.5 pb-1")}>
+            <li role="presentation" className="eyebrow px-3 pt-1.5 pb-1">
               {needle ? "Matches" : "Recent"}
             </li>
           ) : null}
@@ -297,9 +296,7 @@ const SearchBar = ({ inline = false, shortcut = true }: SearchBarProps) => {
                 <Icon name="clock" size={13} className="text-ink-faint" />
                 <span className="min-w-0 flex-1 truncate font-semibold">
                   {riotId?.gameName ?? s.riotId}
-                  {riotId ? (
-                    <span className="ml-0.5 font-mono text-xs font-medium text-ink-faint">#{riotId.tagLine}</span>
-                  ) : null}
+                  {riotId ? <RiotIdTag tag={riotId.tagLine} className="ml-0.5" /> : null}
                 </span>
                 <span className="font-mono text-data-sm text-ink-faint uppercase">{s.region}</span>
               </li>

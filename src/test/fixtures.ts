@@ -1,9 +1,10 @@
-import { summarizeMatch, type MatchSummary, type PlayerSummary } from "@/lib/riot/match-summary";
+import { summarizeMatch, type MatchSummary } from "@/lib/riot/match-summary";
 import type { LeagueEntry, Match, Participant, SummonerProfile } from "@/lib/riot/types";
 
 export function participant(overrides: Partial<Participant> = {}): Participant {
   return {
     puuid: "puuid-ahri",
+    teamId: 100,
     riotIdGameName: "Midnights TS",
     riotIdTagline: "7777",
     summonerName: "Midnights TS",
@@ -29,9 +30,10 @@ export function participant(overrides: Partial<Participant> = {}): Participant {
         { style: 8200, selections: [{ perk: 8226 }] },
       ],
     },
-    totalMinionsKilled: 212,
+    totalMinionsKilled: 200,
+    neutralMinionsKilled: 12,
     goldEarned: 14820,
-    totalDamageDealt: 186_400,
+    totalDamageDealtToChampions: 28_400,
     ...overrides,
   };
 }
@@ -41,11 +43,30 @@ export function match(overrides: Partial<Match["info"]> = {}, id = "NA1_5123"): 
     metadata: { matchId: id, participants: ["puuid-ahri", "puuid-other"] },
     info: {
       gameMode: "CLASSIC",
+      queueId: 420,
       gameDuration: 1864, // 31m 04s
       gameEndTimestamp: Date.UTC(2026, 10, 30, 10, 0, 0),
       participants: [
         participant(),
-        participant({ puuid: "puuid-other", riotIdGameName: "Other", summonerName: "Other", win: false }),
+        participant({
+          puuid: "puuid-mate",
+          riotIdGameName: "Duo",
+          riotIdTagline: "NA1",
+          championId: 222,
+          championName: "Jinx",
+          kills: 10,
+          deaths: 4,
+          assists: 8,
+          totalDamageDealtToChampions: 21_000,
+        }),
+        participant({
+          puuid: "puuid-other",
+          teamId: 200,
+          riotIdGameName: "Other",
+          summonerName: "Other",
+          kills: 7,
+          win: false,
+        }),
       ],
       ...overrides,
     },
@@ -57,30 +78,25 @@ export function matchSummary(overrides: Partial<Match["info"]> = {}, id?: string
   return summarizeMatch(match(overrides, id), "puuid-ahri");
 }
 
-/** `participant()` as a match card gets it. */
-export function playerSummary(overrides: Partial<Omit<Participant, "puuid">> = {}): PlayerSummary {
-  const { player } = matchSummary({ participants: [participant(overrides)] });
-  if (!player) {
-    throw new Error("the fixture player is missing from the match");
-  }
-  return player;
+/** A ranked entry: Solo/Duo Platinum II, 21 LP, 58W 47L, unless overridden. */
+export function leagueEntry(overrides: Partial<LeagueEntry> = {}): LeagueEntry {
+  return {
+    queueType: "RANKED_SOLO_5x5",
+    tier: "PLATINUM",
+    rank: "II",
+    leaguePoints: 21,
+    wins: 58,
+    losses: 47,
+    ...overrides,
+  };
 }
-
-const RANKED: LeagueEntry = {
-  queueType: "RANKED_SOLO_5x5",
-  tier: "PLATINUM",
-  rank: "II",
-  leaguePoints: 21,
-  wins: 58,
-  losses: 47,
-};
 
 export function profile(overrides: Partial<SummonerProfile> = {}): SummonerProfile {
   return {
     account: { puuid: "puuid-ahri", gameName: "Midnights TS", tagLine: "7777" },
     summoner: { puuid: "puuid-ahri", profileIconId: 4568, summonerLevel: 412 },
     mastery: [{ championId: 103, championLevel: 7, championPoints: 412_000 }],
-    ranked: [RANKED],
+    ranked: [leagueEntry()],
     matches: ["NA1_5123"],
     ...overrides,
   };

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Tooltip from "@/components/ui/tooltip";
 import { cx } from "@/lib/cx";
 
-interface StatItem {
+export interface StatItem {
   label: string;
   value: string;
   /** Context under the number ("top 32% of plat", "79 LP to Plat I"). */
@@ -20,8 +20,6 @@ const TONE_CLASSES: Record<NonNullable<StatItem["tone"]>, string> = {
   loss: "text-ink-faint",
   champ: "text-champ",
 };
-
-const LABEL_CLASSES = "font-sans text-overline uppercase text-ink-faint";
 
 interface StatStripProps {
   items: StatItem[];
@@ -46,10 +44,10 @@ const StatStrip = ({ items, className }: StatStripProps) => (
           <dt className="self-start">
             {item.hint ? (
               <Tooltip label={item.hint} align={n >= items.length - 2 ? "end" : "start"}>
-                <span className={LABEL_CLASSES}>{item.label}</span>
+                <span className="eyebrow">{item.label}</span>
               </Tooltip>
             ) : (
-              <span className={LABEL_CLASSES}>{item.label}</span>
+              <span className="eyebrow">{item.label}</span>
             )}
           </dt>
           <dd className="m-0 flex flex-col gap-1">

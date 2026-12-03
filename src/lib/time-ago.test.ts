@@ -7,7 +7,7 @@ const after = (ms: number) => timeAgo(ended, ended + ms);
 describe("timeAgo", () => {
   it("counts minutes in the first hour", () => {
     expect(after(5 * 60_000)).toBe("5 mins ago");
-    expect(after(0)).toBe("0 mins ago");
+    expect(after(0)).toBe("just now");
     expect(after(90_000)).toBe("1 min ago");
   });
 
@@ -28,6 +28,6 @@ describe("timeAgo", () => {
   });
 
   it("never goes negative when the clocks disagree", () => {
-    expect(timeAgo(ended, ended - 60_000)).toBe("0 mins ago");
+    expect(timeAgo(ended, ended - 60_000)).toBe("just now");
   });
 });

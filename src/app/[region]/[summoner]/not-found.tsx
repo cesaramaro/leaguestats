@@ -9,7 +9,7 @@ const SummonerNotFound = () => {
       <p className="m-0 max-w-[60ch] text-body text-ink-muted">
         Check the Riot ID, including the #tag, or try another region.
       </p>
-      <h2 className="m-0 mt-4 font-sans text-overline text-ink-faint uppercase">Regions</h2>
+      <h2 className="m-0 mt-4 eyebrow">Regions</h2>
       <ul className="m-0 grid list-none gap-1 p-0 font-mono text-data text-ink-muted sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(REGIONS).map(([code, r]) => (
           <li key={code}>

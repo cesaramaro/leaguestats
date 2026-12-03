@@ -1,49 +1,221 @@
-import SummonerCard from "@/components/summoner/summoner-card";
-import ProfileTint from "@/components/summoner/profile-tint";
+import GlassCard from "@/components/ui/glass-card";
+import RelativeTime from "@/components/ui/relative-time";
+import Footer from "@/components/layout/footer";
+import FormGuide from "@/components/profile/form-guide";
+import type { StatItem } from "@/components/profile/stat-strip";
+import Tabs from "@/components/ui/tabs";
+import ChampionList from "@/components/profile/champion-list";
+import MatchCard from "@/components/match-history/match-card";
+import MiniIdentity from "@/components/profile/mini-identity";
+import ProfileHero from "@/components/profile/profile-hero";
+import ProfileNav from "@/components/profile/profile-nav";
+import RankCard from "@/components/profile/rank-card";
+import RefreshButton from "@/components/profile/refresh-button";
+import Teammates from "@/components/match-history/teammates";
 import Backdrop from "@/components/layout/backdrop";
 import ProfileLayout from "@/components/layout/profile-layout";
 import TopBar from "@/components/layout/top-bar";
-import Footer from "@/components/layout/footer";
-import Matches from "@/components/match/matches";
-import type { ChampionTint } from "@/lib/ddragon/tint";
-import type { MatchSummary } from "@/lib/riot/match-summary";
-import type { SummonerProfile } from "@/lib/riot/types";
+import { profileIcon } from "@/lib/ddragon/urls";
+import { plural, winRate } from "@/lib/format";
+import { hasPlayer, type MatchSummary } from "@/lib/riot/match-summary";
+import {
+  championStats,
+  emblemFor,
+  queueName,
+  rankName,
+  recentAverages,
+  resultOf,
+  soloQueue,
+  teammates,
+} from "@/lib/riot/profile-stats";
+import type { Region } from "@/lib/riot/regions";
+import { profilePath } from "@/lib/riot/riot-id";
+import type { LeagueEntry, SummonerProfile } from "@/lib/riot/types";
 
-interface Props {
+interface SummonerViewProps {
+  region: Region;
   profile: SummonerProfile;
-  /** The searched player's recent games, trimmed on the server to what the cards draw. */
+  /** The player's recent games, newest first, trimmed on the server to what the cards draw. */
   matches: MatchSummary[];
   /** Data Dragon patch for icon URLs. */
   version: string;
-  /** Splash art of the player's most-played champion. */
+  /** Splash art of the player's main. */
   splash: string;
-  /** That champion's tint, or null when there's no main (or its art didn't load). */
-  tint: ChampionTint | null;
+  /** The main's name ("Ahri"), for "Ahri main". */
+  main?: string;
+  /** The page's tint (the main's), as a hex color; the default violet without one. */
+  tint?: string;
+  /** Each champion's tint by Data Dragon key, for its match cards. */
+  tints: ReadonlyMap<string, string | undefined>;
+  /** The selected queue filter (`?queue=`). */
+  queue?: string;
   /** When the server rendered the page, the reference for "x mins ago". */
   now: number;
 }
 
+/** "Ranked Solo" as a query value: `ranked-solo`. */
+const queueSlug = (match: MatchSummary) => queueName(match).toLowerCase().replaceAll(" ", "-");
+
+const SHELL_CLASSES = "mx-auto w-full max-w-page px-4 sm:px-6";
+
+/** The StatStrip: rank, win rate and form first, each explained in a tooltip. */
+function heroStats(solo: LeagueEntry | undefined, recent: ReturnType<typeof recentAverages>): StatItem[] {
+  const over = recent ? `last ${plural(recent.games, "game")}` : "no recent games";
+  // A rank with no games yet has no win rate, not 0%.
+  const wr = solo && solo.wins + solo.losses > 0 ? winRate(solo.wins, solo.losses) : null;
+  return [
+    {
+      label: "Rank",
+      value: solo ? rankName(solo) : "Unranked",
+      sub: solo ? `${solo.leaguePoints} LP` : "Play ranked to get placed",
+      media: emblemFor(solo?.tier),
+      hint: "Your Solo/Duo rank this season.",
+    },
+    {
+      label: "Win rate",
+      value: wr === null ? "–" : `${wr}%`,
+      sub: solo ? `${solo.wins}W ${solo.losses}L` : "no ranked games",
+      tone: wr === null ? undefined : wr >= 50 ? "win" : "loss",
+      hint: "Win rate: the share of this season's Solo/Duo games you won.",
+    },
+    {
+      label: "KDA",
+      value: recent?.kda ?? "–",
+      sub: over,
+      hint: "KDA: kills plus assists for each death.",
+    },
+    {
+      label: "CS/min",
+      value: recent?.csPerMinute ?? "–",
+      sub: over,
+      hint: "Creep score per minute: minions and monsters killed, for each minute played.",
+    },
+    {
+      label: "Kill part.",
+      value: recent && recent.kp !== null ? `${recent.kp}%` : "–",
+      sub: over,
+      hint: "Kill participation: the share of your team's kills you took part in.",
+    },
+  ];
+}
+
 /**
- * The profile page's markup, rendered on the server. Only the search bar runs in the browser.
+ * The profile's Summary, rendered on the server: the hero on the art with the answer first, the
+ * section tabs, then the side cards (rank, form, champions, teammates) beside the games.
  */
-const SummonerView = ({ profile, matches, version, splash, tint, now }: Props) => {
+const SummonerView = ({
+  region,
+  profile,
+  matches,
+  version,
+  splash,
+  main,
+  tint,
+  tints,
+  queue,
+  now,
+}: SummonerViewProps) => {
+  const { gameName, tagLine } = profile.account;
+  const solo = soloQueue(profile.ranked);
+  const icon = profileIcon(version, profile.summoner.profileIconId);
+  const games = matches.filter(hasPlayer);
+  const recent = recentAverages(games);
+  // Remakes don't count, as in the numbers this captions.
+  const over = `last ${plural(recent?.games ?? 0, "game")}`;
+  const champions = championStats(games);
+  const mates = teammates(games);
+
+  // Queue tabs: All, then each queue in these games. An unknown queue shows everything.
+  const queues = new Map<string, { label: string; games: typeof games }>();
+  for (const m of games) {
+    const slug = queueSlug(m);
+    const entry = queues.get(slug) ?? { label: queueName(m), games: [] };
+    entry.games.push(m);
+    queues.set(slug, entry);
+  }
+  const selected = queue && queues.has(queue) ? queue : "all";
+  const shown = queues.get(selected)?.games ?? games;
+
+  const updated = (
+    <>
+      Updated <RelativeTime time={now} now={now} />
+    </>
+  );
+  const refresh = <RefreshButton />;
+
   return (
-    <ProfileTint tint={tint}>
-      <Backdrop src={splash} tint={tint?.champ} fade>
-        <TopBar patch={version} className="mx-auto max-w-page px-4 sm:px-6" />
+    <Backdrop src={splash} tint={tint} fade>
+      <TopBar patch={version} className={SHELL_CLASSES} />
+      {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
+      <div>
+        <div className={`${SHELL_CLASSES} mt-16 mb-5 sm:mt-24 lg:mt-28`}>
+          <ProfileHero
+            name={gameName}
+            tag={tagLine}
+            region={region}
+            level={profile.summoner.summonerLevel}
+            iconSrc={icon}
+            main={main}
+            updated={updated}
+            stats={heroStats(solo, recent)}
+            action={refresh}
+          />
+        </div>
+        <ProfileNav
+          className={SHELL_CLASSES}
+          sections={[{ label: "Summary", value: "summary", href: profilePath(region, profile.account) }]}
+          value="summary"
+          aside={updated}
+          identity={
+            <MiniIdentity
+              name={gameName}
+              tag={tagLine}
+              iconSrc={icon}
+              rank={
+                solo ? { label: rankName(solo), lp: solo.leaguePoints, emblemSrc: emblemFor(solo.tier) } : undefined
+              }
+            />
+          }
+          action={refresh}
+        />
         <ProfileLayout
-          className="pt-8 pb-12"
-          aside={<SummonerCard profile={profile} version={version} />}
+          className="pt-5 pb-12"
+          aside={
+            <>
+              <RankCard ranked={profile.ranked} />
+              {games.length > 0 ? (
+                <GlassCard as="section" aria-label="Form">
+                  <FormGuide results={games.map(resultOf)} />
+                </GlassCard>
+              ) : null}
+              {champions.length > 0 ? <ChampionList champions={champions} version={version} caption={over} /> : null}
+              {mates.length > 0 ? <Teammates players={mates} caption={over} /> : null}
+            </>
+          }
           main={
-            // The match cards keep their fixed width for now; on narrow screens they scroll inside here.
-            <div className="overflow-x-auto">
-              <Matches matches={matches} version={version} now={now} />
-            </div>
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Tabs
+                  label="Queue"
+                  value={selected}
+                  items={[
+                    { label: "All", value: "all", count: games.length },
+                    ...[...queues].map(([slug, q]) => ({ label: q.label, value: slug, count: q.games.length })),
+                  ]}
+                />
+                <span className="font-mono text-data text-ink-muted">
+                  Showing {shown.length} of {games.length}
+                </span>
+              </div>
+              {shown.map((m) => (
+                <MatchCard key={m.id} match={m} tint={tints.get(m.player.championKey)} version={version} now={now} />
+              ))}
+            </>
           }
         />
-        <Footer patch={version} className="px-4 pb-6 sm:px-6" />
-      </Backdrop>
-    </ProfileTint>
+      </div>
+      <Footer patch={version} className="px-4 pb-6 sm:px-6" />
+    </Backdrop>
   );
 };
 

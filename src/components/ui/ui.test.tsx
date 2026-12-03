@@ -1,7 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import AccentBorder from "./accent-border";
-import Card from "./card";
 import Loading from "./loading";
 import VercelInsights from "./vercel-insights";
 
@@ -21,34 +19,6 @@ vi.mock("@vercel/speed-insights/next", () => ({
     return null;
   },
 }));
-
-describe("Card", () => {
-  it.each([
-    ["victory", "rgba(77, 234, 115"],
-    ["defeat", "rgba(234, 76, 76"],
-    ["remake", "rgba(137, 134, 127"],
-  ] as const)("tints a %s", (outcome, rgb) => {
-    const { container } = render(<Card outcome={outcome}>x</Card>);
-    expect(container.innerHTML).toContain(rgb);
-  });
-
-  it("is the page tint at 80%, black without one, and keeps its classes clean", () => {
-    const { container } = render(<Card>x</Card>);
-    const div = container.firstElementChild;
-    expect(div?.className).not.toContain("undefined");
-    expect(div?.className).toContain("bg-(--tint)/80");
-  });
-});
-
-describe("AccentBorder", () => {
-  it("defaults to a gray 2px border", () => {
-    const { container } = render(<AccentBorder name="x">y</AccentBorder>);
-    const div = container.firstElementChild as HTMLElement;
-    expect(div.dataset.name).toBe("x");
-    expect(div.style.borderWidth).toBe("2px");
-    expect(div.className).not.toContain("undefined");
-  });
-});
 
 describe("Loading", () => {
   it("lays the profile out in skeletons, with a loading bar", () => {

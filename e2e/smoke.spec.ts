@@ -13,10 +13,45 @@ test("home searches a Riot ID and opens the profile", async ({ page }) => {
 test("a profile shows rank and recent games", async ({ page }) => {
   await page.goto("/na/Midnights%20TS-7777");
   await expect(page).toHaveTitle(/Midnights TS #7777/);
-  await expect(page.getByText("PLATINUM II")).toBeVisible();
-  await expect(page.getByText("21 LP")).toBeVisible();
-  await expect(page.getByText("12/3/9")).toHaveCount(2);
-  await expect(page.getByText("31m 04s").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Midnights TS #7777" })).toBeVisible();
+  await expect(page.getByText("Ahri main")).toBeVisible();
+  // Solo/Duo by its queue, though Riot lists Flex first.
+  await expect(page.getByRole("region", { name: "Rank" })).toContainText("Platinum II");
+  await expect(page.getByRole("region", { name: "Rank" })).toContainText("79 LP to Platinum I");
+  await expect(page.getByRole("region", { name: "Rank" })).toContainText("Gold I");
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await expect(page.getByRole("article", { name: "Victory as Ahri" }).first()).toContainText("nerf this.");
+  await expect(page.getByRole("article", { name: "Defeat as Vex" })).toContainText("buff me.");
+  await expect(page.getByRole("region", { name: "Played with" })).toContainText("Duo");
+});
+
+test("a profile's games filter by queue", async ({ page }) => {
+  await page.goto("/na/Midnights%20TS-7777");
+  await page.getByRole("navigation", { name: "Queue" }).getByRole("link", { name: /ARAM/ }).click();
+  await expect(page).toHaveURL(/\?queue=aram$/);
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByText("Showing 1 of 5")).toBeVisible();
+});
+
+test("each match card is tinted by its own champion", async ({ page }) => {
+  await page.goto("/na/Midnights%20TS-7777");
+  const champ = (name: string) =>
+    page
+      .getByRole("article", { name })
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("--champ").trim());
+  expect(await champ("Victory as Ahri")).not.toBe(await champ("Defeat as Vex"));
+});
+
+test("the section tabs stick under the top bar with the player and Refresh", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto("/na/Midnights%20TS-7777");
+  const tabs = page.getByRole("navigation", { name: "Profile sections" });
+  await expect(tabs.getByRole("link", { name: "Summary" })).toHaveAttribute("aria-current", "page");
+  await page.mouse.wheel(0, 1200);
+  await expect(page.getByRole("button", { name: "Refresh" })).toHaveCount(2);
+  const box = await tabs.boundingBox();
+  expect(box?.y).toBeLessThan(140);
 });
 
 test("a profile arrives tinted by the main champion's splash art", async ({ page }) => {

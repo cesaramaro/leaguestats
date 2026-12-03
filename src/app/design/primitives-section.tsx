@@ -78,7 +78,7 @@ const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
     <Section title="GlassCard and Meter" id="card">
       <div className="grid gap-5 md:grid-cols-3">
         <GlassCard className="gap-3">
-          <span className="font-sans text-overline text-ink-faint uppercase">Win rate</span>
+          <span className="eyebrow">Win rate</span>
           <span className="font-display text-numeral font-condensed">55%</span>
           <Meter value={55} label="Win rate" />
           <span className="font-mono text-data text-ink-muted">58W 47L</span>

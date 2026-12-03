@@ -8,7 +8,7 @@
 
   Semantic tokens say what a value is for, and each aliases one primitive. Components use these only.
   Retune a primitive to change the palette; re-point an alias to change a role. Setting `--champ` and
-  `--champ-accent` on an element re-tints everything inside it; ProfileTint does this per champion.
+  `--champ-accent` on an element re-tints everything inside it; `tintStyle` does this per champion.
 */
 :root {
   /* Primitives */
@@ -79,19 +79,6 @@
 
   /* Text set straight on art: the wordmark and the hero name. */
   --shadow-text: 0 2px 24px rgb(0 0 0 / 0.55);
-}
-
-/*
-  The current cards' tint defaults outside a profile (Home, About, and the profile's loading, error
-  and not-found screens): black glass, a gray backdrop and gray accent borders. On a profile,
-  ProfileTint sets each of these from the main champion's splash.
-*/
-:root {
-  --tint: #000000;
-  --tint-dark: #666666;
-  --tint-accent: #999999;
-  --tint-accent-bg: #b2b2b2;
-  --tint-text: #4d4d4d;
 }
 
 /*
@@ -215,6 +202,8 @@
 
   --drop-shadow-art: var(--shadow-text);
   --text-shadow-art: var(--shadow-text);
+  /* Small type straight on art, where the soft shadow isn't enough. */
+  --text-shadow-strong: 0 1px 8px rgb(0 0 0 / 0.9);
 
   --blur-glass: 18px;
 
@@ -310,17 +299,9 @@
   --cut: var(--cut-lg);
 }
 
-/*
-  The current cards' tint when no champion is known, derived from the default `--champ`. ProfileTint
-  sets these inline from the splash otherwise. The steps match src/lib/color.ts: saturation and
-  lightness clamped to 25–75%, darker by 10 and 20 lightness points, brighter by 25 per channel.
-*/
-@utility profile-tint {
-  --tint: hsl(from var(--champ) h clamp(25, s, 75) clamp(25, l, 75));
-  --tint-dark: hsl(from var(--tint) h s calc(l - 10));
-  --tint-accent: rgb(from var(--tint) calc(r + 25) calc(g + 25) calc(b + 25));
-  --tint-accent-bg: rgb(from var(--tint-accent) calc(r + 25) calc(g + 25) calc(b + 25));
-  --tint-text: hsl(from var(--tint) h s calc(l - 20));
+/* A small all-caps label over a section or a value: "RANKED SOLO/DUO", "WIN RATE". */
+@utility eyebrow {
+  @apply font-sans text-overline uppercase text-ink-faint;
 }
 
 /*
@@ -479,8 +460,11 @@
 @layer base {
   html {
     color-scheme: dark;
-    /* The TopBar sticks to the top: keep focused elements and anchors from landing under it. */
-    scroll-padding-top: 5rem;
+    /*
+      The TopBar sticks to the top, and on profiles the section tabs stick under it (about 120px in
+      all): keep focused elements and anchors from landing under them.
+    */
+    scroll-padding-top: 8rem;
     /* No double-tap zoom delay on taps. */
     touch-action: manipulation;
   }
@@ -491,22 +475,6 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /*
-    The default border color has changed to `currentcolor` in Tailwind CSS v4,
-    so we've added these compatibility styles to make sure everything still
-    looks the same as it did with Tailwind CSS v3.
-
-    If we ever want to remove these styles, we need to add an explicit border
-    color utility to any element that depends on these defaults.
-  */
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
   }
 
   /*
@@ -543,14 +511,6 @@
   }
 }
 
-@utility icon {
-  @apply relative rounded-full bg-purple-300 border-4 border-purple-400 flex items-center justify-center;
-}
-
-@utility center {
-  @apply bg-center snap-center self-center text-center items-center origin-center object-center justify-center content-center place-items-center place-content-center justify-items-center;
-}
-
 ::-webkit-scrollbar {
   width: 0.5rem;
 }
@@ -562,11 +522,11 @@
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: #888;
+  background: var(--ink-faint);
   border-radius: 0.5rem;
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--ink-muted);
 }

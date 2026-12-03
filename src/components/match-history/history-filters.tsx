@@ -172,7 +172,7 @@ const HistoryFilters = ({ tabs, filters, summary, onClear, className }: HistoryF
             onClick={() => {
               filter.onChange(filter.value.filter((v) => v !== value));
             }}
-            className="chamfer cut-sm inline-flex h-7 cursor-pointer items-center gap-1.5 border-0 bg-champ pr-2 pl-2.5 font-sans text-xs font-semibold text-champ-ink [--focus-ring:var(--champ-ink)] pointer-coarse:h-9"
+            className="chamfer cut-sm inline-flex h-7 items-center gap-1.5 border-0 bg-champ pr-2 pl-2.5 font-sans text-xs font-semibold text-champ-ink [--focus-ring:var(--champ-ink)] pointer-coarse:h-9"
           >
             {label}
             <Icon name="close" size={10} />

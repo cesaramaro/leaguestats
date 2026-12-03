@@ -34,6 +34,10 @@ interface PerkStyle {
 
 export interface Participant {
   puuid: string;
+  /** 100 (blue) or 200 (red). */
+  teamId: number;
+  /** Arena's duo: there, a team is the players sharing this, not the 100/200 side. */
+  playerSubteamId?: number;
   summonerName?: string;
   riotIdGameName?: string;
   riotIdTagline?: string;
@@ -55,14 +59,20 @@ export interface Participant {
   summoner2Id: number;
   perks: { styles: PerkStyle[] };
   totalMinionsKilled: number;
+  /** Jungle monsters: part of the CS players count. */
+  neutralMinionsKilled: number;
   goldEarned: number;
-  totalDamageDealt: number;
+  totalDamageDealtToChampions: number;
+  /** A remake: the game ended early because a player never connected. */
+  gameEndedInEarlySurrender?: boolean;
 }
 
 export interface Match {
   metadata: { matchId: string; participants: string[] };
   info: {
     gameMode: string;
+    /** Which queue the game was played in (420 is Ranked Solo/Duo). */
+    queueId: number;
     gameDuration: number;
     gameEndTimestamp: number;
     participants: Participant[];

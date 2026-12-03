@@ -1,8 +1,20 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import HistoryFilters, { type Filter } from "./history-filters";
 import KDA from "./kda";
+import { matchSummary, participant } from "@/test/fixtures";
+import type { MatchSummary, PlayedMatch } from "@/lib/riot/match-summary";
+import MatchCard from "./match-card";
+import Teammates from "./teammates";
+
+const NOW = Date.UTC(2026, 10, 30, 12, 0, 0);
+
+const refresh = vi.fn();
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+
+const played = (m: MatchSummary) => m as PlayedMatch;
 
 describe("KDA", () => {
   it("sets the line and ratio, and reads it out in words", () => {
@@ -90,5 +102,55 @@ describe("HistoryFilters", () => {
     expect(champ.onChange).toHaveBeenLastCalledWith(["gone"]);
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(champ.onChange).toHaveBeenLastCalledWith([]);
+  });
+});
+
+describe("MatchCard", () => {
+  it("reads a win left to right: result, champion, queue and time, K/D/A, verdict, items and stats", () => {
+    render(<MatchCard match={played(matchSummary())} tint="#6be0ff" version="16.1.1" now={NOW} />);
+    const card = screen.getByRole("article", { name: "Victory as Ahri" });
+    expect(card.style.getPropertyValue("--champ")).toBe("#6be0ff");
+    expect(within(card).getByText("Ranked Solo")).toBeInTheDocument();
+    expect(card.querySelector("time")).toHaveAttribute("dateTime", "2026-11-30T10:00:00.000Z");
+    expect(within(card).getByText("31:04")).toBeInTheDocument();
+    expect(within(card).getByText("nerf this.")).toBeInTheDocument();
+    expect(within(card).getByText("212 (6.8) cs")).toBeInTheDocument();
+    expect(within(card).getByText("95% kp")).toBeInTheDocument();
+    const items = within(card).getByRole("list", { name: "Items" });
+    expect(within(items).getAllByRole("listitem")).toHaveLength(7);
+    expect(items.querySelectorAll("img")).toHaveLength(6); // one empty slot
+  });
+
+  it("drains a loss to grey and stamps a good one 'buff me.'; a remake is hatched", () => {
+    const lost = matchSummary({
+      participants: [participant({ win: false }), participant({ puuid: "b", win: false, kills: 0 })],
+    });
+    const { unmount } = render(<MatchCard match={played(lost)} version="16.1.1" now={NOW} />);
+    expect(screen.getByRole("article", { name: "Defeat as Ahri" })).toBeInTheDocument();
+    expect(screen.getByText("buff me.")).toBeInTheDocument();
+    expect(screen.getByRole("article").querySelector("img")).toHaveClass("grayscale-[.9]");
+    unmount();
+    const remake = matchSummary({ participants: [participant({ gameEndedInEarlySurrender: true })] });
+    render(<MatchCard match={played(remake)} version="16.1.1" now={NOW} />);
+    expect(screen.getByRole("article", { name: "Remake as Ahri" }).querySelector(".hatch")).toBeInTheDocument();
+  });
+});
+
+describe("Teammates", () => {
+  it("lists each duo with the record and win rate together, counting games in the singular too", () => {
+    render(
+      <Teammates
+        caption="last 10 games"
+        players={[
+          { puuid: "a", gameName: "Duo", tagLine: "NA1", wins: 2, losses: 1 },
+          { puuid: "b", gameName: "Once", tagLine: "EUW", wins: 1, losses: 0 },
+        ]}
+      />,
+    );
+    const card = screen.getByRole("region", { name: "Played with" });
+    expect(within(card).getByText("3 games")).toBeInTheDocument();
+    expect(within(card).getByText("1 game")).toBeInTheDocument();
+    expect(within(card).getByText("67%")).toHaveClass("text-champ");
+    expect(within(card).getByText("#EUW")).toBeInTheDocument();
   });
 });
