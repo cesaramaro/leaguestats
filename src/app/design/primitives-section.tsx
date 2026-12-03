@@ -46,6 +46,11 @@ const PrimitivesSection = ({ now }: PrimitivesSectionProps) => (
         <Button size="sm" variant="ghost" href="/about">
           About
         </Button>
+        <Button size="sm" selected>
+          Champion 2
+        </Button>
+        <Button variant="champ" size="icon" icon="search" aria-label="Search" />
+        <Button variant="champ" size="icon-sm" icon="search" aria-label="Search" loading />
       </div>
     </Section>
 
