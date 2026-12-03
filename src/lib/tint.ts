@@ -152,13 +152,12 @@ export function contrast(a: string, b: string): number {
  * The splash art's color: the average of every pixel, the same color the profile has always used.
  * Its lightness carries the art's mood (a dark splash gives dark cards), which the tint steps keep.
  *
- * @param pixels - RGB or RGBA bytes, row by row
- * @param channels - 3 for RGB, 4 for RGBA (alpha is ignored)
+ * @param pixels - RGB bytes, row by row
  */
-export function averageColor(pixels: ArrayLike<number>, channels: 3 | 4 = 3): string {
-  const count = Math.floor(pixels.length / channels);
+export function averageColor(pixels: ArrayLike<number>): string {
+  const count = Math.floor(pixels.length / 3);
   const total = { r: 0, g: 0, b: 0 };
-  for (let i = 0; i < count * channels; i += channels) {
+  for (let i = 0; i < count * 3; i += 3) {
     total.r += pixels[i] ?? 0;
     total.g += pixels[i + 1] ?? 0;
     total.b += pixels[i + 2] ?? 0;
