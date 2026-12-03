@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import TokensSection from "./tokens-section";
+import UtilitiesSection from "./utilities-section";
 
 describe("design preview", () => {
   it("shows every semantic color and a re-tinted subtree", () => {
@@ -9,5 +10,12 @@ describe("design preview", () => {
     expect(screen.getByText("champ-accent")).toBeInTheDocument();
     expect(screen.getByTestId("tint-#ff9a6b").style.getPropertyValue("--champ")).toBe("#ff9a6b");
     expect(screen.getByTestId("tint-default").getAttribute("style")).toBeNull();
+  });
+
+  it("shows each signature utility", () => {
+    render(<UtilitiesSection />);
+    for (const name of ["cut-lg", "text-hollow", "hatch", "mask-slice", "vector-ns", "animate-spin-fast"]) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
   });
 });

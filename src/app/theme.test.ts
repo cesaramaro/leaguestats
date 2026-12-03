@@ -46,3 +46,56 @@ describe("theme", () => {
     expect(css).not.toContain("fonts.googleapis.com");
   });
 });
+
+describe("signature utilities", () => {
+  it.each([
+    "chamfer",
+    "cut-xs",
+    "cut-sm",
+    "cut-md",
+    "cut-lg",
+    "glass",
+    "glass-plain",
+    "lit-edge",
+    "lit-edge-hover",
+    "text-hollow",
+    "hatch",
+    "skeleton",
+    "mask-slice",
+    "mask-fade-r",
+    "scrollbar-none",
+    "vector-ns",
+  ])("defines %s", (name) => {
+    expect(css).toContain(`@utility ${name} {`);
+  });
+
+  it("tints both glass surfaces with the one champ wash", () => {
+    expect(css).toMatch(/--champ-wash: \d+%;/);
+    const plain = /@utility glass-plain \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(plain).toContain("color-mix(in srgb, var(--champ) var(--champ-wash), transparent)");
+    expect(css).toMatch(/@utility glass \{\s*@apply glass-plain;/);
+  });
+
+  it.each(["shimmer", "load", "rise", "fade", "spin-fast"])("defines animate-%s", (name) => {
+    expect(css).toMatch(new RegExp(`--animate-${name}: [\\w-]+ `));
+  });
+
+  it("turns motion off for people who ask for less", () => {
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^}]*animation-duration: 0\.01ms !important/);
+  });
+
+  it("keeps progress indicators visibly working with reduced motion, as a slow pulse", () => {
+    expect(css).toMatch(/\.animate-load,\s*\.animate-spin-fast\s*\{\s*animation: reduced-pulse 2s/);
+    expect(css).toContain("@keyframes reduced-pulse {");
+  });
+
+  it("leaves lit-edge's position to the element, so it never overrides absolute or sticky", () => {
+    const litEdge = /@utility lit-edge \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    expect(litEdge).toContain("&::before");
+    expect(litEdge).not.toContain("position: relative");
+  });
+
+  it("fades a scrolling strip only while there's more to scroll to", () => {
+    expect(css).toMatch(/@utility mask-fade-r \{[^}]*animation-timeline: scroll\(self inline\)/);
+  });
+});

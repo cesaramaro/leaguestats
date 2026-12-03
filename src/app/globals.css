@@ -65,6 +65,12 @@
   --stat-dmg: var(--orange-400);
   --stat-kp: var(--pink-400);
 
+  /*
+    How much of the champion's color tints the surfaces. Mixed where it's used, since `--champ` is set
+    per page: a color mixed here would keep the default violet.
+  */
+  --champ-wash: 8%;
+
   /* Chamfer sizes: how deep the 45° cut on solid controls goes. */
   --cut-xs: 3px;
   --cut-sm: 6px;
@@ -180,7 +186,8 @@
   --shadow-card: 0 10px 30px -10px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
   --shadow-card-hover: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.5);
 
-  --drop-shadow-art: 0 2px 24px rgb(0 0 0 / 0.55);
+  --drop-shadow-art: var(--shadow-text);
+  --text-shadow-art: var(--shadow-text);
 
   --blur-glass: 18px;
 
@@ -192,6 +199,210 @@
   --container-2xl: 42rem;
   --container-3xl: 48rem;
   --container-4xl: 56rem;
+
+  /* Motion: 1.4s skeleton shimmer, the loading bar, menus rising in, the 500ms splash fade. */
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-load: load 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-rise: rise 0.25s ease both;
+  --animate-fade: fade 0.5s ease both;
+  --animate-spin-fast: spin 0.7s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes load {
+    from {
+      left: -40%;
+    }
+    to {
+      left: 100%;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/*
+  The signature utilities. The system's shape is a 45° cut on the top-left and bottom-right corners:
+  `chamfer` cuts it, and `cut-xs|sm|md|lg` sizes it. The cut clips outlines, so focus is a 2px inset
+  ring instead, in `champ` unless the element sets `--focus-ring` (champ fills use `champ-ink`). The
+  cut clips the ring too, so it's open across the two cut corners; at 3–16px that still reads as a ring.
+*/
+@utility chamfer {
+  clip-path: polygon(
+    var(--cut, 6px) 0,
+    100% 0,
+    100% calc(100% - var(--cut, 6px)),
+    calc(100% - var(--cut, 6px)) 100%,
+    0 100%,
+    0 var(--cut, 6px)
+  );
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring, var(--champ));
+  }
+}
+
+@utility cut-xs {
+  --cut: var(--cut-xs);
+}
+
+@utility cut-sm {
+  --cut: var(--cut-sm);
+}
+
+@utility cut-md {
+  --cut: var(--cut-md);
+}
+
+@utility cut-lg {
+  --cut: var(--cut-lg);
+}
+
+/* The one surface: blurred glass with the champ wash and the card shadow. */
+@utility glass {
+  @apply glass-plain;
+  box-shadow: var(--shadow-card);
+}
+
+/* Glass without the shadow, for bars and strips. It keeps the wash, so every surface takes the tint. */
+@utility glass-plain {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--champ) var(--champ-wash), transparent),
+      color-mix(in srgb, var(--champ) var(--champ-wash), transparent)
+    ),
+    var(--glass);
+  backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+}
+
+/*
+  Light catches the top-left rim: a 1px gradient edge, brightest there and fading toward the lower-right.
+  The rim is drawn on `::before`, so the element must be positioned (`relative`, `absolute`, `sticky`…);
+  the utility leaves that to the element, so it never overrides a position the element already has.
+*/
+@utility lit-edge {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      155deg,
+      var(--glass-edge-strong) 0%,
+      var(--glass-edge) 35%,
+      transparent 70%,
+      var(--glass-edge) 100%
+    );
+    /* Keeps only the padding: the 1px rim. */
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+/* On clickable cards, the lit corner turns champ on hover. Use with `lit-edge`. */
+@utility lit-edge-hover {
+  &:hover::before {
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--champ) 60%, transparent) 0%,
+      var(--glass-edge-strong) 30%,
+      var(--glass-edge) 70%,
+      var(--glass-edge-strong) 100%
+    );
+  }
+}
+
+/* Lost: hollow letters, outlined in ink-muted unless `--hollow` says otherwise. */
+@utility text-hollow {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--hollow, var(--ink-muted));
+}
+
+/* Remake: diagonal hatching. */
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, var(--fill-hover) 0 2px, transparent 2px 5px);
+}
+
+/* A loading placeholder: a fill with a highlight sweeping across it. */
+@utility skeleton {
+  background-image: linear-gradient(90deg, var(--fill) 0%, var(--fill-hover) 40%, var(--fill) 80%);
+  background-size: 300% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Champion art sliced into a row: solid on the left, gone by the right edge. */
+@utility mask-slice {
+  mask-image: linear-gradient(90deg, #000 55%, transparent);
+}
+
+/*
+  A strip that scrolls sideways fades out at its right edge while there's more to scroll to. The fade
+  follows the scroll position (a scroll-driven animation), so it's gone at the end and the last item
+  shows in full; a strip that doesn't overflow, or a browser without scroll timelines, gets no fade.
+*/
+@property --fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-r {
+  from,
+  85% {
+    --fade-r: 40px;
+  }
+  to {
+    --fade-r: 0px;
+  }
+}
+
+@utility mask-fade-r {
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade-r)), transparent);
+  animation: fade-r linear both;
+  animation-timeline: scroll(self inline);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Chart lines keep their width when the SVG scales. */
+@utility vector-ns {
+  vector-effect: non-scaling-stroke;
 }
 
 /* Archivo's width axis: Expanded is the brand voice, Condensed the scoreboard voice. */
@@ -240,10 +451,37 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 
+  /*
+    Motion is decoration: with reduced motion, animations and transitions finish at once. Progress
+    indicators (the loading bar, the spinner) still have to say something is happening, so they pulse
+    their opacity slowly instead of moving.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .animate-load,
+    .animate-spin-fast {
+      animation: reduced-pulse 2s ease-in-out infinite !important;
+    }
+  }
+
   /* v4's preflight resets buttons to the default cursor; v3 used a pointer. */
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+@keyframes reduced-pulse {
+  50% {
+    opacity: 0.4;
   }
 }
 

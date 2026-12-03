@@ -16,3 +16,23 @@ test.describe("design system preview", () => {
     await expect(page.getByText("nerf this.", { exact: true })).toHaveCSS("font-stretch", "125%");
   });
 });
+
+test.describe("signature utilities", () => {
+  test("chamfered controls cut their corners and focus with an inset champ ring", async ({ page }) => {
+    await page.goto("/design");
+    const button = page.getByTestId("chamfer-focus");
+    await expect(button).toHaveCSS("clip-path", /^polygon\(10px 0px/);
+    await button.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(button).toHaveCSS("box-shadow", "rgb(180, 156, 255) 0px 0px 0px 2px inset");
+  });
+
+  test("animations run, and stop when the visitor prefers reduced motion", async ({ page }) => {
+    await page.goto("/design");
+    const shimmer = page.getByTestId("shimmer");
+    await expect(shimmer).toHaveCSS("animation-iteration-count", "infinite");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(shimmer).toHaveCSS("animation-iteration-count", "1");
+  });
+});

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TokensSection from "./tokens-section";
+import UtilitiesSection from "./utilities-section";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false, follow: false } };
 
@@ -19,7 +20,12 @@ const DesignPage = async () => {
   return (
     <main className="mx-auto flex max-w-290 flex-col gap-12 px-4 py-8 sm:px-6">
       <h1 className="font-display font-expanded text-title">Design system</h1>
-      <TokensSection />
+      <div id="tokens" className="flex flex-col gap-12">
+        <TokensSection />
+      </div>
+      <div id="utilities" className="flex flex-col gap-12">
+        <UtilitiesSection />
+      </div>
     </main>
   );
 };
