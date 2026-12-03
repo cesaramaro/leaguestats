@@ -5,14 +5,35 @@
 // its own preview, so this one is skipped. That turns a push of an 8-PR stack
 // into 1 preview build instead of 8 (the Hobby plan limits builds per day).
 //
+// A preview is also skipped when nothing since the branch's last deployment
+// changes the site: only Markdown or .github/ files.
+//
 // Asking GitHub which PRs are based on a branch uses a read-only token in the
 // GITHUB_PR_TOKEN environment variable. Without it, or if GitHub can't be
 // reached, previews build as usual.
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import process from "node:process";
 
 const SKIP = 0;
 const BUILD = 1;
+
+/** Files that never change what's deployed. */
+const NOT_THE_SITE = /(^\.github\/|\.md$)/;
+
+/** The files changed since `since`, or null when git can't say (a shallow clone without that commit). */
+const changedSince = (since) => {
+  try {
+    return execFileSync("git", ["diff", "--name-only", since, "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\n")
+      .filter(Boolean);
+  } catch {
+    return null;
+  }
+};
 
 const decide = async () => {
   const env = process.env;
@@ -23,8 +44,10 @@ const decide = async () => {
   if (env.VERCEL_ENV === "production") {
     return [BUILD, "production"];
   }
-  if (branch.startsWith("camaro/docs/")) {
-    return [SKIP, "docs branch"];
+  const previous = env.VERCEL_GIT_PREVIOUS_SHA;
+  const changed = previous ? changedSince(previous) : null;
+  if (changed && changed.length > 0 && changed.every((file) => NOT_THE_SITE.test(file))) {
+    return [SKIP, "only docs changed since the last deployment"];
   }
   const token = env.GITHUB_PR_TOKEN;
   if (!token) {
