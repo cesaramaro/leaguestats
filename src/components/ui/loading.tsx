@@ -27,7 +27,7 @@ const Loading = ({ reload = "?nojs" }: LoadingProps) => (
     <noscript
       dangerouslySetInnerHTML={{ __html: `<meta http-equiv="refresh" content="0;url=${escapeAttribute(reload)}">` }}
     />
-    <Backdrop fade>
+    <Backdrop scrim="fade">
       <SkeletonBar label="Loading the profile" className="fixed inset-x-0 top-0 z-50" />
       <TopBar className="page-column" />
       <div className="page-column mt-16 mb-5 sm:mt-24 lg:mt-28">

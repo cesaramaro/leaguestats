@@ -160,7 +160,7 @@ const SummonerView = ({
 
   return (
     <RefreshProvider games={matches.map((m) => m.id)} incomplete={missingMatches > 0 || profile.ranked === null}>
-      <Backdrop src={splash} tint={tint} fade>
+      <Backdrop src={splash} tint={tint} scrim="fade">
         <TopBar patch={version} className="page-column" />
         {/* One parent for the hero, the section tabs and the body, so the tabs can stick all the way down. */}
         <div>

@@ -35,7 +35,7 @@ describe("Footer", () => {
 describe("Backdrop", () => {
   it("puts the splash behind the page as a preloaded, full-bleed image that fades in", () => {
     const { container } = render(
-      <Backdrop src="/splash.jpg" position="50% 10%" tint="#ff9a6b" fade credit="Ahri · Spirit Blossom">
+      <Backdrop src="/splash.jpg" position="50% 10%" tint="#ff9a6b" scrim="fade" credit="Ahri · Spirit Blossom">
         page
       </Backdrop>,
     );

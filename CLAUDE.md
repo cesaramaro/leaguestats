@@ -37,7 +37,7 @@ CI (`.github/workflows/ci.yml`) runs all of these, plus `npm audit`, a secret sc
 
 **Champion tint.** The page is tinted by the player's main champion.
 
-- `src/lib/ddragon/tint.ts` downloads that champion's splash, shrinks it with `sharp` and samples it (`dominantColor` / `champTint` in `src/lib/tint.ts`). The result is cached per champion with `unstable_cache`.
+- `src/lib/ddragon/tint.ts` downloads that champion's splash, shrinks it with `sharp` and samples it (`averageColor` / `champTint` in `src/lib/tint.ts`). The result is cached per champion with `unstable_cache`.
 - `tintStyle()` sets `--champ` and `--champ-accent` on an element, which re-tints everything inside it.
 - Art is decoration: if Data Dragon fails, the page falls back to the pinned patch (`FALLBACK_VERSION`) and the default tint from the tokens.
 
