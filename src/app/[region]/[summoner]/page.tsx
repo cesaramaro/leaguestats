@@ -46,32 +46,14 @@ const SummonerPage = async ({ params }: Props) => {
     notFound();
   }
 
-  // Only what the cards draw goes to the client, not match-v5's full payload.
-  const matches = data.matches.map((m) => summarizeMatch(m, data.profile.account.puuid));
-
-  // Only the champions this page draws: the main (for the splash) and the player's pick in each match.
-  const ids = new Set(matches.map((m) => m.player?.championId));
-  const championKeys: Record<number, string> = {};
-  for (const id of ids) {
-    const key = id === undefined ? undefined : keys.get(id);
-    if (id !== undefined && key) {
-      championKeys[id] = key;
-    }
-  }
+  // Only what the cards draw, with each champion's Data Dragon key, not match-v5's full payload.
+  const matches = data.matches.map((m) => summarizeMatch(m, data.profile.account.puuid, keys));
 
   const mainChampion = data.profile.mastery[0]?.championId;
   const mainKey = mainChampion === undefined ? undefined : keys.get(mainChampion);
   const splash = mainKey ? championSplash(mainKey) : "/images/morgana.jpg";
 
-  return (
-    <SummonerView
-      profile={data.profile}
-      matches={matches}
-      version={version}
-      championKeys={championKeys}
-      splash={splash}
-    />
-  );
+  return <SummonerView profile={data.profile} matches={matches} version={version} splash={splash} />;
 };
 
 export default SummonerPage;

@@ -10,12 +10,12 @@ import Link from "next/link";
  * Reusable component for navagation on narrower screen
  * Stays fixed to the top
  * Contained withing a Header as big as screen
- * Should Follow .card color can change
+ * Takes the page tint from Card (the --champ CSS variable)
  *=============================================**/
 
-const IconNavBar = (props: { color?: string }) => {
+const IconNavBar = () => {
   return (
-    <Card className="flex font-Inter font-black text-2xl h-80 justify-between" color={props.color}>
+    <Card className="flex font-Inter font-black text-2xl h-80 justify-between">
       <p className="text-white text-center"> nt. </p>
       <Link href="/" className=" text-white">
         <HomeIcon height="2rem" />
@@ -30,14 +30,14 @@ const IconNavBar = (props: { color?: string }) => {
   );
 };
 
-const NavBarWSearch = (props: { color?: string }) => {
+const NavBarWSearch = () => {
   return (
     <nav className="flex flex-col md:flex-row place-content-center py-6 gap-4 xl:gap-6 w-full xl:w-1072 z-10">
       <div className="w-full md:w-300 md:shrink-0">
-        <IconNavBar color={props.color} />
+        <IconNavBar />
       </div>
       <div className="w-full md:flex-1 xl:w-700 xl:flex-none">
-        <SearchBar color={props.color} />
+        <SearchBar />
       </div>
     </nav>
   );

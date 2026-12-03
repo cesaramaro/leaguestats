@@ -1,79 +1,42 @@
-// * INFO
-/**
- * Wraps children HTML in a card of a given color with 80% transparency
- * Cards are black by default
- *
- * @param children - html code between tags
- * @param color - Dominant Color fetched from background. Will give card color  
- * @param className - passes on css classnames or utility classes to wrapping div
- */
 import type { ReactNode } from "react";
 
 type Outcome = "victory" | "defeat" | "remake";
 
 interface CardProps {
   children?: ReactNode;
-  color?: string;
   className?: string;
   outcome?: Outcome;
 }
 
-const Card = ({ children, color = "#000000", className, outcome }: CardProps) => {
-  // <div className="rounded-2xl" style={{ background: `${color}CC` }}>
-  //             <div className={`${className ?? ""} text-white rounded-2xl p-6`} style={{ background: 'linear-gradient(90deg, #4dea73CC 0%, #ffffff00 25%)' }}></div>
+/** A match result's color, faded in from the card's left edge. */
+const OUTCOME_GRADIENT: Record<Outcome, string> = {
+  victory: "linear-gradient(90deg, #4dea7366 0%, #ffffff00 25%)",
+  defeat: "linear-gradient(90deg, #ea4c4c66 0%, #ffffff00 25%)",
+  remake: "linear-gradient(90deg, #89867f66 0%, #ffffff00 25%)",
+};
 
+/** Tinted glass: the page tint (`--champ`, set by ProfileTint) at 80%; black outside a profile (the default in globals.css). */
+const GLASS = "bg-(--champ)/80";
+
+/**
+ * Wraps children in a rounded card. A match card also gets its result's color.
+ *
+ * @param className - classes for the card's content box
+ */
+const Card = ({ children, className, outcome }: CardProps) => {
   if (!outcome) {
-    return (
-      <div className={`${className ?? ""} text-white rounded-2xl p-6`} style={{ background: `${color}CC` }}>
-        {
-          children
-          // ^ html content
-        }
-      </div>
-    );
-  } else if (outcome === "victory") {
-    return (
-      <div className="rounded-2xl" style={{ background: `${color}CC` }}>
-        <div
-          className={`${className ?? ""} text-white rounded-2xl p-6`}
-          style={{ background: "linear-gradient(90deg, #4dea7366 0%, #ffffff00 25%)" }}
-        >
-          {
-            children
-            // ^ html content
-          }
-        </div>
-      </div>
-    );
-  } else if (outcome === "defeat") {
-    return (
-      <div className="rounded-2xl" style={{ background: `${color}CC` }}>
-        <div
-          className={`${className ?? ""} text-white rounded-2xl p-6`}
-          style={{ background: "linear-gradient(90deg, #ea4c4c66 0%, #ffffff00 25%)" }}
-        >
-          {
-            children
-            // ^ html content
-          }
-        </div>
-      </div>
-    );
-  } else {
-    return (
-      <div className="rounded-2xl" style={{ background: `${color}CC` }}>
-        <div
-          className={`${className ?? ""} text-white rounded-2xl p-6`}
-          style={{ background: "linear-gradient(90deg, #89867f66 0%, #ffffff00 25%)" }}
-        >
-          {
-            children
-            // ^ html content
-          }
-        </div>
-      </div>
-    );
+    return <div className={`${className ?? ""} ${GLASS} text-white rounded-2xl p-6`}>{children}</div>;
   }
+  return (
+    <div className={`${GLASS} rounded-2xl`}>
+      <div
+        className={`${className ?? ""} text-white rounded-2xl p-6`}
+        style={{ background: OUTCOME_GRADIENT[outcome] }}
+      >
+        {children}
+      </div>
+    </div>
+  );
 };
 
 export default Card;

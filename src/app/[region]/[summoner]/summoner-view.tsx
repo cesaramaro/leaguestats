@@ -1,12 +1,8 @@
-"use client";
-
 import SummonerCard from "@/components/summoner/summoner-card";
+import ProfileTint from "@/components/summoner/profile-tint";
 import NavBarWSearch from "@/components/ui/nav-bar-with-search";
-import { DDragonVersion } from "@/components/ui/ddragon-version";
-import { useDominantColor } from "@/components/ui/dominant-color";
 import { BackgroundSummoner } from "@/components/ui/background-layer";
 import Matches from "@/components/match/matches";
-import { shiftColor } from "@/lib/color";
 import type { MatchSummary } from "@/lib/riot/match-summary";
 import type { SummonerProfile } from "@/lib/riot/types";
 
@@ -16,25 +12,23 @@ interface Props {
   matches: MatchSummary[];
   /** Data Dragon patch for icon URLs. */
   version: string;
-  /** Champion ID -> Data Dragon key, for the champions on this page. */
-  championKeys?: Readonly<Record<number, string>>;
   /** Splash art of the player's most-played champion. */
   splash: string;
 }
 
-/** Client half of the profile page: tints everything with the splash art's dominant color. */
-const SummonerView = ({ profile, matches, version, championKeys, splash }: Props) => {
-  const { data } = useDominantColor(splash);
-  const color = shiftColor(data);
-
+/**
+ * The profile page's markup, rendered on the server. Only the tint (read from the splash art's
+ * pixels) and the search bar run in the browser.
+ */
+const SummonerView = ({ profile, matches, version, splash }: Props) => {
   return (
-    <DDragonVersion version={version} championKeys={championKeys}>
-      <BackgroundSummoner color={color} imageSrc={splash}>
+    <ProfileTint splash={splash}>
+      <BackgroundSummoner imageSrc={splash}>
         <div className="w-full max-w-1072 m-auto xl:overflow-hidden">
           <div className="px-4 xl:fixed xl:px-0">
-            <NavBarWSearch color={color} />
+            <NavBarWSearch />
             <div className="flex justify-center xl:block xl:pl-6">
-              <SummonerCard profile={profile} color={color} />
+              <SummonerCard profile={profile} version={version} />
             </div>
           </div>
         </div>
@@ -42,12 +36,12 @@ const SummonerView = ({ profile, matches, version, championKeys, splash }: Props
         <div className="flex justify-center xl:justify-end w-full max-w-1080 xl:h-screen m-auto py-6 xl:pb-0 xl:pt-32">
           <div className="w-full xl:w-auto xl:overflow-y-auto">
             <div className="px-4 xl:px-0 xl:mr-5">
-              <Matches matches={matches} color={color} />
+              <Matches matches={matches} version={version} />
             </div>
           </div>
         </div>
       </BackgroundSummoner>
-    </DDragonVersion>
+    </ProfileTint>
   );
 };
 

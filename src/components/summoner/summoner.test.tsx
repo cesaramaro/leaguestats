@@ -6,7 +6,7 @@ import SummonerCard from "./summoner-card";
 
 describe("SummonerCard", () => {
   it("shows rank, LP and win rate for a ranked player", () => {
-    render(<SummonerCard profile={profile()} color="#c4304a" />);
+    render(<SummonerCard profile={profile()} version="16.1.1" />);
     expect(screen.getByText("Midnights TS #7777")).toBeInTheDocument();
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("21 LP")).toBeInTheDocument();

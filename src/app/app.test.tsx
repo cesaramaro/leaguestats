@@ -40,7 +40,17 @@ describe("profile route", () => {
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
     expect(container.querySelector('img[src*="/cdn/16.1.1/img/item/"]')).toBeInTheDocument();
-    expect((container.firstElementChild as HTMLElement).style.backgroundImage).toContain("/splash.jpg");
+    expect(container.querySelector<HTMLElement>("#summoner-bg")?.style.backgroundImage).toContain("/splash.jpg");
+  });
+
+  it("tints the page with the splash art's color through CSS variables", () => {
+    const { container } = render(
+      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" />,
+    );
+    const tint = (container.firstElementChild as HTMLElement).style;
+    expect(tint.getPropertyValue("--champ")).toBe("#c4304a");
+    expect(tint.getPropertyValue("--champ-dark")).toBe("#9b263b");
+    expect(tint.getPropertyValue("--champ-accent")).toBe("#dd4963");
   });
 
   it("has loading, not-found and error states", () => {

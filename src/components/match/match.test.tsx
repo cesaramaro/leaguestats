@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DDragonVersion } from "@/components/ui/ddragon-version";
 import { FALLBACK_VERSION } from "@/lib/ddragon/urls";
 import { matchSummary, playerSummary } from "@/test/fixtures";
 import ChampionIcon from "./champion-icon";
@@ -121,7 +120,7 @@ describe("Spells", () => {
 
 describe("items", () => {
   it("renders an icon per item and an empty slot for none", () => {
-    const { container } = render(<ItemSet player={playerSummary()} color="#c4304a" />);
+    const { container } = render(<ItemSet player={playerSummary()} />);
     const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
     expect(srcs).toHaveLength(5);
     expect(srcs[0]).toBe(`https://ddragon.leagueoflegends.com/cdn/${FALLBACK_VERSION}/img/item/3165.png`);
@@ -135,25 +134,21 @@ describe("items", () => {
 
 describe("ChampionIcon", () => {
   it("shows the champion's Data Dragon icon and level", () => {
-    const { container } = render(<ChampionIcon player={playerSummary()} color="#c4304a" />);
+    const { container } = render(<ChampionIcon player={playerSummary()} />);
     expect(screen.getByText("18")).toBeInTheDocument();
     expect(container.innerHTML).toContain(`/cdn/${FALLBACK_VERSION}/img/champion/Ahri.png`);
   });
 
-  it("prefers the Data Dragon key for the champion ID over the match's championName", () => {
-    const player = playerSummary({ championId: 9, championName: "FiddleSticks" });
-    const { container } = render(
-      <DDragonVersion version="16.1.1" championKeys={{ 9: "Fiddlesticks" }}>
-        <ChampionIcon player={player} />
-      </DDragonVersion>,
-    );
+  it("uses the given patch and the summary's Data Dragon key", () => {
+    const player = { ...playerSummary(), championKey: "Fiddlesticks" };
+    const { container } = render(<ChampionIcon player={player} version="16.1.1" />);
     expect(container.innerHTML).toContain("/cdn/16.1.1/img/champion/Fiddlesticks.png");
   });
 });
 
 describe("Match", () => {
   it("renders the searched player's game", () => {
-    render(<Match match={matchSummary()} color="#c4304a" />);
+    render(<Match match={matchSummary()} version="16.1.1" />);
     expect(screen.getByText("12/3/9")).toBeInTheDocument();
   });
 

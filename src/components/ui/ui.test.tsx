@@ -73,19 +73,15 @@ describe("Card", () => {
     ["defeat", "rgba(234, 76, 76"],
     ["remake", "rgba(137, 134, 127"],
   ] as const)("tints a %s", (outcome, rgb) => {
-    const { container } = render(
-      <Card outcome={outcome} color="#123456">
-        x
-      </Card>,
-    );
+    const { container } = render(<Card outcome={outcome}>x</Card>);
     expect(container.innerHTML).toContain(rgb);
   });
 
-  it("is black glass without an outcome and keeps its classes clean", () => {
+  it("is the page tint at 80%, black without one, and keeps its classes clean", () => {
     const { container } = render(<Card>x</Card>);
     const div = container.firstElementChild;
     expect(div?.className).not.toContain("undefined");
-    expect(div?.getAttribute("style")).toContain("rgba(0, 0, 0, 0.8)");
+    expect(div?.className).toContain("bg-(--champ)/80");
   });
 });
 
@@ -122,7 +118,7 @@ describe("navigation", () => {
   });
 
   it("has a search bar in the compact nav", () => {
-    render(<NavBarWSearch color="#c4304a" />);
+    render(<NavBarWSearch />);
     expect(screen.getByLabelText("Riot ID")).toBeInTheDocument();
   });
 

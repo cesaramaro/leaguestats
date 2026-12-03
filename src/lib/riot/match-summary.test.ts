@@ -11,7 +11,7 @@ describe("summarizeMatch", () => {
       endedAt: Date.UTC(2026, 10, 30, 10, 0, 0),
       player: {
         championId: 103,
-        championName: "Ahri",
+        championKey: "Ahri",
         champLevel: 18,
         kills: 12,
         deaths: 3,
@@ -25,6 +25,12 @@ describe("summarizeMatch", () => {
         damage: 186_400,
       },
     });
+  });
+
+  it("prefers Data Dragon's key for the champion ID over Riot's championName", () => {
+    const m = match({ participants: [participant({ championId: 9, championName: "FiddleSticks" })] });
+    expect(summarizeMatch(m, "puuid-ahri", new Map([[9, "Fiddlesticks"]])).player?.championKey).toBe("Fiddlesticks");
+    expect(summarizeMatch(m, "puuid-ahri").player?.championKey).toBe("FiddleSticks");
   });
 
   it("picks the searched player, not the first participant", () => {

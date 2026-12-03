@@ -11,9 +11,9 @@ import Card from "./card";
  * *                   INFO
  * Reusable component for searchbar form.
  * Contained within a form and of fixed w-640 width
- * Should Follow .card color can change
+ * Takes the page tint from Card (the --champ CSS variable)
  *=============================================**/
-const SearchBar = (props: { color?: string }) => {
+const SearchBar = () => {
   const router = useRouter();
 
   const redirectToSummoner = (event: SyntheticEvent<HTMLFormElement, SubmitEvent>) => {
@@ -29,10 +29,7 @@ const SearchBar = (props: { color?: string }) => {
 
   return (
     <form onSubmit={redirectToSummoner} className="flex font-Inter text-2xl justify-center">
-      <Card
-        className="flex flex-row place-items-center w-full h-80 gap-6 focus-within:ring-2 focus-within:ring-white/80"
-        color={props.color}
-      >
+      <Card className="flex flex-row place-items-center w-full h-80 gap-6 focus-within:ring-2 focus-within:ring-white/80">
         <input
           className="focus-visible:outline-hidden w-5/6 bg-transparent font-semibold placeholder:font-normal placeholder:text-white placeholder:opacity-50"
           id="summoner"

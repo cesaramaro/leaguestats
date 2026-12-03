@@ -1,51 +1,32 @@
 import type { ReactNode } from "react";
-import { brighten, darken } from "@/lib/color";
 
 interface AccentBorderProps {
   children?: ReactNode;
-  color?: string;
   borderRadius?: string;
   borderWidth?: string;
   className?: string;
   name?: string;
 }
 
-// * INFO
 /**
- * Wraps children HTML in a div with a border
+ * Wraps children in a bordered box (champion and profile icons, levels). On a profile it takes the
+ * page tint's accent colors (set by ProfileTint); elsewhere, the gray defaults in globals.css.
  *
- * @param children - html code between tags
- * @param color - Dominant Color fetched from background. Will give border color  
- * @param borderRadius - Radius of corners (9999px is full circle)
- * @param borderWidth - Widht of border
- * @param className - passes on css classnames or utility classes to wrapping div
+ * @param borderRadius - radius of the corners (9999px is a full circle)
+ * @param className - classes for the wrapping div
  */
-const AccentBorder = ({
-  children,
-  color = "#808080",
-  borderRadius = "0px",
-  borderWidth = "2px",
-  className,
-  name,
-}: AccentBorderProps) => {
-  const accent = brighten(color, 10);
-  const font = darken(color, 20);
-  const background = brighten(accent, 10);
-
+const AccentBorder = ({ children, borderRadius = "0px", borderWidth = "2px", className, name }: AccentBorderProps) => {
   const style = {
-    borderColor: accent,
-    backgroundColor: background,
-    color: font,
+    borderColor: "var(--champ-accent)",
+    backgroundColor: "var(--champ-accent-bg)",
+    color: "var(--champ-text)",
     borderRadius,
     borderWidth,
   };
 
   return (
     <div data-name={name} className={`${className ?? ""} items-center justify-center`} style={style}>
-      {
-        children
-        // ^ html content
-      }
+      {children}
     </div>
   );
 };

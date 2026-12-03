@@ -4,8 +4,11 @@ import type { Match } from "./types";
 /** The searched player's side of a match: only what a match card draws. */
 export interface PlayerSummary {
   championId: number;
-  /** Riot's name for the champion, used when Data Dragon has no key for the ID. */
-  championName: string;
+  /**
+   * Data Dragon's key for the champion's art ("MonkeyKing"). Riot's `championName` usually matches it
+   * but not always ("FiddleSticks" vs "Fiddlesticks.png"), so the key for the ID wins when known.
+   */
+  championKey: string;
   champLevel: number;
   kills: number;
   deaths: number;
@@ -37,7 +40,11 @@ export interface MatchSummary {
   player: PlayerSummary | null;
 }
 
-export function summarizeMatch(match: Match, puuid: string): MatchSummary {
+export function summarizeMatch(
+  match: Match,
+  puuid: string,
+  championKeys: ReadonlyMap<number, string> = new Map(),
+): MatchSummary {
   const p = findParticipant(match, puuid);
   return {
     id: match.metadata.matchId,
@@ -47,7 +54,7 @@ export function summarizeMatch(match: Match, puuid: string): MatchSummary {
     player: p
       ? {
           championId: p.championId,
-          championName: p.championName,
+          championKey: championKeys.get(p.championId) ?? p.championName,
           champLevel: p.champLevel,
           kills: p.kills,
           deaths: p.deaths,

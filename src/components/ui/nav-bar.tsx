@@ -15,10 +15,10 @@ import Card from "./card";
  * Github Icon keeps to the end separated..
  *=============================================**/
 
-const NavBar = (props: { color?: string }) => {
+const NavBar = () => {
   return (
     <nav className="flex fixed w-full p-4 sm:p-6 font-Inter font-semibold text-xl sm:text-2xl">
-      <Card className="flex items-center h-80 card" color={props.color}>
+      <Card className="flex items-center h-80 card">
         <Link href={"/"} className="h-10">
           <LogoIcon height="100%" />
         </Link>

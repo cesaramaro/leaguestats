@@ -3,6 +3,19 @@
 
 @import "tailwindcss";
 
+/*
+  The page tint's defaults outside a profile (Home, About, and the profile's loading, error and
+  not-found screens): black glass, a gray backdrop and gray accent borders. On a profile,
+  ProfileTint sets each of these from the main champion's splash.
+*/
+:root {
+  --champ: #000000;
+  --champ-dark: #666666;
+  --champ-accent: #999999;
+  --champ-accent-bg: #b2b2b2;
+  --champ-text: #4d4d4d;
+}
+
 @theme {
   --spacing-20: 1.25rem;
   --spacing-25: 1.563rem;

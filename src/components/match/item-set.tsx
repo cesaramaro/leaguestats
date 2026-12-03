@@ -1,13 +1,12 @@
-import { darken } from "@/lib/color";
 import type { PlayerSummary } from "@/lib/riot/match-summary";
 import Item from "./item";
 
 interface ItemSetProps {
   player?: PlayerSummary;
-  color?: string;
+  version?: string;
 }
 
-const ItemSet = ({ player, color }: ItemSetProps) => {
+const ItemSet = ({ player, version }: ItemSetProps) => {
   if (!player) {
     return (
       <div className="animate-pulse">
@@ -25,20 +24,20 @@ const ItemSet = ({ player, color }: ItemSetProps) => {
     );
   }
 
-  // one background style for all six slots, from the page color
-  const colorStyle = { backgroundColor: darken(color, 10) };
+  // one background for all six slots: the page tint, darker (set by ProfileTint)
+  const style = { backgroundColor: "var(--champ-dark)" };
 
   return (
     <div>
       <div className="flex justify-between gap-1">
-        <Item item={player.items[0]} color={colorStyle} />
-        <Item item={player.items[1]} color={colorStyle} />
-        <Item item={player.items[2]} color={colorStyle} />
+        <Item item={player.items[0]} version={version} style={style} />
+        <Item item={player.items[1]} version={version} style={style} />
+        <Item item={player.items[2]} version={version} style={style} />
       </div>
       <div className="flex justify-between gap-1 pt-1 w-max">
-        <Item item={player.items[3]} color={colorStyle} />
-        <Item item={player.items[4]} color={colorStyle} />
-        <Item item={player.items[5]} color={colorStyle} />
+        <Item item={player.items[3]} version={version} style={style} />
+        <Item item={player.items[4]} version={version} style={style} />
+        <Item item={player.items[5]} version={version} style={style} />
       </div>
     </div>
   );

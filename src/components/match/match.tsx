@@ -10,15 +10,15 @@ import Error from "./error";
 
 interface MatchProps {
   match: MatchSummary;
-  color?: string;
+  version?: string;
 }
 
-const Match = ({ match, color }: MatchProps) => {
+const Match = ({ match, version }: MatchProps) => {
   const { player } = match;
   if (!player) {
     return (
       <div>
-        <Error color={color} />
+        <Error />
       </div>
     );
   }
@@ -27,11 +27,10 @@ const Match = ({ match, color }: MatchProps) => {
   return (
     <Card
       className="flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-3 w-full md:h-150 md:w-700 center md:gap-4 text-gray-200 font-semibold shadow-lg hover:shadow-xl"
-      color={color}
       outcome={outcome}
     >
       {/* Champion icon and level */}
-      <ChampionIcon player={player} color={color} />
+      <ChampionIcon player={player} version={version} />
 
       {/* Summoner spells and runes */}
       <Spells player={player} />
@@ -42,7 +41,7 @@ const Match = ({ match, color }: MatchProps) => {
 
       <div className="basis-full md:hidden" />
 
-      <ItemSet player={player} color={color} />
+      <ItemSet player={player} version={version} />
 
       <Stats player={player} />
 
