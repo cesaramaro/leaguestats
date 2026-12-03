@@ -7,11 +7,13 @@ import { useDominantColor } from "@/components/ui/dominant-color";
 import { BackgroundSummoner } from "@/components/ui/background-layer";
 import Matches from "@/components/match/matches";
 import { shiftColor } from "@/lib/color";
-import type { Match, SummonerProfile } from "@/lib/riot/types";
+import type { MatchSummary } from "@/lib/riot/match-summary";
+import type { SummonerProfile } from "@/lib/riot/types";
 
 interface Props {
   profile: SummonerProfile;
-  matches: Match[];
+  /** The searched player's recent games, trimmed on the server to what the cards draw. */
+  matches: MatchSummary[];
   /** Data Dragon patch for icon URLs. */
   version: string;
   /** Champion ID -> Data Dragon key, for the champions on this page. */
@@ -28,7 +30,6 @@ const SummonerView = ({ profile, matches, version, championKeys, splash }: Props
   return (
     <DDragonVersion version={version} championKeys={championKeys}>
       <BackgroundSummoner color={color} imageSrc={splash}>
-        {/* Wide screens: the card stays put on the left while the games scroll. Narrower ones stack. */}
         <div className="w-full max-w-1072 m-auto xl:overflow-hidden">
           <div className="px-4 xl:fixed xl:px-0">
             <NavBarWSearch color={color} />
@@ -41,7 +42,7 @@ const SummonerView = ({ profile, matches, version, championKeys, splash }: Props
         <div className="flex justify-center xl:justify-end w-full max-w-1080 xl:h-screen m-auto py-6 xl:pb-0 xl:pt-32">
           <div className="w-full xl:w-auto xl:overflow-y-auto">
             <div className="px-4 xl:px-0 xl:mr-5">
-              <Matches matches={matches} puuid={profile.account.puuid} color={color} />
+              <Matches matches={matches} color={color} />
             </div>
           </div>
         </div>

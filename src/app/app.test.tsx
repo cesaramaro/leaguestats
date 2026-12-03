@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { match, profile } from "@/test/fixtures";
+import { matchSummary, profile } from "@/test/fixtures";
 import SummonerView from "./[region]/[summoner]/summoner-view";
 import ProfileError from "./[region]/[summoner]/error";
 import LoadingProfile from "./[region]/[summoner]/loading";
@@ -35,7 +35,7 @@ describe("pages", () => {
 describe("profile route", () => {
   it("renders the card and matches on the given patch, over the splash", () => {
     const { container } = render(
-      <SummonerView profile={profile()} matches={[match()]} version="16.1.1" splash="/splash.jpg" />,
+      <SummonerView profile={profile()} matches={[matchSummary()]} version="16.1.1" splash="/splash.jpg" />,
     );
     expect(screen.getByText("PLATINUM II")).toBeInTheDocument();
     expect(screen.getByText("12/3/9")).toBeInTheDocument();

@@ -1,7 +1,7 @@
-import type { Participant } from "@/lib/riot/types";
+import type { PlayerSummary } from "@/lib/riot/match-summary";
 
 interface KDAProps {
-  player?: Participant;
+  player?: PlayerSummary;
   gameMode?: string;
 }
 

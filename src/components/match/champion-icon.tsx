@@ -3,10 +3,10 @@
 import AccentBorder from "@/components/ui/accent-border";
 import { useChampionKey, useDDragonVersion } from "@/components/ui/ddragon-version";
 import { championIcon } from "@/lib/ddragon/urls";
-import type { Participant } from "@/lib/riot/types";
+import type { PlayerSummary } from "@/lib/riot/match-summary";
 
 interface ChampionIconProps {
-  player?: Participant;
+  player?: PlayerSummary;
   color?: string;
 }
 

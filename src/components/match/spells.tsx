@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { runeStyleIcon } from "@/lib/ddragon/urls";
-import type { Participant } from "@/lib/riot/types";
+import type { PlayerSummary } from "@/lib/riot/match-summary";
 
 interface SpellsProps {
-  player?: Participant;
+  player?: PlayerSummary;
 }
 
 const Spells = ({ player }: SpellsProps) => {
@@ -25,14 +25,13 @@ const Spells = ({ player }: SpellsProps) => {
     );
   }
 
-  const primaryStyle = player.perks.styles[0]?.style ?? 0;
-  const secondaryStyle = player.perks.styles[1]?.style ?? 0;
+  const [primaryStyle, secondaryStyle] = player.runeStyles;
 
   const rune1 = runeStyleIcon(primaryStyle);
   const rune2 = runeStyleIcon(secondaryStyle);
 
-  const dSpell = getSummonerSpellURL(player.summoner1Id);
-  const fSpell = getSummonerSpellURL(player.summoner2Id);
+  const dSpell = getSummonerSpellURL(player.spells[0]);
+  const fSpell = getSummonerSpellURL(player.spells[1]);
 
   return (
     <div className="flex shrink-0 md:shrink">

@@ -1,6 +1,5 @@
 import Card from "@/components/ui/card";
-import { findParticipant } from "@/lib/riot/participant";
-import type { Match as MatchData } from "@/lib/riot/types";
+import type { MatchSummary } from "@/lib/riot/match-summary";
 import ItemSet from "./item-set";
 import ChampionIcon from "./champion-icon";
 import Spells from "./spells";
@@ -10,13 +9,12 @@ import Time from "./time";
 import Error from "./error";
 
 interface MatchProps {
-  match: MatchData;
-  puuid: string;
+  match: MatchSummary;
   color?: string;
 }
 
-const Match = ({ match, puuid, color }: MatchProps) => {
-  const player = findParticipant(match, puuid);
+const Match = ({ match, color }: MatchProps) => {
+  const { player } = match;
   if (!player) {
     return (
       <div>
@@ -38,7 +36,7 @@ const Match = ({ match, puuid, color }: MatchProps) => {
       {/* Summoner spells and runes */}
       <Spells player={player} />
 
-      <KDA player={player} gameMode={match.info.gameMode} />
+      <KDA player={player} gameMode={match.gameMode} />
 
       {/* On phones the items, stats and time start a second row. */}
 
