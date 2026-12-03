@@ -67,7 +67,7 @@ CI (`.github/workflows/ci.yml`) runs all of these, plus `npm audit`, a secret sc
 
 **Demo profiles.** With `DEMO_PROFILES=1`, `getProfile()` answers four made-up players (`Midnights TS#DEMO`, `Foxfire#DEMO`, `Beemo Enjoyer#DEMO` and `Hand of Noxus#DEMO`) from `src/lib/riot/demo.ts` without calling Riot, and the home page offers them as "Try" chips. A demo player can name their main's splash skin (Midnights TS shows Immortal Journey Soraka); real profiles show the default, since Riot doesn't say which skin a player uses. Splash art, icons and champion data still come from Data Dragon.
 
-**Deploys.** Vercel's Ignored Build Step runs `scripts/vercel-ignore-build.mjs`. It skips a preview when an open PR is based on the branch, so only the top of a PR stack builds. It needs `GITHUB_PR_TOKEN`; without it, every preview builds.
+**Deploys.** Vercel's Ignored Build Step runs `scripts/vercel-ignore-build.mjs`. It skips a preview when an open PR is based on the branch, so only the top of a PR stack builds, and when only Markdown or `.github/` files changed since the branch's last deployment. It needs `GITHUB_PR_TOKEN`; without it, every preview builds.
 
 ## Conventions
 
