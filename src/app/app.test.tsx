@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { matchSummary, profile } from "@/test/fixtures";
+import { leagueEntry, matchSummary, profile } from "@/test/fixtures";
 import SummonerView from "./[region]/[summoner]/summoner-view";
 import ProfileError from "./[region]/[summoner]/error";
 import LoadingProfile from "./[region]/[summoner]/loading";
@@ -93,7 +93,7 @@ describe("profile route", () => {
   });
 
   it("has no win rate, not 0%, for a rank with no games yet", () => {
-    const entry = { queueType: "RANKED_SOLO_5x5", tier: "SILVER", rank: "IV", leaguePoints: 0, wins: 0, losses: 0 };
+    const entry = leagueEntry({ tier: "SILVER", rank: "IV", leaguePoints: 0, wins: 0, losses: 0 });
     view({ profile: profile({ ranked: [entry] }) });
     expect(within(screen.getByRole("region", { name: "Player" })).queryByText("0%")).not.toBeInTheDocument();
   });

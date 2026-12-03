@@ -16,8 +16,8 @@ import Backdrop from "@/components/layout/backdrop";
 import ProfileLayout from "@/components/layout/profile-layout";
 import TopBar from "@/components/layout/top-bar";
 import { profileIcon } from "@/lib/ddragon/urls";
-import { winRate } from "@/lib/format";
-import type { MatchSummary, PlayerSummary } from "@/lib/riot/match-summary";
+import { plural, winRate } from "@/lib/format";
+import { hasPlayer, type MatchSummary } from "@/lib/riot/match-summary";
 import {
   championStats,
   emblemFor,
@@ -29,10 +29,10 @@ import {
   teammates,
 } from "@/lib/riot/profile-stats";
 import type { Region } from "@/lib/riot/regions";
-import { riotIdSlug } from "@/lib/riot/riot-id";
-import type { SummonerProfile } from "@/lib/riot/types";
+import { profilePath } from "@/lib/riot/riot-id";
+import type { LeagueEntry, SummonerProfile } from "@/lib/riot/types";
 
-interface Props {
+interface SummonerViewProps {
   region: Region;
   profile: SummonerProfile;
   /** The player's recent games, newest first, trimmed on the server to what the cards draw. */
@@ -59,10 +59,8 @@ const queueSlug = (match: MatchSummary) => queueName(match).toLowerCase().replac
 const SHELL_CLASSES = "mx-auto w-full max-w-page px-4 sm:px-6";
 
 /** The StatStrip: rank, win rate and form first, each explained in a tooltip. */
-function heroStats(profile: SummonerProfile, matches: MatchSummary[]): StatItem[] {
-  const solo = soloQueue(profile.ranked);
-  const recent = recentAverages(matches);
-  const over = recent ? `last ${recent.games} ${recent.games === 1 ? "game" : "games"}` : "no recent games";
+function heroStats(solo: LeagueEntry | undefined, recent: ReturnType<typeof recentAverages>): StatItem[] {
+  const over = recent ? `last ${plural(recent.games, "game")}` : "no recent games";
   // A rank with no games yet has no win rate, not 0%.
   const wr = solo && solo.wins + solo.losses > 0 ? winRate(solo.wins, solo.losses) : null;
   return [
@@ -105,21 +103,38 @@ function heroStats(profile: SummonerProfile, matches: MatchSummary[]): StatItem[
  * The profile's Summary, rendered on the server: the hero on the art with the answer first, the
  * section tabs, then the side cards (rank, form, champions, teammates) beside the games.
  */
-const SummonerView = ({ region, profile, matches, version, splash, main, tint, tints, queue, now }: Props) => {
+const SummonerView = ({
+  region,
+  profile,
+  matches,
+  version,
+  splash,
+  main,
+  tint,
+  tints,
+  queue,
+  now,
+}: SummonerViewProps) => {
   const { gameName, tagLine } = profile.account;
   const solo = soloQueue(profile.ranked);
   const icon = profileIcon(version, profile.summoner.profileIconId);
-  const games = matches.filter((m): m is MatchSummary & { player: PlayerSummary } => m.player !== null);
+  const games = matches.filter(hasPlayer);
+  const recent = recentAverages(games);
   // Remakes don't count, as in the numbers this captions.
-  const counted = recentAverages(games)?.games ?? 0;
-  const over = `last ${counted} ${counted === 1 ? "game" : "games"}`;
+  const over = `last ${plural(recent?.games ?? 0, "game")}`;
   const champions = championStats(games);
   const mates = teammates(games);
 
   // Queue tabs: All, then each queue in these games. An unknown queue shows everything.
-  const queues = [...new Map(games.map((m) => [queueSlug(m), queueName(m)])).entries()];
-  const selected = queues.some(([slug]) => slug === queue) ? queue : "all";
-  const shown = selected === "all" ? games : games.filter((m) => queueSlug(m) === selected);
+  const queues = new Map<string, { label: string; games: typeof games }>();
+  for (const m of games) {
+    const slug = queueSlug(m);
+    const entry = queues.get(slug) ?? { label: queueName(m), games: [] };
+    entry.games.push(m);
+    queues.set(slug, entry);
+  }
+  const selected = queue && queues.has(queue) ? queue : "all";
+  const shown = queues.get(selected)?.games ?? games;
 
   const updated = (
     <>
@@ -142,13 +157,13 @@ const SummonerView = ({ region, profile, matches, version, splash, main, tint, t
             iconSrc={icon}
             main={main}
             updated={updated}
-            stats={heroStats(profile, games)}
+            stats={heroStats(solo, recent)}
             action={refresh}
           />
         </div>
         <ProfileNav
           className={SHELL_CLASSES}
-          sections={[{ label: "Summary", value: "summary", href: `/${region}/${riotIdSlug(profile.account)}` }]}
+          sections={[{ label: "Summary", value: "summary", href: profilePath(region, profile.account) }]}
           value="summary"
           aside={updated}
           identity={
@@ -185,11 +200,7 @@ const SummonerView = ({ region, profile, matches, version, splash, main, tint, t
                   value={selected}
                   items={[
                     { label: "All", value: "all", count: games.length },
-                    ...queues.map(([slug, label]) => ({
-                      label,
-                      value: slug,
-                      count: games.filter((m) => queueSlug(m) === slug).length,
-                    })),
+                    ...[...queues].map(([slug, q]) => ({ label: q.label, value: slug, count: q.games.length })),
                   ]}
                 />
                 <span className="font-mono text-data text-ink-muted">

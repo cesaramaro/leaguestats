@@ -5,6 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState, type KeyboardEvent 
 import { flushSync } from "react-dom";
 import Caret from "@/components/ui/caret";
 import Icon from "@/components/ui/icon";
+import RiotIdTag from "@/components/ui/riot-id-tag";
 import Spinner from "@/components/ui/spinner";
 import { cx } from "@/lib/cx";
 import { readRecentSearches, type RecentSearch } from "@/lib/recent-searches";
@@ -296,9 +297,7 @@ const SearchBar = ({ inline = false, shortcut = true }: SearchBarProps) => {
                 <Icon name="clock" size={13} className="text-ink-faint" />
                 <span className="min-w-0 flex-1 truncate font-semibold">
                   {riotId?.gameName ?? s.riotId}
-                  {riotId ? (
-                    <span className="ml-0.5 font-mono text-xs font-medium text-ink-faint">#{riotId.tagLine}</span>
-                  ) : null}
+                  {riotId ? <RiotIdTag tag={riotId.tagLine} className="ml-0.5" /> : null}
                 </span>
                 <span className="font-mono text-data-sm text-ink-faint uppercase">{s.region}</span>
               </li>

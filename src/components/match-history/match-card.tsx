@@ -6,7 +6,7 @@ import KDA from "./kda";
 import StatList from "@/components/ui/stat-list";
 import { cx } from "@/lib/cx";
 import { championSplash, itemIcon } from "@/lib/ddragon/urls";
-import type { MatchSummary, PlayerSummary } from "@/lib/riot/match-summary";
+import type { PlayedMatch, PlayerSummary } from "@/lib/riot/match-summary";
 import { queueName, resultOf } from "@/lib/riot/profile-stats";
 
 /** Results read by shape: a filled champ W, a hollow L whose art drains to grey, a hatched R. */
@@ -74,7 +74,7 @@ const Items = ({ items, version }: ItemsProps) => (
 );
 
 interface MatchCardProps {
-  match: MatchSummary & { player: PlayerSummary };
+  match: PlayedMatch;
   /** The champion played, as a hex color: the card is tinted by it. */
   tint?: string;
   version: string;
@@ -99,7 +99,7 @@ const MatchCard = ({ match, tint, version, now }: MatchCardProps) => {
       flush
       tint={tint}
       aria-label={`${outcome.word} as ${player.championName}`}
-      className="group @container w-full flex-col overflow-hidden"
+      className="group @container w-full overflow-hidden"
     >
       <div className={GRID_CLASSES}>
         <div
@@ -140,7 +140,7 @@ const MatchCard = ({ match, tint, version, now }: MatchCardProps) => {
               </span>
             ))}
           </div>
-          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 font-display text-data-sm leading-none font-extrabold [text-shadow:0_1px_8px_rgba(0,0,0,.9)] font-wide @2xl:bottom-2 @2xl:left-2.5 @2xl:text-label">
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 font-display text-data-sm leading-none font-extrabold text-shadow-strong font-wide @2xl:bottom-2 @2xl:left-2.5 @2xl:text-label">
             {player.championName}
             <i className="bg-champ px-1 py-0.5 font-mono text-data-sm leading-none font-semibold text-champ-ink not-italic">
               <span className="sr-only">Level </span>

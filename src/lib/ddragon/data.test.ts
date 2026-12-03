@@ -30,6 +30,8 @@ describe("Data Dragon data", () => {
     const champions = await getChampions("16.23.1");
     expect(champions.get(62)).toEqual({ key: "MonkeyKing", name: "Wukong" });
     expect(champions.get(103)).toEqual({ key: "Ahri", name: "Ahri" });
+    await getChampions("16.23.1");
+    expect(fetchMock).toHaveBeenCalledOnce(); // once per patch
   });
 
   it("fails clearly when champion data is missing", async () => {

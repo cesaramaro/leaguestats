@@ -18,6 +18,11 @@ export function kdaRatio(kills: number, deaths: number, assists: number): string
   return deaths === 0 ? "Perfect" : ((kills + assists) / deaths).toFixed(1);
 }
 
+/** A count with its noun: "1 game", "3 games". */
+export function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
 /** Win rate as a whole percentage; 0 with no games. */
 export function winRate(wins: number, losses: number): number {
   const games = wins + losses;

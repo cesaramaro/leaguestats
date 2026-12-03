@@ -9,6 +9,7 @@ import MiniIdentity from "./mini-identity";
 import ProfileNav from "./profile-nav";
 import RankCard from "./rank-card";
 import RefreshButton from "./refresh-button";
+import { leagueEntry } from "@/test/fixtures";
 
 const refresh = vi.fn();
 
@@ -95,18 +96,17 @@ describe("ShareMenu", () => {
 });
 
 describe("RankCard", () => {
-  const solo = { queueType: "RANKED_SOLO_5x5", tier: "EMERALD", rank: "I", leaguePoints: 64, wins: 30, losses: 20 };
+  const solo = leagueEntry({ tier: "EMERALD", rank: "I", leaguePoints: 64, wins: 30, losses: 20 });
 
   it("shows Solo/Duo large with progress to the next division, and Flex as a row", () => {
-    const flex = {
-      ...solo,
+    const flex = leagueEntry({
       queueType: "RANKED_FLEX_SR",
       tier: "GOLD",
       rank: "III",
       leaguePoints: 5,
       wins: 1,
       losses: 0,
-    };
+    });
     render(<RankCard ranked={[flex, solo]} />);
     expect(screen.getByAltText("Emerald I emblem")).toHaveAttribute("src", "/images/rank/emerald.png");
     expect(screen.getByText("36 LP to Diamond IV")).toBeInTheDocument();
@@ -131,9 +131,9 @@ describe("ChampionList", () => {
     render(
       <ChampionList
         champions={[
-          { championId: 103, key: "Ahri", name: "Ahri", wins: 3, losses: 1, kda: 4.25 },
-          { championId: 222, key: "Jinx", name: "Jinx", wins: 0, losses: 1, kda: 1 },
-          { championId: 25, key: "Morgana", name: "Morgana", wins: 1, losses: 0, kda: Infinity },
+          { championId: 103, key: "Ahri", name: "Ahri", wins: 3, losses: 1, kda: "4.3" },
+          { championId: 222, key: "Jinx", name: "Jinx", wins: 0, losses: 1, kda: "1.0" },
+          { championId: 25, key: "Morgana", name: "Morgana", wins: 1, losses: 0, kda: "Perfect" },
         ]}
         version="16.1.1"
         caption="last 5 games"
@@ -151,7 +151,7 @@ describe("ProfileNav", () => {
   it("links each section and sticks under the TopBar with a mini identity and the action", () => {
     render(
       <ProfileNav
-        sections={[{ label: "Summary", value: "summary", href: "/na/x", count: 3 }]}
+        sections={[{ label: "Summary", value: "summary", href: "/na/x" }]}
         value="summary"
         aside="Updated just now"
         identity={

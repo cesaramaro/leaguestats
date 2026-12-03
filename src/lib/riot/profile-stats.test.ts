@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchSummary, participant } from "@/test/fixtures";
+import { leagueEntry, matchSummary, participant } from "@/test/fixtures";
 import {
   championStats,
   emblemFor,
@@ -13,14 +13,7 @@ import {
   teammates,
 } from "./profile-stats";
 
-const entry = (queueType: string, tier = "PLATINUM", rank = "II") => ({
-  queueType,
-  tier,
-  rank,
-  leaguePoints: 21,
-  wins: 1,
-  losses: 1,
-});
+const entry = (queueType: string, tier = "PLATINUM", rank = "II") => leagueEntry({ queueType, tier, rank });
 
 describe("ranks", () => {
   it("finds Solo/Duo and Flex by queue type, not by position", () => {
@@ -68,14 +61,14 @@ describe("games", () => {
     expect(recentAverages([remake])).toBeNull();
     const deathless = matchSummary({ participants: [participant({ deaths: 0 })] }, "F");
     expect(recentAverages([deathless])?.kda).toBe("Perfect");
-    expect(championStats([deathless])[0]?.kda).toBe(Infinity);
+    expect(championStats([deathless])[0]?.kda).toBe("Perfect");
   });
 
   it("groups games by champion, most played first", () => {
     const jinx = matchSummary({ participants: [participant({ championId: 222, championName: "Jinx" })] }, "D");
     expect(championStats([jinx, win, loss])).toEqual([
-      { championId: 103, key: "Ahri", name: "Ahri", wins: 1, losses: 1, kda: 7 },
-      { championId: 222, key: "Jinx", name: "Jinx", wins: 1, losses: 0, kda: 7 },
+      { championId: 103, key: "Ahri", name: "Ahri", wins: 1, losses: 1, kda: "7.0" },
+      { championId: 222, key: "Jinx", name: "Jinx", wins: 1, losses: 0, kda: "7.0" },
     ]);
   });
 
